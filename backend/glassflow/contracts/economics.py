@@ -214,3 +214,53 @@ class EconomicSource(DTO):
 class EconomicSources(DatasetRequest):
     results: list[EconomicSource]
     warnings: list[str] = Field(default_factory=list)
+
+
+class EconomicProjectionCreate(DatasetRequest):
+    """An explicit assumption model, never fabricated LaborStudy rows."""
+
+    name: str = Field(min_length=1, max_length=200)
+    baseline_ref: str = Field(min_length=1)
+    final_ref: str = Field(min_length=1)
+    assumptions: EconomicAssumptions
+    assumed_saved_seconds: str | None = Field(default=None, pattern=r"^-?\d+(?:\.\d+)?$")
+    labor_assumption_basis: str = Field(default="", max_length=1000)
+
+    @model_validator(mode="after")
+    def explicit_assumptions(self):
+        if self.assumed_saved_seconds is not None and not self.labor_assumption_basis.strip():
+            raise ValueError("Assumed labor saving requires an explicit basis")
+        interval = self.assumptions.sensitivity.material_use_fraction
+        if interval and Decimal(interval.high) > 1:
+            raise ValueError("Material use fraction cannot exceed one")
+        return self
+
+
+class EconomicProjectionResult(DTO):
+    final_material_value_tg: str
+    baseline_material_value_tg: str
+    material_delta_per_dataset_tg: str
+    monthly_material_effect_tg: str
+    labor_capacity_value_tg: str | None
+    labor_status: Literal["assumption", "not_included"]
+    monthly_costs_tg: str
+    scenario_net_effect_tg: str
+    payback_months: str | None
+    net_range_low_tg: str
+    net_range_high_tg: str
+    confirmed_cash_savings_tg: None = None
+
+
+class EconomicProjection(EconomicProjectionCreate):
+    projection_id: str
+    version: Literal[0] = 0
+    created_at: str
+    formula_version: Literal["economics-projection-v1"] = "economics-projection-v1"
+    evidence_mode: Literal["explicit_assumptions"] = "explicit_assumptions"
+    comparison_key: str
+    source_hashes: dict[str, str]
+    input_hash: str
+    result_hash: str
+    results: EconomicProjectionResult
+    warnings: list[str]
+    measured_release_eligible: Literal[False] = False

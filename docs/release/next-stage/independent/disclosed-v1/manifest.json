@@ -1,0 +1,10 @@
+{
+  "schema": "glassflow-independent-disclosed-replay-v1",
+  "original_freeze_manifest_sha256": "569532bc3a556af6b8ef12401e6b40b9f80c475c4003af0024c4268fb6fbabae",
+  "frozen_at_utc": "2026-11-28T16:26:28.555325+00:00",
+  "disclosure": "38 assistant/QA cases and two known F0 cases disclosed after baseline; future workflow protocols remain private",
+  "files": {
+    "changed_kb.json": "1e47c508419e770a5dc639913d860114b55a383ccee3e582715a967149973e68",
+    "exam.json": "dba9255b81e1a45370bbb81b93d61727710e902360638575e86afc2c4d019924"
+  }
+}

@@ -9,6 +9,15 @@ from glassflow.contracts.economics import EconomicInputs
 FORMULA_VERSION = "economics-v2"
 
 
+def effect_components(final, baseline, multiplier, fraction, saved_seconds, operations, rate, costs, investment):
+    """Shared arithmetic for measured studies and explicitly assumed projections."""
+    delta = (final - baseline) * multiplier
+    material = delta * fraction
+    labor = saved_seconds / Decimal(3600) * operations * rate
+    net = material + labor - costs
+    return delta, material, labor, net, investment / net if net > 0 else None
+
+
 def economic_scenario(data):
     if len(data.get("labor_studies", [])) < 10:
         raise ValueError("At least ten distinct paired manual/app tasks required")
@@ -19,12 +28,11 @@ def economic_scenario(data):
     differences = [m - a for m, a in zip(manual, application, strict=True)]
     saved = median(differences)
     final, baseline = Decimal(inputs.final_material_value_tg), Decimal(inputs.baseline_material_value_tg)
-    delta = (final - baseline) * Decimal(inputs.monthly_dataset_multiplier)
-    material = delta * Decimal(inputs.material_use_fraction)
-    labor = saved / Decimal(3600) * Decimal(inputs.monthly_operations) * Decimal(inputs.hourly_rate_tg)
     costs = sum((Decimal(getattr(inputs, k)) for k in (
         "ai_monthly_tg", "hosting_monthly_tg", "support_monthly_tg")), Decimal(0))
-    net = material + labor - costs
+    delta, material, labor, net, payback = effect_components(final, baseline,
+        Decimal(inputs.monthly_dataset_multiplier), Decimal(inputs.material_use_fraction), saved,
+        Decimal(inputs.monthly_operations), Decimal(inputs.hourly_rate_tg), costs, Decimal(inputs.implementation_tg))
     fields = ("monthly_operations", "monthly_dataset_multiplier", "hourly_rate_tg", "material_use_fraction")
     bounds = []
     for field in fields:
@@ -42,7 +50,7 @@ def economic_scenario(data):
         "labor_effect_tg": labor,
         "monthly_costs_tg": costs,
         "scenario_net_effect_tg": net,
-        "payback_months": Decimal(inputs.implementation_tg) / net if net > 0 else None,
+        "payback_months": payback,
         "manual_median_seconds": median(manual),
         "app_median_seconds": median(application),
         "paired_saved_median_seconds": saved,
