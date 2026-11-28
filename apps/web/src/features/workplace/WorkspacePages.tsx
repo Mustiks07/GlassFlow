@@ -29,7 +29,7 @@ function Orders({ dataset }: { dataset: Dataset }) {
 }
 export function EconomicsPage() {
   return <RequireDataset>{dataset => <div className="page" key={dataset.dataset_id}>
-    <header className="page-head"><div><h1>Экономика</h1><p className="lead">Результаты раскроя → настоящие трудозамеры → допущения → расчёт эффекта.</p></div></header>
+    <header className="page-head"><div><h1>Экономика</h1><p className="lead">Выберите расчёт по настоящим трудозамерам или отдельный сценарий с явно заданными допущениями.</p></div></header>
     <EconomicsPanel dataset={dataset} />
   </div>}</RequireDataset>;
 }

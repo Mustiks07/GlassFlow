@@ -5,8 +5,8 @@ import { useMemo, useState } from 'react';
 import { newIdempotencyKey } from '../../api/client';
 import { useApi } from '../../api/context';
 import { asApiError } from '../../api/errors';
-import type { Buyer, Dataset, PlanSummary, SaleCard } from '../../api/types';
-import { formatInt, formatMoney } from '../../lib/format';
+import type { Buyer, BuyerRegistry, Dataset, PlanSummary, SaleCard } from '../../api/types';
+import { formatDateTime, formatInt, formatMoney } from '../../lib/format';
 import { href } from '../../state/router';
 import { useAppStore } from '../../state/store';
 import { Button, ConfirmDialog, Details, EmptyState, ErrorState, Field, LoadingState, Metric, Panel, StatusBadge, TableWrap, type Tone } from '../../ui/kit';
@@ -36,14 +36,17 @@ export function factorError(value: string): string | null {
 
 function useRegistry(datasetId: string) {
   const { api } = useApi();
+  const [selectedVersion, selectVersion] = useState('');
   const registries = useQuery({ queryKey: ['buyer-registries', datasetId], queryFn: ({ signal }) => api.listBuyerRegistries(datasetId, signal) });
-  const version = registries.data?.at(-1)?.version ?? null;
+  // The API does not guarantee list order; a content hash cannot identify the newest import.
+  const ordered = [...(registries.data ?? [])].sort((a, b) => String(a.created_at ?? '').localeCompare(String(b.created_at ?? '')));
+  const version = ordered.some(row => row.version === selectedVersion) ? selectedVersion : ordered.at(-1)?.version ?? null;
   const buyers = useQuery({
     queryKey: ['buyers', datasetId, version],
     enabled: Boolean(version),
     queryFn: ({ signal }) => api.listBuyers(datasetId, version as string, signal),
   });
-  return { registries, version, buyers };
+  return { registries, version, buyers, selectVersion };
 }
 
 function Sales({ dataset }: { dataset: Dataset }) {
@@ -51,7 +54,8 @@ function Sales({ dataset }: { dataset: Dataset }) {
   const queryClient = useQueryClient();
   const activePlanId = useAppStore(state => state.activePlanIds[dataset.dataset_id]);
   const plans = useQuery({ queryKey: ['plans', dataset.dataset_id], queryFn: ({ signal }) => api.listPlans(dataset.dataset_id, signal) });
-  const { registries, version, buyers } = useRegistry(dataset.dataset_id);
+  const { registries, version, buyers, selectVersion } = useRegistry(dataset.dataset_id);
+  const registryNeedsReview = registries.data?.find(registry => registry.version === version)?.status === 'needs_review';
   const cards = useQuery({ queryKey: ['sale-cards', dataset.dataset_id], queryFn: ({ signal }) => api.listSaleCards(dataset.dataset_id, signal) });
   const [planId, setPlanId] = useState<string>('');
   const [factor, setFactor] = useState('0.50');
@@ -82,8 +86,9 @@ function Sales({ dataset }: { dataset: Dataset }) {
 
   const list = cards.data ?? [];
   const staleCount = list.filter(card => card.status === 'stale').length;
-  const readyCount = list.filter(card => card.status === 'ready').length;
-  const exportReady = readyCount >= 5 && staleCount === 0;
+  const selectedCards = list.filter(card => card.plan_id === chosenPlan?.plan_id && card.plan_revision === chosenPlan?.revision && card.buyer_registry_version === version);
+  const readyCount = new Set(selectedCards.filter(card => card.status === 'ready').map(card => card.remnant_id)).size;
+  const exportReady = readyCount === 5 && selectedCards.every(card => card.status === 'ready');
   const buyerByName = useMemo(() => new Map((buyers.data ?? []).map(buyer => [buyer.name, buyer])), [buyers.data]);
   const factorProblem = factorError(factor);
 
@@ -112,7 +117,7 @@ function Sales({ dataset }: { dataset: Dataset }) {
         {plans.data && plans.data.length === 0 && <EmptyState title="Планов раскроя нет">Сначала постройте и подтвердите план в разделе «Остатки и раскрой».</EmptyState>}
         {registries.isError && <ErrorState error={registries.error} onRetry={() => registries.refetch()} context="Реестры покупателей" />}
         {registries.data && registries.data.length === 0 && (
-          <EmptyState title="Реестр покупателей не импортирован">Загрузите buyers_candidate.csv и evidence.json ниже — без реестра карточки не создаются.</EmptyState>
+          <EmptyState title="Реестр покупателей не импортирован">Ниже загрузите список организаций и файл с проверенными источниками — без них карточки не создаются.</EmptyState>
         )}
         {plans.data && plans.data.length > 0 && chosenPlan && (
           <div className="row wrap align-end">
@@ -132,7 +137,7 @@ function Sales({ dataset }: { dataset: Dataset }) {
               tone={free.data?.minimum_free_remnants_met ? 'ok' : 'warn'}
               detail={free.data?.no_longer_free_remnant_ids.length ? `заняты после плана: ${free.data.no_longer_free_remnant_ids.join(', ')}` : 'живая перепроверка склада'}
             />
-            <Metric label="Реестр покупателей" value={version ? 'Подключён' : 'Не выбран'} />
+            <Metric label="Реестр покупателей" value={registryNeedsReview ? 'Требует проверки' : version ? 'Подключён' : 'Не выбран'} tone={registryNeedsReview ? 'warn' : 'neutral'} />
             <Field label="Коэффициент" error={factorProblem ?? undefined} hint="0,50 — проектное значение, не оценка рынка">
               {props => <input {...props} value={factor} onChange={event => setFactor(event.target.value)} style={{ width: 110 }} />}
             </Field>
@@ -140,7 +145,7 @@ function Sales({ dataset }: { dataset: Dataset }) {
               variant="primary"
               icon={<Sparkles size={14} aria-hidden="true" />}
               onClick={() => setOpen(true)}
-              disabled={freeCount < 5 || !version || Boolean(factorProblem)}
+              disabled={freeCount < 5 || !version || registryNeedsReview || Boolean(factorProblem)}
             >
               Сгенерировать 5 карточек
             </Button>
@@ -171,7 +176,7 @@ function Sales({ dataset }: { dataset: Dataset }) {
         </div>
       </Panel>
 
-      <BuyersRegistry dataset={dataset} buyers={buyers.data} state={buyers} version={version} />
+      <BuyersRegistry dataset={dataset} buyers={buyers.data} state={buyers} version={version} registries={registries.data ?? []} onSelectVersion={selectVersion} />
 
       {chosenPlan && version && (
         <ConfirmDialog
@@ -274,7 +279,8 @@ function SaleCardView({ dataset, card, buyerByName }: { dataset: Dataset; card: 
                       {card.buyer_matches?.filter(match => match.name === name).map(match => <div key={match.buyer_id}>
                         <p>{match.explanation}</p><p>{match.activity}</p>
                         <p>{match.dimensions_basis}</p>
-                        <p>Материал {match.material_id} · {match.dimensions.length_mm}×{match.dimensions.width_mm} мм · версия куска {match.remnant_version} · проверено {match.checked_at}</p>
+                        <p>Размер куска {match.dimensions.length_mm}×{match.dimensions.width_mm} мм · версия куска {match.remnant_version} · проверено {match.checked_at}</p>
+                        <Details summary="Код материала для поддержки">{match.material_id}</Details>
                         <p>Интерес покупателя не подтвержден. {match.constraints?.join('; ')}</p>
                       </div>)}
                       <a href={buyer.source_url} target="_blank" rel="noreferrer noopener">
@@ -323,11 +329,15 @@ function BuyersRegistry({
   buyers,
   state,
   version,
+  registries,
+  onSelectVersion,
 }: {
   dataset: Dataset;
   buyers: Buyer[] | undefined;
   state: { isLoading: boolean; isError: boolean; error: unknown; refetch: () => unknown };
   version: string | null;
+  registries: BuyerRegistry[];
+  onSelectVersion: (version: string) => void;
 }) {
   const { api } = useApi();
   const queryClient = useQueryClient();
@@ -337,8 +347,9 @@ function BuyersRegistry({
   const [key, setKey] = useState(newIdempotencyKey);
   const importMutation = useMutation({
     mutationFn: () => api.importBuyers(dataset.dataset_id, csv!, evidence!, key),
-    onSuccess: () => {
+    onSuccess: result => {
       setKey(newIdempotencyKey());
+      if (typeof result.version === 'string') onSelectVersion(result.version);
       queryClient.invalidateQueries({ queryKey: ['buyer-registries', dataset.dataset_id] });
     },
   });
@@ -354,7 +365,8 @@ function BuyersRegistry({
   const shown = (buyers ?? []).filter(buyer => !filter || `${buyer.name} ${buyer.category} ${buyer.city}`.toLowerCase().includes(filter.toLowerCase()));
   return (
     <Panel title="Реестр покупателей" subtitle="Публичные организации. Оценка соответствия профиля — экспертный ориентир, не вероятность покупки. Сообщения не отправляются.">
-      <Details summary="Импорт реестра (buyers_candidate.csv + evidence.json)">
+      {registries.length > 0 && <label>Версия реестра покупателей<select aria-label="Версия реестра покупателей" value={version ?? ''} onChange={event => onSelectVersion(event.target.value)}>{registries.map((registry, index) => <option key={registry.version} value={registry.version}>Реестр {index + 1} · {typeof registry.created_at === 'string' ? formatDateTime(registry.created_at) : 'дата не записана'}{registry.status === 'needs_review' ? ' · требует проверки' : ''}</option>)}</select></label>}
+      <Details summary="Загрузить реестр и подтверждающие источники">
         <form
           className="row wrap align-end"
           onSubmit={event => {
@@ -363,12 +375,13 @@ function BuyersRegistry({
           }}
         >
           <Field label="CSV реестра">{props => <input {...props} type="file" accept=".csv" onChange={event => setCsv(event.target.files?.[0] ?? null)} />}</Field>
-          <Field label="Evidence JSON">{props => <input {...props} type="file" accept=".json" onChange={event => setEvidence(event.target.files?.[0] ?? null)} />}</Field>
+          <Field label="Основания и источники (JSON)">{props => <input {...props} type="file" accept=".json" onChange={event => setEvidence(event.target.files?.[0] ?? null)} />}</Field>
           <Button type="submit" icon={<Upload size={14} aria-hidden="true" />} disabled={!csv || !evidence} busy={importMutation.isPending}>
             Проверить и импортировать
           </Button>
         </form>
-        {importMutation.isSuccess && <StatusBadge tone="ok">Реестр импортирован</StatusBadge>}
+        {importMutation.isSuccess && <StatusBadge tone={importMutation.data?.status === 'needs_review' ? 'warn' : 'ok'}>{importMutation.data?.status === 'needs_review' ? 'Реестр загружен, но требует исправления' : 'Реестр импортирован'}</StatusBadge>}
+        {Array.isArray(importMutation.data?.errors) && importMutation.data.errors.length > 0 && <ul role="alert">{importMutation.data.errors.map((error, index) => <li key={index}>{humanText(typeof error === 'string' ? error : null)}</li>)}</ul>}
         {importMutation.error && <ErrorState error={importMutation.error} context="Импорт реестра" />}
       </Details>
       {!version && <p className="small muted">Реестр для этого набора еще не загружен.</p>}
