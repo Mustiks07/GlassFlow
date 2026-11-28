@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useApi } from '../../api/context';
 import { formatAreaM2, formatDims, formatInt, formatMm } from '../../lib/format';
 import { Button, EmptyState, ErrorState, LoadingState, StatusBadge, TableWrap } from '../../ui/kit';
+import { ProcurementPanel } from './ProcurementPanel';
 
 // Exact additive Python DTOs; root regenerates shared schemas after integration.
 interface PlanReference {
@@ -57,7 +58,7 @@ function finite(value: unknown): value is number {
 }
 
 /** Read-only projections for this exact dataset/plan/revision, never cached fixture answers. */
-export function PlanInsights({ datasetId, planId, revision, materialNames = {} }: { datasetId: string; planId: string; revision: number; materialNames?: Record<string, string> }) {
+export function PlanInsights({ datasetId, planId, revision, materialNames = {}, mutable = false }: { datasetId: string; planId: string; revision: number; materialNames?: Record<string, string>; mutable?: boolean }) {
   const { client } = useApi();
   const [open, setOpen] = useState(false);
   const path = `/plans/${encodeURIComponent(planId)}`;
@@ -118,7 +119,7 @@ export function PlanInsights({ datasetId, planId, revision, materialNames = {} }
             {newData.is_active ? 'Потребность действующего плана'
               : newData.scope === 'historical' ? 'Историческая потребность' : 'Предложение плана, ещё не действует'}
           </StatusBadge>
-          <p>Эти детали пока не размещены на остатках. Число новых листов и стоимость закупки не определены.</p>
+          <p>Эти детали пока не размещены на остатках. Число новых листов и закупочная цена требуют отдельного расчёта по подтверждённым форматам ниже.</p>
           <p>Всего: {formatInt(newData.total_quantity)} деталей · {formatAreaM2(newData.total_area_mm2, 6)}.</p>
           {newData.rows.length === 0 ? <EmptyState title="Неразмещённых деталей нет" /> :
             <TableWrap label="Детали, для которых требуется новый материал" maxHeight={320}>
@@ -132,6 +133,7 @@ export function PlanInsights({ datasetId, planId, revision, materialNames = {} }
               </table>
             </TableWrap>}
         </>}
+        {newData && <ProcurementPanel datasetId={datasetId} planId={planId} revision={revision} inventoryVersion={newData.inventory_version} materialNames={materialNames} mutable={mutable} />}
         <h3>Геометрический запас</h3>
         {margins.isPending && <LoadingState label="Проверяем размещения…" />}
         {margins.isError && <ErrorState error={margins.error} context="Геометрический запас"
