@@ -7,17 +7,24 @@ from glassflow.contracts.baskets import BasketBind
 from glassflow.contracts.cutting import CutPlan, Part, Placement
 from glassflow.contracts.material_use import MaterialUseRequest
 from glassflow.core.jobs import enqueue, job_dto
-from glassflow.core.models import ObjectRow, uid
+from glassflow.core.models import ObjectRow, now, uid
 from glassflow.core.uow import audit, canonical_hash, idempotent, write_transaction
 from glassflow.modules.cutting.conversion import to_assignment
 from glassflow.modules.cutting.domain import PartSpec
 from glassflow.modules.cutting.geometry import validate_plan
 from glassflow.modules.cutting.metrics import compute_metrics
-from glassflow.modules.cutting.workflows import physical_snapshot, selection_input
+from glassflow.modules.cutting.workflows import (
+    ensure_execution_continuation,
+    physical_snapshot,
+    selection_input,
+)
 from glassflow.modules.platform import baskets
 from glassflow.modules.platform.material_use import scope_for
 
+from .execution_production import router as production_router
+
 router = APIRouter(tags=["cutting-workflows"])
+router.include_router(production_router)
 
 
 class ExecutionCreate(MaterialUseRequest):
@@ -44,6 +51,7 @@ def record_execution(body: ExecutionCreate, request: Request, idempotency_key: s
     with write_transaction(request.app.state.session_factory) as session:
         def action():
             subject, scope = scope_for(session, body)
+            ensure_execution_continuation(session, scope)
             # A final execution must account for every ordered copy. Dimensions
             # may differ with an explicit discrepancy reason at confirmation;
             # omitted copies or downgraded premium/material cannot disappear.
@@ -84,6 +92,7 @@ def record_execution(body: ExecutionCreate, request: Request, idempotency_key: s
                 placements=body.placements, metrics=metrics, free_original_remnant_ids=free, search_status="feasible")
             ref = uid()
             value = {"execution_ref": ref, "execution_version": 1, "scope": scope.model_dump(mode="json"),
+                "created_at": now(),
                 "parts": [p.model_dump(mode="json") for p in body.parts], "actual_plan": plan.model_dump(mode="json"),
                 "planned_area_mm2": planned_area, "planned_material_value_tg": planned_value,
                 "material_price_version": canonical_hash({k: str(m.price_per_m2) for k, m in snapshot.materials.items()}),
@@ -103,6 +112,7 @@ def execution_template(body: MaterialUseRequest, request: Request):
     from glassflow.modules.cutting.service import CuttingService
     with request.app.state.session_factory() as session:
         subject, scope = scope_for(session, body)
+        ensure_execution_continuation(session, scope)
         if scope.subject_type == "basket":
             data = get_object(session, scope.dataset_id, "cut_selection", subject.facts.stock.selection_ref).data
             parts = data["cutting_snapshot"]["parts"]

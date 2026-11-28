@@ -38,13 +38,13 @@ def request(d, kb, product, quantity=2):
         processing=dict(kind="euro_edge", sides="all"))
 
 
-def make(runtime, goal="reserve", second=False):
+def make(runtime, goal="reserve", second=False, compare=False):
     client, _, d, kb, product = runtime
     lines = [dict(line_id="first", text="Два стекла с полной евро-кромкой", request=request(d, kb, product))]
     if second:
         lines.append(dict(line_id="second", text="Неизвестный товар, требуется выбор", request=None))
     body = dict(dataset_id=d, customer_ref="intent-customer", operator="manager-A", request_text="; ".join(line["text"] for line in lines),
-        goal=goal, lines=lines)
+        goal=goal, lines=lines, compare_variants=compare, comparison_budget_seconds=2)
     return post(client, "/assistant/intent-plans", body, "create"), body
 
 
@@ -183,3 +183,40 @@ def test_plan_cancelled_selection_requires_explicit_retry_and_keeps_history(runt
     assert selection["result"]["previous_job_ids"] == [first_job]
     basket = client.get(f"/api/v1/baskets/{plan['basket_id']}", params={"dataset_id": d}).json()
     assert basket["reservation"] is None
+
+
+def test_plan_two_full_variants_human_choice_then_canonical_bind_and_reserve(runtime):
+    client, app, d, _, _ = runtime
+    plan, _ = make(runtime, compare=True)
+    plan = confirm(client, plan, "create_basket")
+    for operation in ("joint_selection", "compare_variants"):
+        plan = confirm(client, plan, operation)
+        deadline = time.monotonic() + 40
+        while time.monotonic() < deadline:
+            plan = post(client, f"/assistant/intent-plans/{plan['plan_id']}/preview", action(plan))
+            step = next(s for s in plan["steps"] if s["operation"] == operation)
+            if step["status"] != "waiting":
+                break
+            time.sleep(.2)
+        assert step["status"] == "completed", plan
+    scenario = plan["decision_scenario"]
+    assert scenario["state"] == "ready"
+    assert len([item for item in scenario["alternatives"] if item["plan"]]) == 2
+    with app.state.session_factory() as session:
+        assert session.scalar(select(func.count()).select_from(CutReservation)) == 0
+    candidate = next(item for item in scenario["alternatives"] if item["plan"])
+    used = {p["remnant_id"] for p in candidate["plan"]["placements"] if p["remnant_id"] != "NEW"}
+    versions = {rid: scenario["snapshot"]["remnant_versions"][rid] for rid in used}
+    missing_versions = action(plan) | dict(step_id="choose_variant", human_confirmed=True,
+        expected_basket_version=plan["basket_version"], candidate_id=candidate["candidate_id"],
+        expected_scenario_version=scenario["version"])
+    post(client, f"/assistant/intent-plans/{plan['plan_id']}/confirm", missing_versions, status=409)
+    plan = confirm(client, plan, "choose_variant", candidate_id=candidate["candidate_id"],
+        expected_scenario_version=scenario["version"], expected_remnant_versions=versions)
+    selected = plan["decision_scenario"]["selected_selection_ref"]
+    assert selected and plan["decision_scenario"]["state"] == "confirmed"
+    for operation in ("bind", "confirm", "reserve"):
+        plan = confirm(client, plan, operation)
+    basket = client.get(f"/api/v1/baskets/{plan['basket_id']}", params={"dataset_id": d}).json()
+    assert basket["binding"]["selection_ref"] == selected
+    assert basket["state"] == "reserved" and plan["state"] == "completed"

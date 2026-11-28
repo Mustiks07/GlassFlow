@@ -64,6 +64,9 @@ def test_unverified_outputs_quarantined_semantic_repeat_and_restart(tmp_path):
         assert first.status_code == 200, first.text
         assert first.json()["children"][0]["status"] == "withdrawn"
         assert first.json()["remnant"]["version"] == 3
+        history = client.get(f"{API}/cutting/events", params={"dataset_id": "physical", "object_id": "parent"})
+        assert history.status_code == 200, history.text
+        assert history.json()[-1]["details"]["balance"]["parent_area_mm2"] == 240000
         assert outputs(client, [child()], key="first").json() == first.json()
         assert outputs(client, [child("renamed")], key="different").status_code == 409
         assert outputs(client, [child("renamed")], version=3, key="fresh-version").json()["code"] == "OUTPUTS_ALREADY_RECORDED"
@@ -150,7 +153,7 @@ def test_legacy_ancestor_cannot_launder_grandchild_geometry(app_client):
     assert response.status_code == 409 and response.json()["code"] == "CHILD_LINEAGE_UNVERIFIED"
 
 
-@pytest.mark.parametrize("draft_first", [False, True])
+@pytest.mark.parametrize("draft_first", [False, True, "legacy"])
 def test_confirmed_runtime_execution_excludes_manufactured_geometry(tmp_path, draft_first):
     """Real imported KB, quote/order/reserve/U06; no synthetic domain adapters."""
     # `tests` is not a distributable package. Load the existing real-runtime
@@ -194,6 +197,13 @@ def test_confirmed_runtime_execution_excludes_manufactured_geometry(tmp_path, dr
         if draft_first:
             draft = client.post(route, json={**body, "execution_ref": None, "execution_version": None})
             assert draft.status_code == 200 and draft.json()["children"][0]["status"] == "withdrawn"
+            if draft_first == "legacy":
+                from glassflow.modules.cutting.uow import write_transaction
+                with write_transaction(app.state.session_factory) as session:
+                    legacy = session.scalar(select(CutRemnant).where(CutRemnant.dataset_id == dataset,
+                        CutRemnant.remnant_id == "physical-edge"))
+                    legacy.status = "available"  # Historical raw state, still quarantined in the read model.
+                assert client.get(f"{API}/remnants/physical-edge", params={"dataset_id": dataset}).json()["status"] == "withdrawn"
             body["expected_version"] += 1
             route += "/verify"
         success = client.post(route, json=body, headers={"Idempotency-Key": "confirmed"})

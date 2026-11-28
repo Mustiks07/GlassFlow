@@ -23,7 +23,7 @@ from glassflow.contracts.cutting import (
     SolveRequest,
 )
 from glassflow.core.errors import AppError
-from glassflow.core.models import ObjectRow, SourceRow, now, uid
+from glassflow.core.models import ObjectRow, SettingsRow, SourceRow, now, uid
 from glassflow.core.uow import canonical_hash, get_object
 
 from .conversion import to_assignment
@@ -95,11 +95,25 @@ def prepare_scenario_job(session, body: ScenarioSolveRequest):
     reservations = session.scalars(select(CutReservation).where(
         CutReservation.dataset_id == body.dataset_id).order_by(CutReservation.id)).all()
     objects = session.scalars(select(ObjectRow).where(ObjectRow.dataset_id == body.dataset_id,
-        ObjectRow.kind.in_(["order_sheet", "basket", "reminder", "recovery_hold"])).order_by(ObjectRow.kind, ObjectRow.id)).all()
+        ObjectRow.kind.in_(["order_sheet", "basket", "reminder", "recovery_hold", "cut_execution_progress"])).order_by(ObjectRow.kind, ObjectRow.id)).all()
     sources = session.scalars(select(SourceRow).where(SourceRow.dataset_id == body.dataset_id).order_by(SourceRow.kind)).all()
     commitments = {"objects": [{"kind": o.kind, "id": o.id, "version": o.version, "hash": canonical_hash(o.data)} for o in objects],
         "reservations": [{"id": r.id, "version": r.version, "status": r.status, "owner": r.owner_context} for r in reservations]}
     source_hashes = {s.kind: s.sha256 for s in sources}
+    from glassflow.modules.intelligence.models import MappingOverrideRow
+    mappings = session.scalars(select(MappingOverrideRow).where(MappingOverrideRow.dataset_id == body.dataset_id)
+                               .order_by(MappingOverrideRow.catalog_product_id, MappingOverrideRow.version)).all()
+    active_kb = None
+    if any(s.kind == "kb" for s in sources):
+        from glassflow.modules.platform.kb import kb_head
+        active_kb = kb_head(session, body.dataset_id)
+    ai_settings = session.get(SettingsRow, "ai")
+    settings_versions = {"ai": ai_settings.version if ai_settings else 0,
+                         "kb_head": active_kb["version"] if active_kb else 0}
+    catalog_state = {"active_kb": active_kb,
+        "mappings": [{"product": m.catalog_product_id, "version": m.version, "material": m.material_id,
+                      "status": m.status, "kb_version": m.kb_version} for m in mappings],
+        "settings_versions": settings_versions}
     actual = data.model_dump(mode="json")
     if body.profile == "operator_interval_lower":
         for interval in body.measurement_intervals:
@@ -107,7 +121,8 @@ def prepare_scenario_job(session, body: ScenarioSolveRequest):
     snapshot = DecisionSnapshot(snapshot_sha256="", geometry_sha256=snapshot_hash(data), rules_sha256=canonical_hash(RULES),
         inventory_version=service.inventory_token(body.dataset_id), remnant_versions={r.remnant_id: r.version for r in data.remnants},
         reservation_versions={r.id: r.version for r in reservations}, commitments_sha256=canonical_hash(commitments),
-        source_sha256=source_hashes, profile=body.profile)
+        source_sha256=source_hashes, profile=body.profile, catalog_state_sha256=canonical_hash(catalog_state),
+        settings_versions=settings_versions)
     snapshot.snapshot_sha256 = canonical_hash({"snapshot": snapshot.model_dump(mode="json"), "request": body.model_dump(mode="json")})
     return {"dataset_id": body.dataset_id, "request": body.model_dump(mode="json"),
         "snapshot": snapshot.model_dump(mode="json"), "cutting_snapshot": data.model_dump(mode="json"),
@@ -142,15 +157,17 @@ def robust_valid(data, request, plan):
 
 
 class _NoIncumbent:
-    def __init__(self, context):
+    def __init__(self, context, on_incumbent=None):
         self.context = context
+        self.on_incumbent = on_incumbent
 
     def cancelled(self):
         return bool(self.context is not None and self.context.cancelled())
 
-    def incumbent(self, _):
+    def incumbent(self, value):
         # Only a complete bundle validated against its snapshot is published.
-        pass
+        if self.on_incumbent is not None:
+            self.on_incumbent(value)
 
     def progress(self, stage, done, total):
         if self.context is not None:
@@ -203,13 +220,44 @@ def solve_scenarios(payload, context):
     baseline = CutPlan.model_validate(payload["baseline"]) if payload.get("baseline") else None
     comparison_reference = None if baseline is None else baseline.model_copy(deep=True)
     reference_current = baseline is not None and canonical_candidate(data, baseline) is not None
+    scenario_id = uid()
+    created_at = now()
+    candidate_ids = {strategy: uid() for strategy in dict.fromkeys(request.strategies)}
+    certificate = create_certificate(data, seconds=max(.001, min(.1, deadline - time.perf_counter())))
+
+    def bundle(current_baseline, known, reason):
+        return {"scenario": DecisionScenario(dataset_id=request.dataset_id, scenario_id=scenario_id,
+            version=0, state="ready", snapshot=DecisionSnapshot.model_validate(payload["snapshot"]),
+            baseline=current_baseline, alternatives=known, request=request, stop_reason=reason, created_at=created_at,
+            comparison_reference=comparison_reference, reference_is_current_feasible=reference_current).model_dump(mode="json"),
+            "capture": payload, "certificate": certificate.model_dump(mode="json")}
+
+    def checkpoint(current_plan, known=()):
+        if context is None or not hasattr(context, "incumbent"):
+            return
+        current_baseline = canonical_candidate(data, current_plan)
+        if current_baseline is None:
+            return
+        completed = {a.strategy: a.model_copy(deep=True) for a in known}
+        all_alternatives = []
+        for strategy in dict.fromkeys(request.strategies):
+            alternative = completed.get(strategy)
+            if alternative is None:
+                alternative = ScenarioAlternative(candidate_id=candidate_ids[strategy], strategy=strategy,
+                    status="not_found", explanation_ru="Этот поиск ещё не завершён; сохранён полный допустимый базовый план.")
+            if alternative.plan:
+                alternative.proof = verify_certificate(data, certificate, alternative.plan)
+            all_alternatives.append(alternative)
+        context.incumbent(bundle(current_baseline, all_alternatives, "search_in_progress"))
+
     if baseline is None or not CuttingEngine().validate(data, baseline).valid:
         task = data.model_copy(deep=True)
         task.config.time_limit_seconds = max(1, request.config.time_limit_seconds // 3)
-        baseline = CuttingEngine().solve(task, bridge)
+        baseline = CuttingEngine().solve(task, _NoIncumbent(context, on_incumbent=checkpoint))
     baseline = canonical_candidate(data, baseline)
     if baseline is None:
         raise ValueError("No complete independently valid baseline for these hard constraints")
+    checkpoint(baseline)
     alternatives = []
     for strategy in dict.fromkeys(request.strategies):
         candidate = None
@@ -258,13 +306,14 @@ def solve_scenarios(payload, context):
         changed = [] if candidate is None else [a.part_id for a in candidate.placements
             if a.part_id not in before or (a.remnant_id, a.x_mm, a.y_mm, a.rot) != (before[a.part_id].remnant_id,
                 before[a.part_id].x_mm, before[a.part_id].y_mm, before[a.part_id].rot)]
-        alternatives.append(ScenarioAlternative(candidate_id=uid(), strategy=strategy,
+        alternatives.append(ScenarioAlternative(candidate_id=candidate_ids[strategy], strategy=strategy,
             status="not_found" if candidate is None else ("available" if changed else "same_as_baseline"),
             plan=candidate, explanation_ru=explanation if candidate else "Вариант не найден; обязательства и склад не изменены.",
             delta_covered_area_mm2=0 if candidate is None else candidate.metrics.covered_area_mm2 - baseline.metrics.covered_area_mm2,
             delta_fully_covered_orders=0 if candidate is None else candidate.metrics.fully_covered_orders - baseline.metrics.fully_covered_orders,
             changed_part_ids=changed, new_part_ids=[] if candidate is None else [p.part_id for p in candidate.placements if p.remnant_id == NEW],
             free_original_remnant_ids=[] if candidate is None else candidate.free_original_remnant_ids))
+        checkpoint(baseline, alternatives)
     # Stability is evaluated against the preserved approved/historical reference,
     # never against a silently substituted repaired baseline.
     reference = {p.part_id: p for p in (comparison_reference or baseline).placements}
@@ -286,16 +335,14 @@ def solve_scenarios(payload, context):
             alternative.explanation_ru = "Наименьшее число изменений среди найденных допустимых полных вариантов; глобальный минимум не доказан."
     # One independently verified global area certificate, explicitly scoped away
     # from whole-order/stability optimality. Failure cannot erase a valid plan.
-    certificate = create_certificate(data, seconds=max(.001, min(.2, deadline - time.perf_counter())))
     for alternative in alternatives:
         if alternative.plan:
             alternative.proof = verify_certificate(data, certificate, alternative.plan)
-    scenario = DecisionScenario(dataset_id=request.dataset_id, scenario_id=uid(), version=0, state="ready",
-        snapshot=DecisionSnapshot.model_validate(payload["snapshot"]), baseline=baseline, alternatives=alternatives,
-        comparison_reference=comparison_reference, reference_is_current_feasible=reference_current,
-        request=request, stop_reason="cancelled" if bridge.cancelled() else ("time_limit" if time.perf_counter() >= deadline else "completed"),
-        created_at=now())
-    return {"scenario": scenario.model_dump(mode="json"), "capture": payload, "certificate": certificate.model_dump(mode="json")}
+    result = bundle(baseline, alternatives, "cancelled" if bridge.cancelled() else (
+        "time_limit" if time.perf_counter() >= deadline else "completed"))
+    if context is not None and hasattr(context, "incumbent"):
+        context.incumbent(result)
+    return result
 
 
 def validate_scenarios(payload, result):

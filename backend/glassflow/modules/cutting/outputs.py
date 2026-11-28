@@ -6,9 +6,10 @@ Only operator-recorded execution confirmed through U06 is evidence of manufactur
 
 from dataclasses import replace
 
+from pydantic import Field
 from sqlalchemy import select
 
-from glassflow.contracts.cutting import Placement
+from glassflow.contracts.cutting import ChildRemnant, ChildRemnantsRequest, Placement
 from glassflow.core.models import MaterialUseRow, ObjectRow
 
 from .conversion import to_assignment
@@ -39,7 +40,18 @@ def confirmed_rectangles(service, parent, execution_ref, execution_version):
     if execution is None or execution.version != execution_version or usage is None:
         raise CuttingError(409, "EXECUTION_NOT_CONFIRMED",
                            "Нужно подтверждённое фактическое исполнение с неизменяемым учётом расхода.")
-    data = execution.data
+    return recorded_rectangles(service, parent, execution.data), usage.source_event_ref
+
+
+class ConfirmedOutputRecord(ChildRemnantsRequest):
+    """Internal canonical final set may contain zero reusable pieces (all remainder is unclassified)."""
+    children: list[ChildRemnant] = Field(min_length=0)
+
+
+def recorded_rectangles(service, parent, data):
+    """Geometry helper for U06's already assessed execution, inside its caller transaction."""
+    from .service import CuttingError
+
     scope = data["scope"]
     if parent.remnant_id not in scope["remnant_versions"]:
         raise CuttingError(409, "EXECUTION_PARENT_MISMATCH", "Исполнение не относится к этому исходному куску.")
@@ -55,6 +67,8 @@ def confirmed_rectangles(service, parent, execution_ref, execution_version):
     report = validate_plan(snapshot, assignments)
     if not report.valid:
         raise CuttingError(409, "EXECUTION_GEOMETRY_INVALID", "Геометрия подтверждённого исполнения не прошла проверку.")
+    if snapshot.is_tempered(parent.material_id):
+        return [(0, 0, parent.length_mm, parent.width_mm)]
     result = []
     for placement in assignments:
         if placement.remnant_id != parent.remnant_id:
@@ -62,7 +76,7 @@ def confirmed_rectangles(service, parent, execution_ref, execution_version):
         part = parts[placement.part_id]
         width, height = ((part.width_mm, part.length_mm) if placement.rot else (part.length_mm, part.width_mm))
         result.append((placement.x_mm, placement.y_mm, width, height))
-    return result, usage.source_event_ref
+    return result
 
 
 def validate_outputs(length, width, children, manufactured):
