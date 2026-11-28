@@ -238,12 +238,13 @@ def cards_dispatch_due(data, cutting, previous):
 
 def improvement_dispatch_due(data, selected):
     budget = data.get("budget")
-    if (not budget or not data.get("accepted_export_id") or budget.get("improvement_job_id")
+    if (not budget or budget.get("improvement_job_id")
             or "cutting" not in data["modules"] or remaining(budget, work=True) <= 7):
         return False
     requested = budget["requested_solver"]
     return (requested.get("profile") != "quick" and requested.get("time_limit_seconds", 5) > 5
-            and selected is not None and selected.state == "completed")
+            and selected is not None and selected.state == "completed"
+            and bool((selected.result or {}).get("validated")))
 
 
 def run_view(session, run_id):
@@ -287,13 +288,14 @@ def schedule_cards(factory):
 
     with write_transaction(factory) as session:
         for run in session.scalars(select(ObjectRow).where(ObjectRow.kind == "run")):
-            schedule_improvement(session, run)
             if "cards" not in run.data["modules"]:
+                schedule_improvement(session, run)
                 continue
             jobs = list(latest_jobs(session, run.id).values())
             cutting = next((j for j in jobs if j.kind == "cutting"), None)
             previous = next((j for j in jobs if j.kind == "cards"), None)
             if not cards_dispatch_due(run.data, cutting, previous):
+                schedule_improvement(session, run)
                 continue
             if not cutting or cutting.state != "completed":
                 card = enqueue(session, run.dataset_id, "cards",
@@ -315,6 +317,9 @@ def schedule_cards(factory):
                     },
                     run.id,
                 )
+            # Preserve delivery priority within the serial CPU lane: prepare the
+            # baseline's dependent cards before spending spare time on search.
+            schedule_improvement(session, run)
 
 
 def schedule_improvement(session, run):
@@ -323,7 +328,7 @@ def schedule_improvement(session, run):
     from glassflow.core.uow import audit
 
     budget = run.data.get("budget")
-    if not budget or not run.data.get("accepted_export_id"):
+    if not budget:
         return
     selected = latest_jobs(session, run.id).get("cutting")
     if not improvement_dispatch_due(run.data, selected):

@@ -271,7 +271,7 @@ def test_expired_utc_budget_after_restart_does_not_receive_a_fresh_duration(clie
         assert row.state == "failed" and row.error_code == "RUN_WORK_BUDGET_EXCEEDED"
 
 
-def test_opt_in_auto_exports_real_full_baseline_before_improvement(tmp_path, monkeypatch):
+def test_opt_in_auto_exports_real_full_baseline_with_independent_cutting_improvement(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
     from glassflow.main import create_app
@@ -327,8 +327,15 @@ def test_opt_in_auto_exports_real_full_baseline_before_improvement(tmp_path, mon
         with c.app.state.session_factory() as s:
             row = s.get(JobRow, improved)
             assert row.input["phase"] == "improvement"
-            if row.started_at:
-                assert row.started_at >= run["budget"]["baseline_accepted_at"]
+            baseline = s.get(JobRow, run['budget']['baseline_cutting_job_id'])
+            assert baseline.state == 'completed' and baseline.result['validated'] is True
+            assert baseline.finished_at <= row.created_at
+            assert row.input['run_budget']['deadline_utc'] == run['budget']['deadline_utc']
+            assert row.input['run_budget']['work_deadline_utc'] == run['budget']['work_deadline_utc']
+            assert len(s.scalars(select(JobRow).where(JobRow.run_id == run_id,
+                JobRow.kind == 'cutting')).all()) == 2
+        assert set(current['manifest']['accepted_files']) == {
+            'solution.csv', 'answers.csv', 'picks.csv', 'verdicts.csv', 'sale_cards.csv', 'buyers_top50.csv'}
         # A validator completing under a replaced explicit budget cannot replace the accepted package.
         from glassflow.contracts.platform import RunBudgetRenew
         from glassflow.modules.platform import exports, runs
