@@ -120,7 +120,7 @@ def test_open_pack_end_to_end_commit_candidate_quote_reserve_and_conflict(app_cl
     assert occupied.status_code == 409
 
 
-def test_candidate_search_p95_under_one_second(app_client, open_snapshot):
+def test_candidate_search_p95_under_one_second(app_client, open_snapshot, tmp_path):
     """TZ 27: single new part search p95 <= 1 s with 200 remnants and fixed existing jobs (measured)."""
     app, client = app_client
     register(app, "perf", open_snapshot)
@@ -138,8 +138,7 @@ def test_candidate_search_p95_under_one_second(app_client, open_snapshot):
             durations.append(time.perf_counter() - started)
     durations.sort()
     p95 = durations[int(0.95 * len(durations)) - 1]
-    EVIDENCE.mkdir(exist_ok=True)
-    (EVIDENCE / "candidate_search_timing.json").write_text(json.dumps({
+    (tmp_path / "candidate_search_timing.json").write_text(json.dumps({
         "runs": len(durations), "median_ms": round(statistics.median(durations) * 1000, 2),
         "p95_ms": round(p95 * 1000, 2), "max_ms": round(durations[-1] * 1000, 2), "remnants": 200,
         "note": "service-level timing incl. SQLite reads, developer laptop; not the reference machine"}, indent=2),

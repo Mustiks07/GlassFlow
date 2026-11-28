@@ -208,6 +208,19 @@ class _Problem:
                                                 lock.part_id, lock.remnant_id))
                     continue
                 self.fixed_place[lock.remnant_id][lock.part_id] = (lock.x_mm, lock.y_mm, lock.rot)
+        # A pair can fit in some orientation but fail at its demanded coordinates.
+        # Validate the fixed geometry together so pairwise overlap/gap conflicts are also explicit.
+        fixed_rows = [Assignment(pid, rid, x, y, rot, "placement")
+                      for rid, placements in self.fixed_place.items() for pid, (x, y, rot) in placements.items()]
+        if fixed_rows:
+            report = validate_plan(snapshot, fixed_rows, require_complete=False)
+            for issue in report.issues:
+                self.conflicts.append(Issue("LOCK_CONFLICT", issue.message_ru, issue.part_id, issue.remnant_id,
+                                            other_part_id=issue.other_part_id, coordinates=issue.coordinates))
+            invalid = set(report.invalid_part_ids)
+            for row in fixed_rows:
+                if row.part_id in invalid:
+                    del self.fixed_place[row.remnant_id][row.part_id]
         # Restrict eligibility of locked parts to their remnant.
         for pid, rid in self.lock_remnant.items():
             self.elig.eligible[pid] = [rid] if rid in self.elig.eligible.get(pid, []) else []
