@@ -5,7 +5,7 @@ from itertools import product
 
 import pytest
 
-from glassflow.contracts.cutting import AreaCertificate, SolverConfig
+from glassflow.contracts.cutting import AreaCertificate, Placement, SolverConfig
 from glassflow.modules.cutting.conversion import input_from_snapshot
 from glassflow.modules.cutting.domain import Assignment
 from glassflow.modules.cutting.engine import CuttingEngine
@@ -107,3 +107,21 @@ def test_current_http_certificate_and_tampered_download(app_client):
     assert client.post("/api/v1/cutting/certificates/verify", json=body).status_code == 200
     body["certificate"]["upper_bound_numerator_mm2"] -= 1
     assert client.post("/api/v1/cutting/certificates/verify", json=body).status_code == 422
+
+
+@pytest.mark.parametrize("availability", ["consumed", "withdrawn", "reserved"])
+def test_fixed_occupied_area_not_lost_or_laundered_as_new_feasible(availability):
+    data = input_from_snapshot(make_snapshot([("fixed", "clear-4", 12, 12, False),
+        ("remaining", "clear-4", 12, 12, False)],
+        [("fixed-part", "fixed-order", "clear-4", 2, 2, False),
+         ("next-part", "next-order", "clear-4", 2, 2, False)]))
+    data.remnants[0].status = availability
+    data.occupied_remnant_ids = ["fixed"]
+    data.unavailable_remnant_ids = ["fixed"]
+    data.locks = [Placement(part_id="fixed-part", remnant_id="fixed", x_mm=5, y_mm=5, rot=0,
+                            lock_kind="placement")]
+    certificate = create_certificate(data, seconds=.1)
+    # Independent tiny optimum: fixed part=4 plus one remaining part=4.
+    assert certificate.upper_bound_numerator_mm2 >= 8 * certificate.denominator
+    report = verify_certificate(data, certificate)
+    assert report.feasible_area_mm2 is None and not report.certified_area_optimal

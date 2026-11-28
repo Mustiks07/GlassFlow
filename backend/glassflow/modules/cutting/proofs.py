@@ -43,10 +43,23 @@ def normalised(data):
          for rid, r in snapshot.remnants.items()}, snapshot.parts, snapshot.part_order, snapshot.remnant_order)
 
 
+def relaxed_fixed_remnants(data):
+    return set(data.occupied_remnant_ids) | {p.remnant_id for p in data.locks
+        if p.remnant_id != "NEW" and p.lock_kind != "none"}
+
+
+def bound_snapshot(data):
+    snapshot = normalised(data)
+    fixed = relaxed_fixed_remnants(data)
+    return Snapshot(snapshot.dataset_id, snapshot.materials,
+        {rid: replace(r, status="available") if rid in fixed else r for rid, r in snapshot.remnants.items()},
+        snapshot.parts, snapshot.part_order, snapshot.remnant_order)
+
+
 def columns_for(data, snapshot):
     # Ignoring occupancy and locks is a relaxation. It must never exclude a
     # fixed covered part from the upper bound of the full original objective.
-    unavailable = set(data.unavailable_remnant_ids)
+    unavailable = set(data.unavailable_remnant_ids) - relaxed_fixed_remnants(data)
     return [AssignmentColumn(part_id=pid, remnant_id=rid)
             for pid in snapshot.part_order for rid in snapshot.remnant_order
             if rid not in unavailable and snapshot.remnants[rid].status == "available"
@@ -104,7 +117,7 @@ def verify_certificate(data: SolveInput, certificate: AreaCertificate, plan=None
     if (certificate.dataset_id != data.dataset_id or certificate.snapshot_sha256 != snapshot_hash(data)
             or certificate.rules_sha256 != canonical_hash(RULES)):
         raise ValueError("Certificate input/rules mismatch")
-    snapshot = normalised(data)
+    snapshot = bound_snapshot(data)
     columns = columns_for(data, snapshot)
     if certificate.columns != columns:
         raise ValueError("Certificate assignment columns are incomplete or changed")
@@ -127,7 +140,10 @@ def verify_certificate(data: SolveInput, certificate: AreaCertificate, plan=None
         raise ValueError("Certificate bound total mismatch")
     feasible = None
     if plan is not None:
-        report = validate_plan(snapshot, [to_assignment(p) for p in plan.placements],
+        # Bound relaxation may reopen fixed consumed pieces. This is NEVER
+        # evidence that the old historical allocation can be newly executed.
+        actual = normalised(data)
+        report = validate_plan(actual, [to_assignment(p) for p in plan.placements],
             unavailable_remnant_ids=set(data.unavailable_remnant_ids), locks=[to_assignment(p) for p in data.locks])
         if plan.dataset_id == data.dataset_id and report.valid:
             feasible = sum(snapshot.parts[pid].area for pid in report.ok_part_ids)
@@ -139,13 +155,14 @@ def verify_certificate(data: SolveInput, certificate: AreaCertificate, plan=None
         absolute_gap_numerator_mm2=None if feasible is None else bound - feasible * certificate.denominator,
         bound_by_material_numerator_mm2=dict(material_bounds), scope_ru=(
             "Глобальная верхняя граница площади через ослабленную задачу назначений; не найденная раскладка. "
-            "Закрепления и минимальное число свободных кусков могут быть ослаблены. "
+            "Закрепления, занятость фиксированных кусков и минимальное число свободных кусков могут быть ослаблены. "
+            "Историческое изготовление не признаётся новым допустимым исполнением. "
             "Граница не удостоверяет целые заказы, стабильность или следующие лексикографические цели."))
 
 
 def create_certificate(data: SolveInput, seconds=2.0):
     """Bounded LP proposes rational duals. Only the independent exact checker can accept them."""
-    snapshot = normalised(data)
+    snapshot = bound_snapshot(data)
     deadline = time.perf_counter() + max(.001, min(float(seconds), 5.0))
     columns = columns_for(data, snapshot)
     constraints = []
