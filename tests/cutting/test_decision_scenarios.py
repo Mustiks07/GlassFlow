@@ -227,6 +227,8 @@ def test_cancel_preserves_valid_full_scenario_checkpoint(scenario_runtime):
 
         def incumbent(self, result):
             assert validate_scenarios(payload, result)
+            with write_transaction(app.state.session_factory) as session:
+                store_scenarios(session, "decision-new", result)
             self.checkpoints.append(deepcopy(result))
             self.stopped = True
 
@@ -235,6 +237,22 @@ def test_cancel_preserves_valid_full_scenario_checkpoint(scenario_runtime):
     assert context.checkpoints and result["scenario"]["stop_reason"] == "cancelled"
     assert all(len(value["scenario"]["baseline"]["placements"]) == 1 for value in context.checkpoints)
     assert validate_scenarios(payload, result)
+    first = context.checkpoints[0]
+    sid = first["scenario"]["scenario_id"]
+    with app.state.session_factory() as session:
+        from glassflow.modules.cutting.scenarios import get_scenario
+        assert get_scenario(session, "decision-new", sid).scenario_id == sid
+    candidate = next(a for a in first["scenario"]["alternatives"] if a["plan"])
+    from glassflow.contracts.cutting import ScenarioConfirmRequest
+    from glassflow.modules.cutting.scenarios import confirm_scenario
+    expected = {p["remnant_id"]: first["scenario"]["snapshot"]["remnant_versions"][p["remnant_id"]]
+        for p in candidate["plan"]["placements"] if p["remnant_id"] != "NEW"}
+    with write_transaction(app.state.session_factory) as session:
+        selected = confirm_scenario(session, sid, ScenarioConfirmRequest(dataset_id="decision-new",
+            expected_version=0, candidate_id=candidate["candidate_id"], expected_remnant_versions=expected, owner_context="cancel-reviewer"))
+        assert selected.state == "confirmed"
+        repeated = store_scenarios(session, "decision-new", first)
+        assert repeated["state"] == "confirmed" and repeated["version"] == 1
     corrupt = deepcopy(context.checkpoints[0])
     corrupt["scenario"]["baseline"]["metrics"]["covered_area_mm2"] += 1
     assert not validate_scenarios(payload, corrupt)

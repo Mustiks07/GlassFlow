@@ -5,6 +5,7 @@ The worker receives only pinned data. No stock or business rule is reimplemented
 
 import time
 from collections import defaultdict
+from copy import deepcopy
 
 from sqlalchemy import select
 
@@ -220,17 +221,27 @@ def solve_scenarios(payload, context):
     baseline = CutPlan.model_validate(payload["baseline"]) if payload.get("baseline") else None
     comparison_reference = None if baseline is None else baseline.model_copy(deep=True)
     reference_current = baseline is not None and canonical_candidate(data, baseline) is not None
-    scenario_id = uid()
-    created_at = now()
     candidate_ids = {strategy: uid() for strategy in dict.fromkeys(request.strategies)}
     certificate = create_certificate(data, seconds=max(.001, min(.1, deadline - time.perf_counter())))
+    sealed = {}
+    last_published = {"id": None, "quality": None, "milestones": -1, "at": 0.0}
 
     def bundle(current_baseline, known, reason):
-        return {"scenario": DecisionScenario(dataset_id=request.dataset_id, scenario_id=scenario_id,
+        def plan_signature(plan):
+            return None if plan is None else {"placements": [p.model_dump(mode="json") for p in plan.placements],
+                "metrics": plan.metrics.model_dump(mode="json"), "free": plan.free_original_remnant_ids}
+        signature = canonical_hash({"baseline": plan_signature(current_baseline), "reason": reason,
+            "alternatives": [{"strategy": a.strategy, "status": a.status, "plan": plan_signature(a.plan),
+                              "changed": a.changed_part_ids} for a in known]})
+        if signature in sealed:
+            return deepcopy(sealed[signature])
+        value = {"scenario": DecisionScenario(dataset_id=request.dataset_id, scenario_id=uid(),
             version=0, state="ready", snapshot=DecisionSnapshot.model_validate(payload["snapshot"]),
-            baseline=current_baseline, alternatives=known, request=request, stop_reason=reason, created_at=created_at,
+            baseline=current_baseline, alternatives=known, request=request, stop_reason=reason, created_at=now(),
             comparison_reference=comparison_reference, reference_is_current_feasible=reference_current).model_dump(mode="json"),
             "capture": payload, "certificate": certificate.model_dump(mode="json")}
+        sealed[signature] = deepcopy(value)
+        return value
 
     def checkpoint(current_plan, known=()):
         if context is None or not hasattr(context, "incumbent"):
@@ -245,10 +256,29 @@ def solve_scenarios(payload, context):
             if alternative is None:
                 alternative = ScenarioAlternative(candidate_id=candidate_ids[strategy], strategy=strategy,
                     status="not_found", explanation_ru="Этот поиск ещё не завершён; сохранён полный допустимый базовый план.")
+                if strategy == "max_area" and robust_valid(data, request, current_baseline):
+                    reference = {p.part_id: p for p in (comparison_reference or current_baseline).placements}
+                    changed = [p.part_id for p in current_baseline.placements if p.part_id not in reference or
+                        (p.remnant_id, p.x_mm, p.y_mm, p.rot) != (reference[p.part_id].remnant_id,
+                            reference[p.part_id].x_mm, reference[p.part_id].y_mm, reference[p.part_id].rot)]
+                    alternative.plan = current_baseline.model_copy(deep=True)
+                    alternative.status = "available" if changed else "same_as_baseline"
+                    alternative.changed_part_ids = changed
+                    alternative.free_original_remnant_ids = current_baseline.free_original_remnant_ids
+                    alternative.new_part_ids = [p.part_id for p in current_baseline.placements if p.remnant_id == NEW]
+                    alternative.explanation_ru = "Проверенный полный базовый план; остальные поиски ещё не завершены."
             if alternative.plan:
                 alternative.proof = verify_certificate(data, certificate, alternative.plan)
             all_alternatives.append(alternative)
-        context.incumbent(bundle(current_baseline, all_alternatives, "search_in_progress"))
+        value = bundle(current_baseline, all_alternatives, "search_in_progress")
+        quality = (current_baseline.metrics.covered_area_mm2, current_baseline.metrics.fully_covered_orders)
+        changed_state = (last_published["id"] != value["scenario"]["scenario_id"])
+        significant = (last_published["quality"] is None or quality > last_published["quality"] or
+                       len(known) > last_published["milestones"])
+        if changed_state and (significant or time.perf_counter() - last_published["at"] >= .25):
+            context.incumbent(value)
+            last_published.update(id=value["scenario"]["scenario_id"], quality=quality,
+                                  milestones=len(known), at=time.perf_counter())
 
     if baseline is None or not CuttingEngine().validate(data, baseline).valid:
         task = data.model_copy(deep=True)
@@ -398,13 +428,21 @@ def store_scenarios(session, dataset_id, result):
     scenario = DecisionScenario.model_validate(result["scenario"])
     if dataset_id != scenario.dataset_id or not validate_scenarios(result["capture"], result):
         raise AppError(409, "SCENARIO_RESULT_INVALID", "Набор полных альтернатив не прошёл проверку.")
+    digest = canonical_hash(result)
+    existing = session.get(ObjectRow, (dataset_id, "decision_scenario", scenario.scenario_id))
+    if existing is not None:
+        if existing.data.get("sealed_result_sha256") != digest:
+            raise AppError(409, "SCENARIO_ID_REUSED", "Этот ID уже связан с другим неизменяемым результатом.")
+        # The operator may already have selected this checkpoint. A repeated
+        # final hook must not reset its selected state, version or reservation.
+        return existing.data["scenario"]
     try:
         fresh = prepare_scenario_job(session, scenario.request)
     except (AppError, CuttingError):
         fresh = None
     if fresh is None or fresh["snapshot"] != result["capture"]["snapshot"]:
         scenario.state = "stale"
-    value = {**result, "scenario": scenario.model_dump(mode="json")}
+    value = {**result, "scenario": scenario.model_dump(mode="json"), "sealed_result_sha256": digest}
     session.add(ObjectRow(dataset_id=dataset_id, kind="decision_scenario", id=scenario.scenario_id, version=0, data=value))
     return scenario.model_dump(mode="json")
 
