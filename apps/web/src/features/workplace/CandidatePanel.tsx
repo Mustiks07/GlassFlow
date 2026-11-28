@@ -170,8 +170,8 @@ export function CandidatePanel({
   else
     body = (
       <div className="stack">
-        {(quote?.quantity??1)>1 && <div className="state state-info"><div><strong>Нужно несколько деталей: {quote!.quantity} шт.</strong><p>Ниже — размещения деталей, а не взаимозаменяемые варианты всего заказа. Схема показывает одну деталь. Общий резерв проверяется совместно в корзине.</p><a className="btn" href={href('orders')}>Совместный подбор в корзине</a></div></div>}
-        <ul className="candidate-list" aria-label={(quote?.quantity??1)>1?'Размещения нескольких деталей':'Подходящие остатки'}>
+        {(quote?.quantity??1)>1 && <div className="state state-info"><div><strong>Нужно несколько деталей: {quote!.quantity} шт.</strong><p>Ниже — предварительные варианты для одной детали. Размещение всех деталей вместе ещё не проверено. Общий подбор и резерв выполняются в корзине.</p><a className="btn" href={href('orders')}>Совместный подбор в корзине</a></div></div>}
+        <ul className="candidate-list" aria-label={(quote?.quantity??1)>1?'Предварительные варианты для одной детали':'Подходящие остатки'}>
           {list.map(candidate => {
             const remnant = remnantOf(candidate);
             const location = parseLocation(candidate.location_raw);
