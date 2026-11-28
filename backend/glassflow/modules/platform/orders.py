@@ -114,6 +114,11 @@ def same_reservation(reference, current):
     return reference.model_dump() == current.model_dump() and current.state == "active"
 
 
+def authoritative_facts(facts):
+    """Alternative suggestions are live discovery, never part of this commitment."""
+    return facts.model_dump(mode="json", exclude={"alternative_remnant_ids"})
+
+
 def recheck(session, sheet, services, correlation):
     if not sheet.facts or sheet.quote_state == "stale" or sheet.lifecycle != "open":
         return project(sheet)
@@ -128,7 +133,9 @@ def recheck(session, sheet, services, correlation):
             f"remnant:{current.remnant.remnant_id}:{current.remnant.version}:{current.remnant.status}",
             *[f"alternative:{rid}" for rid in current.alternative_remnant_ids],
         ]
-        if canonical_hash(current.model_dump(mode="json")) != sheet.facts_hash:
+        # Compare the saved authoritative snapshot too: older sheets hashed live
+        # alternatives, but their selected quote and piece remain valid evidence.
+        if authoritative_facts(current) != authoritative_facts(sheet.facts):
             reason = "Изменились расчет, прайс, соответствие материала или складской источник."
         if sheet.reservation and sheet.reservation.state == "active":
             reservation = source(services).reservation(session, sheet.dataset_id,
@@ -174,7 +181,7 @@ def apply(session, order_id, body, action, services, correlation):
             raise AppError(409, "ORDER_FACTS_NOT_READY", "Расчет/совместимость/наличие требуют уточнения.",
                            conflicts=facts.alternative_remnant_ids)
         sheet.revision += 1
-        sheet.facts, sheet.facts_hash = facts, canonical_hash(facts.model_dump(mode="json"))
+        sheet.facts, sheet.facts_hash = facts, canonical_hash(authoritative_facts(facts))
         sheet.quote_state, sheet.warehouse_state = "draft", "unchecked"
         sheet.stale_reason, sheet.reservation, sheet.reminder_ids = None, None, []
         sheet.stale_code = None
@@ -212,8 +219,8 @@ def apply(session, order_id, body, action, services, correlation):
                     raise AppError(409, "RESERVATION_SCOPE", "Резерв не принадлежит этому заказу.")
                 current = capture(session, sheet, services)
                 # Only inventory version/status may change due to our own reservation.
-                before = sheet.facts.model_dump(mode="json")
-                after = current.model_dump(mode="json")
+                before = authoritative_facts(sheet.facts)
+                after = authoritative_facts(current)
                 for value in (before, after):
                     value["remnant"].pop("version")
                     value["remnant"].pop("status")
@@ -221,7 +228,7 @@ def apply(session, order_id, body, action, services, correlation):
                         or current.remnant.version != ref.remnant_version):
                     raise AppError(409, "RESERVATION_FACTS_CHANGED", "Факты изменились во время резерва.")
                 sheet.reservation, sheet.facts = ref, current
-                sheet.facts_hash = canonical_hash(current.model_dump(mode="json"))
+                sheet.facts_hash = canonical_hash(authoritative_facts(current))
         elif action in {"warehouse-check", "handover"}:
             if not active_reservation(sheet) or sheet.quote_state != "confirmed":
                 raise AppError(409, "RESERVATION_REQUIRED", "Нужны подтвержденный расчет и действующий резерв.")

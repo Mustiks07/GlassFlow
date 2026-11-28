@@ -102,7 +102,10 @@ def reminder_item(session, row, services):
             if not check["valid"]:
                 stale, reason = True, "REMINDER_SUBJECT_CHANGED"
         except AppError as exc:
-            stale, reason, role = True, exc.code, "owner" if exc.status == 503 else "manager"
+            from glassflow.modules.crm.service import STALE_SUBJECT_ERRORS
+            if (exc.status, exc.code) not in STALE_SUBJECT_ERRORS:
+                raise
+            stale, reason = True, exc.code
     action = "Переподобрать актуальный предмет напоминания" if stale else (
         "Подтвердить срок и адресата" if data["state"] == "draft" else "Открыть локальную задачу в установленный срок")
     return WorkflowItem(subject_type="reminder", subject_id=row.id, version=row.version, reason_code=reason,

@@ -12,6 +12,14 @@ from glassflow.modules.platform.imports import LABEL, records
 
 POLICY = "reference-v1"
 
+# Only canonical, object-scoped domain outcomes may invalidate one reminder.
+# Database, provider and programming failures must remain visible to the caller.
+STALE_SUBJECT_ERRORS = {
+    (409, "QUOTE_SOURCE_CHANGED"), (404, "QUOTE_NOT_FOUND"),
+    (404, "QUOTE_REVISION_NOT_FOUND"), (404, "REMNANT_NOT_FOUND"),
+    (404, "PRODUCT_NOT_FOUND"),
+}
+
 
 def baseline_key(row):
     return (
@@ -210,15 +218,20 @@ def refresh_reminder(session, row, services, correlation):
     data = dict(row.data)
     if data["state"] in {"done", "cancelled", "stale"}:
         return
-    check = services.check_subject(
-        session,
-        row.dataset_id,
-        data["subject_type"],
-        data["subject_ref"],
-        data["subject_version"],
-        data.get("compatibility_ref"),
-        data.get("compatibility_version"),
-    )
+    try:
+        check = services.check_subject(
+            session,
+            row.dataset_id,
+            data["subject_type"],
+            data["subject_ref"],
+            data["subject_version"],
+            data.get("compatibility_ref"),
+            data.get("compatibility_version"),
+        )
+    except AppError as exc:
+        if (exc.status, exc.code) not in STALE_SUBJECT_ERRORS:
+            raise
+        check = {"valid": False, "reason": f"{exc.code}: {exc.message}"}
     new_state = data["state"]
     if not check["valid"] or check.get("version") != data["subject_version"]:
         new_state = "stale"
