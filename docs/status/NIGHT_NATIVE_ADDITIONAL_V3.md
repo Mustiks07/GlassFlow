@@ -1,0 +1,19 @@
+# Additional final-native HTTP protocol: prepared, not run
+
+Script: `scripts/night_native_additional.py`. No Windows CUA, fixture services, TestClient, SQL/database access or production mutations. HTTP business commands operate only in two new private data directories. Input originals remain unchanged; separate developer-generated concurrency input is explicitly named and written under the new output directory.
+
+Phase 1 / port 6899: import all seven original files via multipart preview/commit, verify source hashes and immutable source mode, import the supplied reviewed buyer registry, capture source manifests/catalog/prices/KB head/inventory/M1–M5. Execute a real all-five-module original-source run, download/pin accepted bytes. In a separate working copy revise the clear6 price, reserve R006, and remeasure it using exact versions and explicit previous dimensions. Execute a new all-five-module original-source run. Assert both runs' M1–M5 match the original metrics, original source/catalog/prices/KB/inventory snapshots are identical, original input bytes remain unchanged, and first run's exact accepted delivery bytes remain available unchanged. Different run IDs and solver results are allowed: this verifies source/history isolation, not algorithm identity or a benchmark.
+
+Phase 2 / port 6900: real import of one developer piece/two parts with unchanged original materials/KB and other files. Create two genuine validated one-second plans before any reservation. Two independent HTTP clients synchronize on a barrier and call separate `plan.commit` routes with the **same owner and exact starting version**, distinct idempotency keys. Require overlapping client request intervals, one HTTP 200 and one HTTP 409, one reservation ID, one piece-version increment, one `remnant.reserved` audit event and one `plan.committed` audit event. Require exactly one committed plan. Replay winner's exact key/body: exact same result, no inventory/plan/audit changes. Reuse same key with changed owner: `IDEMPOTENCY_KEY_REUSED`; new-key attempt on already committed revision: `PLAN_ALREADY_COMMITTED`; side effects remain identical. No order.reserve substitution.
+
+Each phase is independent: a failed isolation phase does not prevent collecting the concurrent-commit result. Each host is gracefully stopped in `finally`, process exit and closed own port verified. EXE SHA256, adjacent ZIP SHA256, build-info commit and source_digest are each matched to explicit external expected CLI arguments. Existing output is rejected. Exact HTTP request/response fingerprints and full scenario responses are written to private output; session tokens stay in memory.
+
+Preparation checks only: CLI `--help` exit 0; Ruff check PASS; Ruff format applied; `git diff --check` PASS. Generator read-only check PASS: one piece/two parts, real clear6 material exists, five other files unchanged, original disk bytes unchanged. No native host, browser, provider or solver started for this task. T05/F03/T46/T18/T19 actual-native statuses remain **not_run pending new final EXE and parent GO**.
+
+Command (replace four expected fingerprints/commit and the new final EXE path with values supplied by integrator):
+
+```powershell
+uv run python scripts/night_native_additional.py --exe C:/Users/User/Documents/ChatGPT/Genezis/dist/GlassFlow-night-FINAL/GlassFlow.exe --output .qa/native-final-additional-v1 --expected-commit FINAL_COMMIT --expected-source-digest SOURCE_DIGEST --expected-exe-sha256 EXE_SHA256 --expected-zip-sha256 ZIP_SHA256 --port 6899 --race-port 6900 --seconds 1 --budget 60
+```
+
+Full accepted readiness is required by the isolation protocol; an unresolved module is reported as FAIL, never papered over with an old generation. Runtime native execution, performance interpretation and any subsequent final acceptance belong to the explicit GO window. No sealed gold or private user database is read.
