@@ -119,10 +119,26 @@ def authoritative_facts(facts):
     return facts.model_dump(mode="json", exclude={"alternative_remnant_ids"})
 
 
+def valid_facts_seals(facts):
+    """Exact seals, including the one empty Processing field added after runtime92.
+
+    Keep this narrow projection stable after a typed save serializes the default.
+    No other defaults or nonempty requested services may be removed from a seal.
+    """
+    full = facts.model_dump(mode="json")
+    seals = {canonical_hash(full), canonical_hash(authoritative_facts(facts))}
+    processing = full.get("quote", {}).get("processing")
+    if isinstance(processing, dict) and processing.get("unpriced_services") == []:
+        processing.pop("unpriced_services")
+        seals.add(canonical_hash(full))
+        full.pop("alternative_remnant_ids", None)
+        seals.add(canonical_hash(full))
+    return seals
+
+
 def same_authoritative_facts(saved, current, saved_hash):
-    """Verify old/new snapshot seals and compare the chosen commitment only."""
-    return (saved_hash in {canonical_hash(authoritative_facts(saved)),
-                           canonical_hash(saved.model_dump(mode="json"))}
+    """Check an exact supported seal, then compare every authoritative typed fact."""
+    return (saved_hash in valid_facts_seals(saved)
             and authoritative_facts(saved) == authoritative_facts(current))
 
 
@@ -142,12 +158,10 @@ def recheck(session, sheet, services, correlation):
         ]
         # Compare the saved authoritative snapshot too: older sheets hashed live
         # alternatives, but their selected quote and piece remain valid evidence.
-        saved_hashes = {canonical_hash(authoritative_facts(sheet.facts)),
-                        canonical_hash(sheet.facts.model_dump(mode='json'))}
-        if sheet.facts_hash not in saved_hashes:
-            reason = 'Сохранённые факты заказа не совпадают с их контрольной суммой.'
-        elif authoritative_facts(current) != authoritative_facts(sheet.facts):
-            reason = "Изменились расчет, прайс, соответствие материала или складской источник."
+        if not same_authoritative_facts(sheet.facts, current, sheet.facts_hash):
+            reason = ('Сохранённые факты заказа не совпадают с их контрольной суммой.'
+                      if sheet.facts_hash not in valid_facts_seals(sheet.facts) else
+                      "Изменились расчет, прайс, соответствие материала или складской источник.")
         if sheet.reservation and sheet.reservation.state == "active":
             reservation = source(services).reservation(session, sheet.dataset_id,
                                                        sheet.reservation.reservation_id)

@@ -1,0 +1,419 @@
+{
+  "scope": "Captured from actual92 EXE; generated private test customer/order, not user data or a domain-service fixture",
+  "old_build": "92beb00ba8f7848c9a6cf95f6d22285eaa8c1098",
+  "old_exe_sha256": "3970e6a2ff03bf30e73fbc31266f16e5618d9d1639319b3fe53831efac7b822e",
+  "old_db_sha256": "92cd4eea8276a77ab890bcfbdf130e285acc1ab87c7988851c0a75471aab1aad",
+  "order": {
+    "dataset_id": "8290e92f-8ac6-4e47-8f83-298423aebc02",
+    "customer_ref": "UPGRADE-CUSTOMER",
+    "request_text": "Automated old92 upgrade test",
+    "order_id": "9335375d-d874-4d43-bda0-bcb4a64317b6",
+    "version": 3,
+    "revision": 1,
+    "lifecycle": "open",
+    "quote_state": "confirmed",
+    "warehouse_state": "unchecked",
+    "facts": {
+      "dataset_id": "8290e92f-8ac6-4e47-8f83-298423aebc02",
+      "quote": {
+        "dataset_id": "8290e92f-8ac6-4e47-8f83-298423aebc02",
+        "origin": "explicit_request",
+        "origin_conversation_id": null,
+        "origin_turn_index": null,
+        "quote_id": "a1591214-fe2f-40d8-8946-26c009586dc4",
+        "revision": 1,
+        "status": "confirmed",
+        "components": [
+          {
+            "label": "Стекло 6 мм прозрачное 450×370 мм",
+            "amount_tg": "1332.00",
+            "evidence": [
+              {
+                "source": "ksm_knowledge_base.json",
+                "source_version": "kb-f464c67fb8633008",
+                "record_id": "steklo-6-prozrachnoe",
+                "field": "цена_за_м2_тг"
+              }
+            ],
+            "component": "glass",
+            "quantity": 1,
+            "unit_price_tg": "8000.00",
+            "unit": "м²",
+            "measure_per_unit": "0.1665",
+            "exact_amount_tg": "1332.0000",
+            "formula": "0.1665 м² × 8000 ₸/м² × 1 шт"
+          },
+          {
+            "label": "Евро-кромка 6 мм (все 4 стороны)",
+            "amount_tg": "656.00",
+            "evidence": [
+              {
+                "source": "ksm_knowledge_base.json",
+                "source_version": "kb-f464c67fb8633008",
+                "record_id": "r4",
+                "field": "правило"
+              }
+            ],
+            "component": "edge",
+            "quantity": 1,
+            "unit_price_tg": "400.00",
+            "unit": "м",
+            "measure_per_unit": "1.64",
+            "exact_amount_tg": "656.00",
+            "formula": "1.64 м × 400 ₸/м × 1 шт"
+          }
+        ],
+        "total_tg": "1988.00",
+        "preliminary": false,
+        "clarification": null,
+        "material_mapping_status": "confirmed",
+        "material_id": "clear-6",
+        "catalog_product_id": "steklo-6-prozrachnoe",
+        "product_name": "Стекло 6 мм прозрачное",
+        "kb_version": "kb-f464c67fb8633008",
+        "customer_id": "UPGRADE-CUSTOMER",
+        "dimensions": {
+          "length_mm": 450,
+          "width_mm": 370
+        },
+        "quantity": 1,
+        "processing": {
+          "kind": "euro_edge",
+          "sides": "all",
+          "selected_sides": []
+        },
+        "price_basis": "per_m2",
+        "confirmed_parameters": {
+          "catalog_product_id": "steklo-6-prozrachnoe",
+          "product_name": "Стекло 6 мм прозрачное",
+          "length_mm": "450",
+          "width_mm": "370",
+          "quantity": "1",
+          "price_basis": "per_m2",
+          "processing": "euro_edge",
+          "edge_sides": "all"
+        },
+        "assumptions": [],
+        "unknown_components": [],
+        "known_subtotal_tg": "1988.00",
+        "rounding_policy": "ROUND_HALF_UP to 0.01 per line; total equals the sum of displayed lines",
+        "source_versions": {
+          "kb": "kb-f464c67fb8633008",
+          "kb_sha256": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+          "pricing": "pricing-v1",
+          "materials": "materials-1391e1fa6600d028",
+          "mapping": "mapping-rules-v1:exact_normalized_name@0"
+        },
+        "inventory_status": "checked",
+        "candidate_refs": [
+          {
+            "remnant_id": "R006",
+            "remnant_version": 0,
+            "x_mm": 5,
+            "y_mm": 5,
+            "rot": 0,
+            "location_raw": "Стеллаж A, ячейка 6"
+          },
+          {
+            "remnant_id": "R090",
+            "remnant_version": 0,
+            "x_mm": 5,
+            "y_mm": 5,
+            "rot": 0,
+            "location_raw": "Стеллаж C, ячейка 10"
+          },
+          {
+            "remnant_id": "R110",
+            "remnant_version": 0,
+            "x_mm": 5,
+            "y_mm": 5,
+            "rot": 0,
+            "location_raw": "Стеллаж C, ячейка 30"
+          },
+          {
+            "remnant_id": "R003",
+            "remnant_version": 0,
+            "x_mm": 5,
+            "y_mm": 5,
+            "rot": 0,
+            "location_raw": "Стеллаж A, ячейка 3"
+          },
+          {
+            "remnant_id": "R039",
+            "remnant_version": 0,
+            "x_mm": 5,
+            "y_mm": 5,
+            "rot": 0,
+            "location_raw": "Стеллаж A, ячейка 39"
+          }
+        ],
+        "inventory_reason_codes": [],
+        "stale": false,
+        "created_at": "2026-11-28T22:43:41.577294+00:00",
+        "confirmed_at": "2026-11-28T22:43:41.635496+00:00",
+        "confirmed_by": "upgrade-repro-operator",
+        "diff": null,
+        "evidence": [
+          {
+            "source": "ksm_knowledge_base.json",
+            "source_version": "kb-f464c67fb8633008",
+            "record_id": "steklo-6-prozrachnoe",
+            "field": "название"
+          }
+        ]
+      },
+      "quote_customer_ref": "UPGRADE-CUSTOMER",
+      "remnant": {
+        "dataset_id": "8290e92f-8ac6-4e47-8f83-298423aebc02",
+        "remnant_id": "R006",
+        "material_id": "clear-6",
+        "dimensions": {
+          "length_mm": 460,
+          "width_mm": 380
+        },
+        "age_days": 244,
+        "defect": false,
+        "location_raw": "Стеллаж A, ячейка 6",
+        "status": "reserved",
+        "version": 1,
+        "internal_id": "b601b7ff-a3d0-4812-9697-72a9604ba717",
+        "origin": "source",
+        "original": true,
+        "rack": "A",
+        "cell": "6",
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      "requested_dimensions": {
+        "length_mm": 450,
+        "width_mm": 370
+      },
+      "quantity": 1,
+      "kb_version": "kb-f464c67fb8633008",
+      "mapping_version": "89bb883e9d31cf9bfca457bd5cbef855f2228784037c1f944cb0f425f2a951f0",
+      "compatible": true,
+      "alternative_remnant_ids": [
+        "R090",
+        "R110",
+        "R003",
+        "R039",
+        "R152"
+      ]
+    },
+    "facts_hash": "029c8492ffc77a870d28bedb420f483a12e74d14c6df72e0ff98a03e7ee2a76d",
+    "reservation": {
+      "dataset_id": "8290e92f-8ac6-4e47-8f83-298423aebc02",
+      "reservation_id": "b43c02a3-2f02-42ec-891b-0aebd526763d",
+      "order_id": "9335375d-d874-4d43-bda0-bcb4a64317b6",
+      "order_revision": 1,
+      "remnant_id": "R006",
+      "remnant_version": 1,
+      "state": "active"
+    },
+    "reminder_ids": [],
+    "material_use_id": null,
+    "stale_reason": null,
+    "stale_code": null,
+    "stale_conflicts": [],
+    "offer": {
+      "order_id": "9335375d-d874-4d43-bda0-bcb4a64317b6",
+      "revision": 1,
+      "facts_hash": "029c8492ffc77a870d28bedb420f483a12e74d14c6df72e0ff98a03e7ee2a76d",
+      "quote": {
+        "dataset_id": "8290e92f-8ac6-4e47-8f83-298423aebc02",
+        "origin": "explicit_request",
+        "origin_conversation_id": null,
+        "origin_turn_index": null,
+        "quote_id": "a1591214-fe2f-40d8-8946-26c009586dc4",
+        "revision": 1,
+        "status": "confirmed",
+        "components": [
+          {
+            "label": "Стекло 6 мм прозрачное 450×370 мм",
+            "amount_tg": "1332.00",
+            "evidence": [
+              {
+                "source": "ksm_knowledge_base.json",
+                "source_version": "kb-f464c67fb8633008",
+                "record_id": "steklo-6-prozrachnoe",
+                "field": "цена_за_м2_тг"
+              }
+            ],
+            "component": "glass",
+            "quantity": 1,
+            "unit_price_tg": "8000.00",
+            "unit": "м²",
+            "measure_per_unit": "0.1665",
+            "exact_amount_tg": "1332.0000",
+            "formula": "0.1665 м² × 8000 ₸/м² × 1 шт"
+          },
+          {
+            "label": "Евро-кромка 6 мм (все 4 стороны)",
+            "amount_tg": "656.00",
+            "evidence": [
+              {
+                "source": "ksm_knowledge_base.json",
+                "source_version": "kb-f464c67fb8633008",
+                "record_id": "r4",
+                "field": "правило"
+              }
+            ],
+            "component": "edge",
+            "quantity": 1,
+            "unit_price_tg": "400.00",
+            "unit": "м",
+            "measure_per_unit": "1.64",
+            "exact_amount_tg": "656.00",
+            "formula": "1.64 м × 400 ₸/м × 1 шт"
+          }
+        ],
+        "total_tg": "1988.00",
+        "preliminary": false,
+        "clarification": null,
+        "material_mapping_status": "confirmed",
+        "material_id": "clear-6",
+        "catalog_product_id": "steklo-6-prozrachnoe",
+        "product_name": "Стекло 6 мм прозрачное",
+        "kb_version": "kb-f464c67fb8633008",
+        "customer_id": "UPGRADE-CUSTOMER",
+        "dimensions": {
+          "length_mm": 450,
+          "width_mm": 370
+        },
+        "quantity": 1,
+        "processing": {
+          "kind": "euro_edge",
+          "sides": "all",
+          "selected_sides": []
+        },
+        "price_basis": "per_m2",
+        "confirmed_parameters": {
+          "catalog_product_id": "steklo-6-prozrachnoe",
+          "product_name": "Стекло 6 мм прозрачное",
+          "length_mm": "450",
+          "width_mm": "370",
+          "quantity": "1",
+          "price_basis": "per_m2",
+          "processing": "euro_edge",
+          "edge_sides": "all"
+        },
+        "assumptions": [],
+        "unknown_components": [],
+        "known_subtotal_tg": "1988.00",
+        "rounding_policy": "ROUND_HALF_UP to 0.01 per line; total equals the sum of displayed lines",
+        "source_versions": {
+          "kb": "kb-f464c67fb8633008",
+          "kb_sha256": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+          "pricing": "pricing-v1",
+          "materials": "materials-1391e1fa6600d028",
+          "mapping": "mapping-rules-v1:exact_normalized_name@0"
+        },
+        "inventory_status": "checked",
+        "candidate_refs": [
+          {
+            "remnant_id": "R006",
+            "remnant_version": 0,
+            "x_mm": 5,
+            "y_mm": 5,
+            "rot": 0,
+            "location_raw": "Стеллаж A, ячейка 6"
+          },
+          {
+            "remnant_id": "R090",
+            "remnant_version": 0,
+            "x_mm": 5,
+            "y_mm": 5,
+            "rot": 0,
+            "location_raw": "Стеллаж C, ячейка 10"
+          },
+          {
+            "remnant_id": "R110",
+            "remnant_version": 0,
+            "x_mm": 5,
+            "y_mm": 5,
+            "rot": 0,
+            "location_raw": "Стеллаж C, ячейка 30"
+          },
+          {
+            "remnant_id": "R003",
+            "remnant_version": 0,
+            "x_mm": 5,
+            "y_mm": 5,
+            "rot": 0,
+            "location_raw": "Стеллаж A, ячейка 3"
+          },
+          {
+            "remnant_id": "R039",
+            "remnant_version": 0,
+            "x_mm": 5,
+            "y_mm": 5,
+            "rot": 0,
+            "location_raw": "Стеллаж A, ячейка 39"
+          }
+        ],
+        "inventory_reason_codes": [],
+        "stale": false,
+        "created_at": "2026-11-28T22:43:41.577294+00:00",
+        "confirmed_at": "2026-11-28T22:43:41.635496+00:00",
+        "confirmed_by": "upgrade-repro-operator",
+        "diff": null,
+        "evidence": [
+          {
+            "source": "ksm_knowledge_base.json",
+            "source_version": "kb-f464c67fb8633008",
+            "record_id": "steklo-6-prozrachnoe",
+            "field": "название"
+          }
+        ]
+      },
+      "confirmed": true
+    },
+    "warehouse_task": {
+      "order_id": "9335375d-d874-4d43-bda0-bcb4a64317b6",
+      "revision": 1,
+      "facts_hash": "029c8492ffc77a870d28bedb420f483a12e74d14c6df72e0ff98a03e7ee2a76d",
+      "material_id": "clear-6",
+      "requested_dimensions": {
+        "length_mm": 450,
+        "width_mm": 370
+      },
+      "quantity": 1,
+      "remnant": {
+        "dataset_id": "8290e92f-8ac6-4e47-8f83-298423aebc02",
+        "remnant_id": "R006",
+        "material_id": "clear-6",
+        "dimensions": {
+          "length_mm": 460,
+          "width_mm": 380
+        },
+        "age_days": 244,
+        "defect": false,
+        "location_raw": "Стеллаж A, ячейка 6",
+        "status": "reserved",
+        "version": 1,
+        "internal_id": "b601b7ff-a3d0-4812-9697-72a9604ba717",
+        "origin": "source",
+        "original": true,
+        "rack": "A",
+        "cell": "6",
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      "location_known": true,
+      "reservation": {
+        "dataset_id": "8290e92f-8ac6-4e47-8f83-298423aebc02",
+        "reservation_id": "b43c02a3-2f02-42ec-891b-0aebd526763d",
+        "order_id": "9335375d-d874-4d43-bda0-bcb4a64317b6",
+        "order_revision": 1,
+        "remnant_id": "R006",
+        "remnant_version": 1,
+        "state": "active"
+      },
+      "human_check": "unchecked"
+    },
+    "created_at": "2026-11-28T22:43:41.717016+00:00",
+    "updated_at": "2026-11-28T22:43:42.083588+00:00"
+  }
+}
