@@ -22,6 +22,7 @@ import { PhysicalOutputsPanel } from './PhysicalOutputsPanel';
 import { PlanQualityPanel } from './PlanQualityPanel';
 import { RecoveryPanel } from './RecoveryPanel';
 import { DecisionScenariosPanel } from './DecisionScenariosPanel';
+import { PlanProductionPanel } from './ProductionProgramPanel';
 import { draftChanged, draftKey, effectivePlacements, useCuttingStore } from './draftStore';
 import { PLAN_STATUS_LABEL, REMNANT_STATUS_LABEL, SEARCH_STATUS_LABEL, parseLocation, reasonLabel } from './labels';
 
@@ -110,6 +111,7 @@ function Cutting({ dataset }: { dataset: Dataset }) {
           {plan.data && <PlanMetrics plan={plan.data} />}
           {plan.data && <PlanInsights datasetId={dataset.dataset_id} planId={plan.data.plan_id} revision={plan.data.revision} materialNames={Object.fromEntries([...materialMap].map(([id, m]) => [id, m.name]))} mutable={isMutable(dataset)} />}
           {plan.data && <PlanQualityPanel datasetId={dataset.dataset_id} planId={plan.data.plan_id} revision={plan.data.revision} materialNames={Object.fromEntries([...materialMap].map(([id, m]) => [id, m.name]))} />}
+          {plan.data && remnants.data && <PlanProductionPanel dataset={dataset} plan={plan.data} remnants={remnants.data} />}
           {plan.data && <SaleReadinessPanel datasetId={dataset.dataset_id} planId={plan.data.plan_id} revision={plan.data.revision} key={`${dataset.dataset_id}:${plan.data.plan_id}:${plan.data.revision}`} />}
         </Panel>
       )}

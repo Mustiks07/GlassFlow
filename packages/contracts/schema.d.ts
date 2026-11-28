@@ -3816,7 +3816,7 @@ export interface components {
              * State
              * @enum {string}
              */
-            state: "active" | "released" | "consumed";
+            state: "active" | "released" | "consumed" | "consumed_with_returns";
         };
         /** BasketStockFacts */
         BasketStockFacts: {
@@ -5134,6 +5134,13 @@ export interface components {
              * @default
              */
             discrepancy_reason?: string;
+            /** Return Untouched Remnants */
+            return_untouched_remnants?: string[];
+            /**
+             * Untouched Return Confirmed
+             * @default false
+             */
+            untouched_return_confirmed?: boolean;
             /** Parts */
             parts: components["schemas"]["Part"][];
             /** Placements */
@@ -6414,6 +6421,10 @@ export interface components {
             validation_ref: string;
             /** Material Price Version */
             material_price_version: string;
+            /** Requested Geometry Difference Part Ids */
+            requested_geometry_difference_part_ids?: string[];
+            /** Unused Remnant Ids */
+            unused_remnant_ids?: string[];
         };
         /** MaterialUseReceipt */
         MaterialUseReceipt: {
@@ -6424,15 +6435,17 @@ export interface components {
             source_event_ref: string;
             /**
              * Reservation State
-             * @constant
+             * @enum {string}
              */
-            reservation_state: "consumed";
+            reservation_state: "consumed" | "consumed_with_returns";
             /** Post Remnant Versions */
             post_remnant_versions: {
                 [key: string]: number;
             };
             /** Confirmed At */
             confirmed_at: string;
+            /** Released Unused Remnant Ids */
+            released_unused_remnant_ids?: string[];
         };
         /** MaterialUseRecord */
         MaterialUseRecord: {
@@ -6451,6 +6464,11 @@ export interface components {
             created_at: string;
             /** Receipt Hash */
             receipt_hash: string;
+            /**
+             * Untouched Return Confirmed
+             * @default false
+             */
+            untouched_return_confirmed?: boolean;
         };
         /** MaterialUseRequest */
         MaterialUseRequest: {
@@ -6481,6 +6499,13 @@ export interface components {
              * @default
              */
             discrepancy_reason?: string;
+            /** Return Untouched Remnants */
+            return_untouched_remnants?: string[];
+            /**
+             * Untouched Return Confirmed
+             * @default false
+             */
+            untouched_return_confirmed?: boolean;
         };
         /** MaterialUseScope */
         MaterialUseScope: {

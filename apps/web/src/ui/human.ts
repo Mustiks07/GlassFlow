@@ -20,6 +20,11 @@ export const FIELD_LABELS: Record<string, string> = {
   measurement_interval: 'Диапазон замера', low: 'Нижняя граница', high: 'Верхняя граница',
   assumed_saved_seconds: 'Предполагаемая разница времени', labor_assumption_basis: 'Основание предположения о времени',
   goal: 'Цель работы', step_id: 'Шаг плана', operator_basis: 'Основание диапазона замера',
+  return_untouched_remnants: 'Необработанные куски для возврата', untouched_return_confirmed: 'Проверка возврата на склад',
+  discrepancy_reason: 'Причина расхождения', completed_operations: 'Выполненные операции',
+  equipment_ref: 'Оборудование или технологический профиль', kerf_mm: 'Модельные потери на рез',
+  candidate_id: 'Выбранный полный вариант', expected_scenario_version: 'Версия сравнения вариантов',
+  compare_variants: 'Сравнение полных вариантов', proposal_ref: 'Принятое предложение шагов',
 };
 export function fieldLabel(name: string): string { return FIELD_LABELS[name] ?? 'Поле формы'; }
 

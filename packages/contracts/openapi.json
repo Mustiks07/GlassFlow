@@ -29613,7 +29613,8 @@
             "enum": [
               "active",
               "released",
-              "consumed"
+              "consumed",
+              "consumed_with_returns"
             ],
             "title": "State"
           }
@@ -33481,6 +33482,20 @@
             "title": "Discrepancy Reason",
             "default": ""
           },
+          "return_untouched_remnants": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Return Untouched Remnants"
+          },
+          "untouched_return_confirmed": {
+            "type": "boolean",
+            "title": "Untouched Return Confirmed",
+            "default": false
+          },
           "parts": {
             "items": {
               "$ref": "#/components/schemas/Part"
@@ -37109,6 +37124,24 @@
             "maxLength": 128,
             "minLength": 1,
             "title": "Material Price Version"
+          },
+          "requested_geometry_difference_part_ids": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Requested Geometry Difference Part Ids"
+          },
+          "unused_remnant_ids": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Unused Remnant Ids"
           }
         },
         "additionalProperties": false,
@@ -37145,7 +37178,10 @@
           },
           "reservation_state": {
             "type": "string",
-            "const": "consumed",
+            "enum": [
+              "consumed",
+              "consumed_with_returns"
+            ],
             "title": "Reservation State"
           },
           "post_remnant_versions": {
@@ -37159,6 +37195,15 @@
           "confirmed_at": {
             "type": "string",
             "title": "Confirmed At"
+          },
+          "released_unused_remnant_ids": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Released Unused Remnant Ids"
           }
         },
         "additionalProperties": false,
@@ -37209,6 +37254,11 @@
           "receipt_hash": {
             "type": "string",
             "title": "Receipt Hash"
+          },
+          "untouched_return_confirmed": {
+            "type": "boolean",
+            "title": "Untouched Return Confirmed",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -37280,6 +37330,20 @@
             "maxLength": 2000,
             "title": "Discrepancy Reason",
             "default": ""
+          },
+          "return_untouched_remnants": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Return Untouched Remnants"
+          },
+          "untouched_return_confirmed": {
+            "type": "boolean",
+            "title": "Untouched Return Confirmed",
+            "default": false
           }
         },
         "additionalProperties": false,
