@@ -33,3 +33,20 @@ Two additional red-to-green probes exposed tighter failure windows. After a diff
 Functional ablations used all 10 arms on 5 families (50 runs, 5 geometry hashes, 1 solver seed, one pinned CPU, budget up to 1 second per warm arm). 50 valid, zero missing. Combined area vs quick baseline: 13581/13581 dense, 10950/10950 blockers, 7154/6986 premium, 18195/18195 tempered, 5711/0 quota. Two wins in five families and median gain 0 pp, hence NO_PROMOTION. Warm, shared-machine timings and single-seed data carry no SLA or transfer claim. First diagnostic run stopped at native memory accounting (WinError 6); corrected 64-bit API declaration and reran all arms. Complete results and exact coordinates are in `docs/experiments/night_cutting_v3/functional-evidence.json.gz`. Reproduce with `uv run python docs/experiments/night_cutting_v3/pilot.py --mode functional --seconds 1 --output .qa/new-functional`. An independent H05 investigator received the quota regression and a falsifiable alternative.
 
 The same two-owner HTTP probe uncovered a neighbouring confirmation defect: direct plan commit with the competing owner string returned 200 although the D1 confirmation path refused the transfer. The canonical commit now refuses the conflicting owner before mutating the previous revision. The current owner can still transfer the reservation; proof ownership follows the actual committed revision.
+
+## Reproducible handoff
+
+| SHA (cutting branch) | Scope |
+|---|---|
+| `cdbeeb6598490109ef313bb5e159d64b93c8cc71` | Parent metadata guard after physical work starts |
+| `996c2dcb03ac8f0e90bf6ab16e4b52bd100b266e` | D1 actual search, complete witness checking, mandatory tempered endpoints |
+| `394a727981a3d75ef8e8dba8f0dfc98e1f9a1729` | Strip bounds, durable background D5 endpoints |
+| `e0df48b75f0cba4c5909ea99293fb5c3030baf68` | Real backup/restore continuation, D1 incumbent checkpoint, owned witness, tamper recovery |
+| `59825c43059c46178330738f3c48310e7e6b5f73` | Canonical commit owner guard |
+| `83ccb5d524860aa49f68b46672b2d367cee13b51` | Exhaustive 45-witness constrained oracle |
+| `ac91516fb760b2dc8ff09f562dad422909255e2d`, `2c501bd`, `6532218c27625fa6af306d85569431b8de3286c0` | Frozen original research mechanisms, resource accounting, 50 complete functional outputs |
+| `62be2ccfe6b6cb00a931b4f007cdcf3d1ea8d553`, `76b1f7c4ce2aefc23d60fda360cfec6e6f9b8997` | Strict single-core supervisor, H02 frontier correction on independently constructed six-piece positive control |
+
+`functional-evidence.json.gz` file SHA-256 is `a4d93017bf065cce3aab6d55fc5993b7655715f1596974e4e4e52137c35e8a88`. After decompression it contains the input geometry fingerprints, unchanged official validator digest, full placements, free counts, orders, values, metrics and stop reasons for every arm.
+
+To repeat the complete reduced correctness set use `uv run pytest -q tests/cutting/test_quality_certificates.py tests/cutting/test_decision_scenarios.py tests/cutting/test_execution_production.py tests/cutting/test_night_research.py`. Its individual subsets above were run and passed; no claim of a full-suite run here. The project-wide suite, emitted contracts, UI/executable acceptance and release hashes belong to the integrated candidate. No formal closed inputs, outputs or 600-second promotion evidence were obtained in this branch.
