@@ -52,6 +52,7 @@ class SalesSource:
 
 def domain_services():
     from glassflow.core.domain_sources import OrderSource, SubjectSource
+    from glassflow.modules.cutting.scenarios import solve_scenarios, store_scenarios, validate_scenarios
     from glassflow.modules.cutting.workflows import (
         BasketSource,
         MaterialSource,
@@ -75,12 +76,14 @@ def domain_services():
             "cards": Handler(cards_job),
             "basket.parse": Handler(parse_basket, lane="network"),
             "basket.selection": Handler(solve_selection, validate=validate_selection),
+            "cutting.scenarios": Handler(solve_scenarios, validate=validate_scenarios),
         },
         result_hooks={
             "cutting": store_cutting,
             "assistant": store_assistant,
             "cards": store_cards,
             "basket.selection": store_selection,
+            "cutting.scenarios": store_scenarios,
         },
         readiness={name: lambda: True for name in ("cutting", "assistant", "quality", "cards")},
     )

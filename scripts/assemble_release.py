@@ -65,6 +65,13 @@ def assemble(export_dir, report_dir, readme, destination, team, windows_bundle=N
             raise ValueError(f"PDF changed since review: {name}")
     if len(PdfReader(report_dir / "economics.pdf").pages) != 1:
         raise ValueError("Economics must be one page")
+    evidence = json.loads((report_dir / "report-evidence.json").read_text(encoding="utf8"))
+    if "economic_projection" in evidence:
+        from glassflow.modules.platform.economic_projections import for_manifest
+        projection = for_manifest(evidence["economic_projection"], manifest)
+        if (report.get("economics_mode") != "explicit_assumptions"
+                or report.get("economics") != projection.results.model_dump(mode="json")):
+            raise ValueError("Scenario economics must be explicitly labelled and bound to the final plan")
     text = readme.read_text(encoding="utf8")
     if team not in text or any(
         marker in text for marker in ("TEAM_NAME_REQUIRED", "NOT FOR RELEASE", "имя команды неизвестно")

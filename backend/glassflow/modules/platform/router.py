@@ -21,6 +21,7 @@ from glassflow.contracts.platform import (
     SettingsUpdate,
     WorkingCopy,
 )
+from glassflow.contracts.public_facts import PublicRunFacts
 from glassflow.contracts.release import ReleaseCheck
 from glassflow.core.errors import AppError
 from glassflow.core.models import DatasetRow
@@ -291,7 +292,15 @@ async def check_release(run_id: str, request: Request, file: UploadFile = File(.
     with request.app.state.session_factory() as session:
         run = find_run(session, run_id)
         accepted = passport(session, request.app.state.data_dir, run_id, run.dataset_id, "accepted")
-        return check_bundle(raw, accepted.manifest)
+        from glassflow.modules.platform.public_facts import accepted as public_facts
+        return check_bundle(raw, accepted.manifest, public_facts(session, request.app.state.data_dir, run_id))
+
+
+@router.get("/runs/{run_id}/public-facts", response_model=PublicRunFacts)
+def public_run_facts(run_id: str, request: Request):
+    from glassflow.modules.platform.public_facts import accepted
+    with request.app.state.session_factory() as session:
+        return accepted(session, request.app.state.data_dir, run_id)
 
 
 @router.get("/runs/{run_id}/files/{export_id}/{filename}")

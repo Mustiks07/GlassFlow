@@ -58,6 +58,19 @@ def confirm(client, plan, step, **changes):
         step_id=step, human_confirmed=True, expected_basket_version=plan["basket_version"], **changes))
 
 
+def test_successful_create_replay_survives_later_catalog_outage(runtime, monkeypatch):
+    """Transport replay is a prior result, not a second pricing request."""
+    from glassflow.modules.intelligence.service import IntelligenceService
+    client, _, _, _, _ = runtime
+    original, body = make(runtime)
+
+    def unavailable(*args, **kwargs):
+        raise AssertionError("A completed idempotent request must not call the unavailable catalog again")
+
+    monkeypatch.setattr(IntelligenceService, "catalog_for", unavailable)
+    assert post(client, "/assistant/intent-plans", body, "create") == original
+
+
 def test_plan_clarification_preserves_other_line_and_form_prices(runtime):
     client, app, d, kb, product = runtime
     plan, body = make(runtime, second=True)

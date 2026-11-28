@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from .common import DTO, DatasetRequest, Dimensions, Identifier, NonnegativeInt
+from .cutting import ScenarioSolveRequest
 
 
 class MeasurementInterval(DTO):
@@ -75,6 +76,7 @@ class RecoveryEvent(RecoveryEventCreate):
     interval_impact: dict | None = None
     repair_job_id: str | None = None
     scenario_id: str | None = None
+    selected_candidate_id: str | None = None
     notes: list[str]
 
 
@@ -87,3 +89,15 @@ class RecoveryAction(DatasetRequest):
 
 class RecoveryResolveHold(RecoveryAction):
     expected_remnant_version: NonnegativeInt
+
+
+class RecoveryRepair(RecoveryAction):
+    scenario: ScenarioSolveRequest
+
+
+class RecoveryConfirm(RecoveryAction):
+    scenario_id: Identifier
+    scenario_version: NonnegativeInt
+    candidate_id: Identifier
+    expected_remnant_versions: dict[str, NonnegativeInt]
+    owner_context: Identifier
