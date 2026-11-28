@@ -142,6 +142,33 @@ def test_private_D02_held_handed_over_cannot_consume_or_silently_release(runtime
     assert after["active_reservation_id"] == before["active_reservation_id"]
 
 
+def test_F06_shutdown_reopen_and_failed_output_transaction_are_durable(tmp_path):
+    with TestClient(create_app(tmp_path, testing=True)) as client:
+        client.get(API + "/session")
+        source = frozen.imported(client)
+        d = post(client, f"/datasets/{source['dataset_id']}/working-copy", {"name": "Real reopen exam"})["dataset_id"]
+        execution = manufactured(client, ordered(client, d, source["kb_version"], "NX-R73"))
+        body = output_body(client, d, "NX-R73", execution, "NX-durable-child", 300, 200, 100, 100)
+        failed = deepcopy(body)
+        failed["children"].append(dict(remnant_id="NX-R73", dimensions=dict(length_mm=50, width_mm=50),
+            location_raw="Duplicate ID forces rollback after first insert", x_mm=500, y_mm=400))
+        post(client, "/remnants/NX-R73/children", failed, status=409)
+        after_failure = client.get(API + "/remnants/NX-R73", params={"dataset_id": d}).json()
+        assert after_failure["version"] == body["expected_version"]
+        assert client.get(API + "/remnants/NX-durable-child", params={"dataset_id": d}).status_code == 404
+        accepted = post(client, "/remnants/NX-R73/children", body)
+        body["expected_version"] = accepted["remnant"]["version"]
+    # The first application lifespan and all its workers are closed before reopen.
+    with TestClient(create_app(tmp_path, testing=True)) as restarted:
+        restarted.get(API + "/session")
+        child = restarted.get(API + "/remnants/NX-durable-child", params={"dataset_id": d}).json()
+        assert child["status"] == "available"
+        body["children"][0]["remnant_id"] = "NX-after-real-reopen"
+        assert post(restarted, "/remnants/NX-R73/children", body, status=409)["code"] == "OUTPUTS_ALREADY_RECORDED"
+        summary = restarted.get(API + "/material-use/summary", params={"dataset_id": d}).json()
+        assert summary["confirmation_count"] == 1
+
+
 def wait_job(client, job):
     deadline = time.monotonic() + 25
     while time.monotonic() < deadline:
@@ -231,6 +258,98 @@ def test_D4_same_transport_key_replays_successful_line_clarification(runtime):
     repeated = client.put(route, json=body, headers=headers)
     assert repeated.status_code == 200, repeated.text
     assert repeated.json() == first.json()
+
+
+def test_D5_HTTP_certificate_rechecks_current_rules_and_does_not_reuse_consumed_plan(runtime):
+    client, d, _, _ = runtime
+    job = post(client, "/cutting/solve", dict(dataset_id=d, config=dict(profile="quick",
+        time_limit_seconds=1, minimum_free_remnants=0, workers=1)), status=202)
+    result = wait_job(client, job)["result"]
+    plan_id, revision = result["plan_id"], result["plan_revision"]
+    route = API + f"/plans/{plan_id}/quality-certificate"
+    response = client.get(route, params={"dataset_id": d})
+    assert response.status_code == 200, response.text
+    bundle = response.json()
+    assert bundle["certificate"]["columns"] == [dict(part_id="NX-P91", remnant_id="NX-R73")]
+    assert bundle["report"]["certificate_verified"] and bundle["report"]["certified_area_optimal"]
+    assert bundle["report"]["feasible_area_mm2"] == 31 * 23
+    verify = dict(dataset_id=d, base_plan_id=plan_id, certificate=bundle["certificate"])
+    assert post(client, "/cutting/certificates/verify", verify)["certificate_verified"]
+    for field, value in (("objective", "whole_orders"), ("lexicographic_stage", "secondary_orders"),
+                         ("direction", "minimize"), ("rules_sha256", "fake")):
+        tampered = deepcopy(verify)
+        tampered["certificate"][field] = value
+        post(client, "/cutting/certificates/verify", tampered, status=422)
+    committed = post(client, f"/plans/{plan_id}/commit", dict(dataset_id=d, plan_revision=revision,
+        expected_remnant_versions={"NX-R73": 0}, owner_context="independent-hard-commitment"))
+    # A current reservation changes the hash. Old evidence cannot silently certify it.
+    post(client, "/cutting/certificates/verify", verify, status=422)
+    reserved = client.get(route, params={"dataset_id": d}).json()
+    assert reserved["report"]["feasible_area_mm2"] == 713
+    current = client.get(API + "/remnants/NX-R73", params={"dataset_id": d}).json()
+    reservation_id = committed["reservations"][0]["reservation_id"]
+    post(client, "/remnants/NX-R73/consume", dict(dataset_id=d, expected_version=current["version"],
+        reservation_id=reservation_id, reason="Independent consumed-plan proof boundary"))
+    consumed = client.get(route, params={"dataset_id": d}).json()
+    assert consumed["report"]["feasible_area_mm2"] is None
+    assert not consumed["report"]["certified_area_optimal"]
+
+
+def intent_action(plan):
+    return dict(dataset_id=plan["dataset_id"], expected_version=plan["version"], customer_ref=plan["customer_ref"],
+        operator=plan["operator"], expected_basket_version=plan["basket_version"])
+
+
+def intent_confirm(client, plan, step, **extra):
+    return post(client, f"/assistant/intent-plans/{plan['plan_id']}/confirm",
+        intent_action(plan) | dict(step_id=step, human_confirmed=True, **extra))
+
+
+def await_intent(client, plan):
+    deadline = time.monotonic() + 25
+    while time.monotonic() < deadline:
+        plan = post(client, f"/assistant/intent-plans/{plan['plan_id']}/preview",
+            {k: v for k, v in intent_action(plan).items() if k != "expected_basket_version"})
+        selected = next(s for s in plan["steps"] if s["operation"] == "joint_selection")
+        if selected["status"] != "waiting":
+            return plan, selected
+        time.sleep(.1)
+    pytest.fail("Tiny intent selection did not settle in 25s")
+
+
+def test_D4_new_data_cancel_retry_joint_plan_foreign_reservation_blocks_apply(runtime):
+    client, d, kb, _ = runtime
+    plan = post(client, "/assistant/intent-plans", dict(dataset_id=d, customer_ref="exam-customer-73",
+        operator="exam-manager-73", request_text="Two independent changed-price lines", goal="reserve", lines=[
+            dict(line_id="NX-two", text="Two pieces", request=request(d, kb, 31, 23, 2)),
+            dict(line_id="NX-three", text="Three pieces", request=request(d, kb, 21, 17, 3))]))
+    plan = intent_confirm(client, plan, "create_basket")
+    original_basket = plan["basket_id"]
+    plan = intent_confirm(client, plan, "joint_selection")
+    old_job = next(s for s in plan["steps"] if s["operation"] == "joint_selection")["result"]["job_id"]
+    post(client, f"/jobs/{old_job}/cancel?dataset_id={d}", {})
+    plan, selected = await_intent(client, plan)
+    assert selected["status"] == "error", plan
+    post(client, f"/assistant/intent-plans/{plan['plan_id']}/confirm",
+        intent_action(plan) | dict(step_id="joint_selection", human_confirmed=True), status=409)
+    plan = intent_confirm(client, plan, "joint_selection", retry_failed=True)
+    selected = next(s for s in plan["steps"] if s["operation"] == "joint_selection")
+    assert selected["result"]["job_id"] != old_job and old_job in selected["result"]["previous_job_ids"]
+    plan, selected = await_intent(client, plan)
+    assert selected["status"] == "completed"
+    for operation in ("bind", "confirm"):
+        plan = intent_confirm(client, plan, operation)
+    assert plan["basket_id"] == original_basket
+    before = client.get(API + "/remnants/NX-R73", params={"dataset_id": d}).json()
+    assert before["status"] == "available"
+    foreign = post(client, "/remnants/NX-R73/reserve", dict(dataset_id=d, expected_version=before["version"],
+        owner_context="another-manager-real-reserve", material_id="clear-4", dimensions=dict(length_mm=41, width_mm=29)))
+    post(client, f"/assistant/intent-plans/{plan['plan_id']}/confirm",
+        intent_action(plan) | dict(step_id="reserve", human_confirmed=True), status=409)
+    after = client.get(API + "/remnants/NX-R73", params={"dataset_id": d}).json()
+    assert after["active_reservation_id"] == foreign["reservation"]["reservation_id"]
+    basket = client.get(API + f"/baskets/{original_basket}", params={"dataset_id": d}).json()
+    assert basket["reservation"] is None
 
 
 def exact_integer_oracle(length, width, dimensions):
