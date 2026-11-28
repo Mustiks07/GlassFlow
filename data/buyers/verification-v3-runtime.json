@@ -1,0 +1,113 @@
+{
+  "scope": "Real HTTP, SQLite and worker; new registry and actual five-card export. Not procurement confirmation or full benchmark.",
+  "status": "passed",
+  "dataset_id": "2b736a73-9235-425f-957b-fc02b3093eef",
+  "registry": {
+    "version": "b11724fe4be1e741371f44dab62186c441f211309388715ca36f269b1538435c",
+    "status": "verified",
+    "errors": [],
+    "count": 50
+  },
+  "run_id": "69dd17f7-6b12-4ce8-9f4e-4cb3d0314de0",
+  "jobs": [
+    {
+      "job_id": "2e3c17b3-9d11-40a8-94bc-6394d54e4e32",
+      "stage": "completed",
+      "state": "completed"
+    },
+    {
+      "job_id": "66d0a52c-b2a2-46a2-8587-7fd2a61f8d24",
+      "stage": "completed",
+      "state": "completed"
+    },
+    {
+      "job_id": "19348b47-01fb-4fb2-93ea-785dfc286863",
+      "stage": "completed",
+      "state": "completed"
+    },
+    {
+      "job_id": "7d7d9aae-5b55-4281-b37b-491075df32c3",
+      "stage": "completed",
+      "state": "completed"
+    },
+    {
+      "job_id": "016a23e8-7350-4ab2-ab67-9b170b85069e",
+      "stage": "completed",
+      "state": "completed"
+    }
+  ],
+  "export": {
+    "run_id": "69dd17f7-6b12-4ce8-9f4e-4cb3d0314de0",
+    "status": "ready",
+    "files": {
+      "solution.csv": "/api/v1/runs/69dd17f7-6b12-4ce8-9f4e-4cb3d0314de0/files/fd4865af-12ff-4434-8b41-f399df85e6bb/solution.csv",
+      "answers.csv": "/api/v1/runs/69dd17f7-6b12-4ce8-9f4e-4cb3d0314de0/files/fd4865af-12ff-4434-8b41-f399df85e6bb/answers.csv",
+      "picks.csv": "/api/v1/runs/69dd17f7-6b12-4ce8-9f4e-4cb3d0314de0/files/fd4865af-12ff-4434-8b41-f399df85e6bb/picks.csv",
+      "verdicts.csv": "/api/v1/runs/69dd17f7-6b12-4ce8-9f4e-4cb3d0314de0/files/fd4865af-12ff-4434-8b41-f399df85e6bb/verdicts.csv",
+      "sale_cards.csv": "/api/v1/runs/69dd17f7-6b12-4ce8-9f4e-4cb3d0314de0/files/fd4865af-12ff-4434-8b41-f399df85e6bb/sale_cards.csv",
+      "buyers_top50.csv": "/api/v1/runs/69dd17f7-6b12-4ce8-9f4e-4cb3d0314de0/files/fd4865af-12ff-4434-8b41-f399df85e6bb/buyers_top50.csv",
+      "manifest.json": "/api/v1/runs/69dd17f7-6b12-4ce8-9f4e-4cb3d0314de0/files/fd4865af-12ff-4434-8b41-f399df85e6bb/manifest.json"
+    },
+    "errors": []
+  },
+  "sha256": {
+    "solution.csv": "5fd998026a610c728cf6fe6fd59bde819d1d1b45521a23d3d7ce6b9247942b8d",
+    "answers.csv": "ffc0783e7c6453bcd17b9da29267d3ff4474a4fbaf85f5ec65a59abdd7cd80f8",
+    "picks.csv": "b01cd1035793666d1c7d25db66e087d77c7b59a4c752606148bec311dcd02482",
+    "verdicts.csv": "db946f3f29b9cb661d81281dc46c475e833504d2cbe4032d658c4daa3dac9f1b",
+    "sale_cards.csv": "2011b8f39bb48f211680f5a80148ae6fb3757ad2d59b1f2fa79012ddb1c3f27f",
+    "buyers_top50.csv": "efb20baf48794d96952dcaa141d3e475fed66b2e80c267b1c91c01393ed6580b",
+    "manifest.json": "21b52671215602e4edf62a592566a6f7e5c0ffe7426f23f8e625a433c1a2dd9e"
+  },
+  "card_fields": [
+    "remnant_id",
+    "title",
+    "price_tg",
+    "description",
+    "target_buyer",
+    "top3_buyers"
+  ],
+  "cards": [
+    {
+      "remnant_id": "R006",
+      "title": "Стекло 6 мм прозрачное, 460×380 мм",
+      "price_tg": "699.20",
+      "description": "Целый исходный остаток 460×380 мм, без отмеченного дефекта. Место: Стеллаж A, ячейка 6. Возможное применение: вставки и элементы интерьера после проверки размеров. Совместимость уточняет менеджер.",
+      "target_buyer": "ТОО «ТоргСервисАстана»",
+      "top3_buyers": "ТОО «ТоргСервисАстана»;INGLASS — Glass Industry;ASIA MEBEL — производство мебели"
+    },
+    {
+      "remnant_id": "R009",
+      "title": "Стекло 4 мм прозрачное, 1370×250 мм",
+      "price_tg": "770.63",
+      "description": "Целый исходный остаток 1370×250 мм, без отмеченного дефекта. Место: Стеллаж A, ячейка 9. Возможное применение: вставки и элементы интерьера после проверки размеров. Совместимость уточняет менеджер.",
+      "target_buyer": "ТОО «ТоргСервисАстана»",
+      "top3_buyers": "ТОО «ТоргСервисАстана»;INGLASS — Glass Industry;ASIA MEBEL — производство мебели"
+    },
+    {
+      "remnant_id": "R010",
+      "title": "Стекло 4 мм прозрачное, 350×300 мм",
+      "price_tg": "236.25",
+      "description": "Целый исходный остаток 350×300 мм, без отмеченного дефекта. Место: Стеллаж A, ячейка 10. Возможное применение: вставки и элементы интерьера после проверки размеров. Совместимость уточняет менеджер.",
+      "target_buyer": "ТОО «ТоргСервисАстана»",
+      "top3_buyers": "ТОО «ТоргСервисАстана»;INGLASS — Glass Industry;ASIA MEBEL — производство мебели"
+    },
+    {
+      "remnant_id": "R011",
+      "title": "Стекло 4 мм прозрачное, 690×270 мм",
+      "price_tg": "419.18",
+      "description": "Целый исходный остаток 690×270 мм, без отмеченного дефекта. Место: Стеллаж A, ячейка 11. Возможное применение: вставки и элементы интерьера после проверки размеров. Совместимость уточняет менеджер.",
+      "target_buyer": "ТОО «ТоргСервисАстана»",
+      "top3_buyers": "ТОО «ТоргСервисАстана»;INGLASS — Glass Industry;ASIA MEBEL — производство мебели"
+    },
+    {
+      "remnant_id": "R015",
+      "title": "Зеркало 4 мм, 510×270 мм",
+      "price_tg": "654.08",
+      "description": "Целый исходный остаток 510×270 мм, без отмеченного дефекта. Место: Стеллаж A, ячейка 15. Возможное применение: вставки и элементы интерьера после проверки размеров. Совместимость уточняет менеджер.",
+      "target_buyer": "INGLASS — Glass Industry",
+      "top3_buyers": "INGLASS — Glass Industry;ASIA MEBEL — производство мебели;CATRINE (группа компаний)"
+    }
+  ],
+  "elapsed_seconds": 10.094
+}
