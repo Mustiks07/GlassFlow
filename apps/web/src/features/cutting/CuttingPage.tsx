@@ -18,6 +18,7 @@ import { PlanInsights } from './PlanInsights';
 import { OperationalDocument } from '../workplace/OperationalDocument';
 import { LabelLookup } from './LabelLookup';
 import { SaleReadinessPanel } from './SaleReadinessPanel';
+import { PhysicalOutputsPanel } from './PhysicalOutputsPanel';
 import { draftChanged, draftKey, effectivePlacements, useCuttingStore } from './draftStore';
 import { PLAN_STATUS_LABEL, REMNANT_STATUS_LABEL, SEARCH_STATUS_LABEL, parseLocation, reasonLabel } from './labels';
 
@@ -140,6 +141,7 @@ function Cutting({ dataset }: { dataset: Dataset }) {
           )}
         </div>
       </div>
+      {isMutable(dataset) && remnants.data && <PhysicalOutputsPanel dataset={dataset} remnants={remnants.data} materials={materialMap} />}
       {materials.data && <AddRemnantDialog dataset={dataset} materials={materials.data} open={addOpen} onOpenChange={setAddOpen} />}
     </div>
   );
@@ -371,7 +373,7 @@ function RemnantsTable({
                     <td>{formatDims(item.dimensions)}</td>
                     <td title={item.location_raw}>{location.rack ? `${location.rack}-${location.cell ?? '?'}` : item.location_raw}</td>
                     <td>
-                      <StatusBadge tone={item.status === 'available' ? 'ok' : item.status === 'reserved' ? 'info' : 'neutral'}>{REMNANT_STATUS_LABEL[item.status ?? 'available']}</StatusBadge>
+                      <StatusBadge tone={item.status === 'available' ? 'ok' : item.status === 'reserved' ? 'info' : item.origin === 'child' && item.status === 'withdrawn' ? 'warn' : 'neutral'}>{item.origin === 'child' && item.status === 'withdrawn' ? 'Требует проверки' : REMNANT_STATUS_LABEL[item.status ?? 'available']}</StatusBadge>
                     </td>
                     <td className="num">{used.get(item.remnant_id) ?? 0}</td>
                     <td className="actions-cell">

@@ -7,6 +7,7 @@ import { Button, ErrorState, Panel } from '../../ui/kit';
 import { formatMoney } from '../../lib/format';
 import { LaborPanel } from './LaborPanel';
 import { EconomicsWizard } from './EconomicsWizard';
+import { EconomicProjectionPanel } from './EconomicProjectionPanel';
 
 type Inputs = components['schemas']['EconomicInputs'];
 type Scenario = components['schemas']['EconomicsScenario'];
@@ -19,7 +20,8 @@ const FIELDS = [
 
 export function EconomicsPanel({ dataset }: { dataset: Dataset }) {
   const [legacy, setLegacy] = useState(false);
-  return <div className="stack">{legacy ? <LegacyEconomicsPanel dataset={dataset} /> : <EconomicsWizard dataset={dataset} />}<Button onClick={() => setLegacy(value => !value)}>{legacy ? 'Вернуться к мастеру экономики' : 'Импорт прежнего сценария для поддержки'}</Button></div>;
+  const [mode, setMode] = useState<'measured' | 'projection'>('measured');
+  return <div className="stack"><div className="segmented" role="tablist" aria-label="Основание экономики"><button role="tab" aria-selected={mode === 'measured' && !legacy} onClick={() => {setLegacy(false); setMode('measured');}}>По настоящим трудозамерам</button><button role="tab" aria-selected={mode === 'projection' && !legacy} onClick={() => {setLegacy(false); setMode('projection');}}>Сценарий с допущениями</button></div>{legacy ? <LegacyEconomicsPanel dataset={dataset} /> : mode === 'projection' ? <EconomicProjectionPanel dataset={dataset} /> : <EconomicsWizard dataset={dataset} />}<Button onClick={() => setLegacy(value => !value)}>{legacy ? 'Вернуться к мастеру экономики' : 'Импорт прежнего сценария для поддержки'}</Button></div>;
 }
 
 function LegacyEconomicsPanel({ dataset }: { dataset: Dataset }) {
