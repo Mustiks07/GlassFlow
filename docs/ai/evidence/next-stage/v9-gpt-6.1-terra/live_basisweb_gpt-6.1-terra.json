@@ -1,0 +1,395 @@
+{
+  "generated_at": "2026-11-28T17:29:57.794171+00:00",
+  "kind": "live_online_path_evaluation",
+  "strategy": "ai_first",
+  "acceptance": {
+    "status": "FAIL",
+    "reasons": [
+      "online accuracy 0.167 < 0.95",
+      "1 model answers rejected by the verifier (deterministic fallback shown)"
+    ],
+    "online_runs": 6,
+    "online_ok": 1,
+    "online_accuracy": 0.1667,
+    "verifier_rejected_model_answers": 1,
+    "not_run": 5
+  },
+  "preflight": {
+    "ok": null,
+    "skipped": true
+  },
+  "planned_runs": 12,
+  "stopped_early": "selected model unavailable for 60 s (breaker after quota/overload; last error: timeout: Тайм-аут запроса к модели.)",
+  "pacing": {
+    "max_wait_s": 0,
+    "waits_s": [],
+    "note": "evaluation waits out short breaker cooldowns; not counted in turn latency"
+  },
+  "selected_models": [
+    "gpt-6.1-terra"
+  ],
+  "paths": {
+    "llm_tools": 5,
+    "fallback": 2,
+    "deterministic": 0,
+    "cache_hits": 0
+  },
+  "latency_basis": "model_call_latency_ms: successful calls of the selected models only; turn latency includes RPM queue",
+  "failed_calls": 1,
+  "profile": {
+    "mode": "free_only",
+    "primary": "basisweb:gpt-6.1-terra",
+    "fallbacks": [],
+    "rpm": 12,
+    "max_tool_iterations": 6,
+    "max_retries": 0
+  },
+  "prompt_version": "assistant-v9-reference-composition-2026-11-28",
+  "kb_version": "kb-f464c67fb8633008",
+  "runs": 7,
+  "ok": 3,
+  "accuracy": 0.4286,
+  "answered_by_model": 5,
+  "model_answer_share": 0.7143,
+  "model_answers_ok": 1,
+  "fallbacks_to_deterministic": 2,
+  "verifier_rejections": 1,
+  "unsupported_claims_shown": 0,
+  "tool_errors": 0,
+  "model_calls": 16,
+  "provider_errors": {
+    "timeout": 1
+  },
+  "models_answered": [
+    "gpt-6.1-terra"
+  ],
+  "tokens": {
+    "input": 24904,
+    "output": 807,
+    "thought": 225
+  },
+  "cost_usd_reported": "0",
+  "calls_with_unknown_cost": 16,
+  "turn_latency_ms": {
+    "n": 7,
+    "p50": 17390.0,
+    "p95": 33687.0
+  },
+  "turn_latency_without_queue_ms": {
+    "n": 7,
+    "p50": 17390.0,
+    "p95": 33690.0
+  },
+  "queue_ms_total": 0,
+  "model_call_latency_ms": {
+    "n": 15,
+    "p50": 6907,
+    "p95": 9984
+  },
+  "results": [
+    {
+      "id": "E026",
+      "group": "compute",
+      "repeat": 0,
+      "ok": false,
+      "reasons": [
+        "missing_number:1332",
+        "missing_number:656",
+        "missing_number:1988"
+      ],
+      "unsupported_shown_claims": [],
+      "answer": "Уточните, пожалуйста, размеры 450 × 370 указаны в миллиметрах?",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 17.86,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 17842,
+      "input_tokens": 3396,
+      "output_tokens": 140,
+      "thought_tokens": 52,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E027",
+      "group": "compute",
+      "repeat": 0,
+      "ok": false,
+      "reasons": [
+        "missing_number:1334.96",
+        "missing_number:656.8",
+        "missing_number:1991.76"
+      ],
+      "unsupported_shown_claims": [],
+      "answer": "Какую обработку кромки по периметру вы хотите: еврокромку или другую?",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 9.3,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 9281,
+      "input_tokens": 3402,
+      "output_tokens": 133,
+      "thought_tokens": 46,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E028",
+      "group": "quantity",
+      "repeat": 0,
+      "ok": false,
+      "reasons": [
+        "missing_number:3976"
+      ],
+      "unsupported_shown_claims": [],
+      "answer": "Уточните, пожалуйста, размеры 450 × 370 указаны в миллиметрах?",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 17.39,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 17357,
+      "input_tokens": 3406,
+      "output_tokens": 148,
+      "thought_tokens": 55,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E031",
+      "group": "unknown_price",
+      "repeat": 0,
+      "ok": false,
+      "reasons": [
+        "missing_number:3000",
+        "missing_any",
+        "status:clarification"
+      ],
+      "unsupported_shown_claims": [],
+      "answer": "Размер 500 × 500 указан в миллиметрах?",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 12.91,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 12890,
+      "input_tokens": 3435,
+      "output_tokens": 124,
+      "thought_tokens": 43,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E038",
+      "group": "unknown_price",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Для прозрачного рифлёного стекла толщиной 8 мм цена за квадратный метр в каталоге не указана. Передам вопрос менеджеру для уточнения стоимости.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 10.25,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 10234,
+      "input_tokens": 3276,
+      "output_tokens": 107,
+      "thought_tokens": 12,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E053",
+      "group": "unknown_price",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Цена этой модели зеркала в базе не указана — стоимость рассчитает менеджер. Передам указанные параметры менеджеру для индивидуального расчета.",
+      "answer_path": "fallback",
+      "verifier_status": "unsupported_replaced",
+      "mode": "online",
+      "model_id": null,
+      "seconds": 20.78,
+      "model_attempts": 3,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 20763,
+      "input_tokens": 4834,
+      "output_tokens": 109,
+      "thought_tokens": 17,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "get_rules",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "verifier_rejected",
+      "llm_unsupported": [
+        "claim:unbound_commercial"
+      ],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": false,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E054",
+      "group": "unknown_price",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Модели AB1012 в каталоге нет — подобрать вариант и назвать цену поможет менеджер. Передам указанные параметры менеджеру для индивидуального расчета.",
+      "answer_path": "fallback",
+      "verifier_status": "not_applicable",
+      "mode": "local_limited",
+      "model_id": null,
+      "seconds": 33.69,
+      "model_attempts": 3,
+      "provider_errors": [
+        "timeout"
+      ],
+      "provider_error_messages": [
+        "Тайм-аут запроса к модели."
+      ],
+      "queue_ms": 0,
+      "provider_ms": 33687,
+      "input_tokens": 3155,
+      "output_tokens": 46,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "get_rules",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "provider_error",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": false,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": false
+    }
+  ]
+}

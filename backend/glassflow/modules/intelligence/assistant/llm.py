@@ -88,6 +88,10 @@ async def run_llm_turn(
         )
         if not response.tool_calls:
             if response.text and response.text.strip():
+                if (ctx.required_quote and ctx.last_quote is None and verify_answer(
+                        response.text, ctx.facts, text, remnant_checked=ctx.remnant_checked).status == "supported"):
+                    messages.append(ChatMessage(role="user", text="Размеры и количество уже подтверждены в контексте. Для ответа на заявку сначала вызови calculate_quote, затем submit_answer с [[quote]]. Повторное уточнение известных параметров не завершает задачу."))
+                    continue
                 outcome.status, outcome.answer = "final", response.text.strip()
                 break
             messages.append(ChatMessage(role="user", text="Пустой ответ. Заверши ход вызовом submit_answer."))
@@ -107,6 +111,10 @@ async def run_llm_turn(
                 ChatMessage(role="tool", text=execution.result_json(), tool_call_id=tool_call.call_id, tool_name=tool_call.name)
             )
         if final_args is not None:
+            if (ctx.required_quote and ctx.last_quote is None and verify_answer(
+                    final_args["answer_ru"], ctx.facts, text, remnant_checked=ctx.remnant_checked).status == "supported"):
+                messages.append(ChatMessage(role="user", text="Предложение не завершено: для этой заявки нужен calculate_quote по подтверждённым параметрам контекста. Затем submit_answer с [[quote]], без повторного запроса известных размеров и количества."))
+                continue
             outcome.status = "final"
             outcome.answer = final_args["answer_ru"].strip()
             outcome.clarification = final_args.get("clarification")

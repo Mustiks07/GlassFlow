@@ -118,6 +118,7 @@ class ToolContext:
     remnant_checked: bool = False
     products_seen: set[str] = field(default_factory=set)
     last_quote: Any = None
+    required_quote: bool = False
 
 
 @dataclass(frozen=True)
