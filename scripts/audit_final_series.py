@@ -57,9 +57,9 @@ def read_csv(raw):
     return list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline='')))
 
 
-def run_profile(client, source, buyer, config, output, budget):
+def run_profile(client, source, buyer, config, output, budget, config_version='audit-c6-original-open-v1'):
     started = time.monotonic()
-    task = post(client, '/runs', dict(dataset_id=source['dataset_id'], config_version='audit-c6-original-open-v1',
+    task = post(client, '/runs', dict(dataset_id=source['dataset_id'], config_version=config_version,
         buyer_registry_version=buyer['version'], ai_profile='local_limited', solver_config=config,
         total_budget_seconds=budget, export_reserve_seconds=15 if budget < 60 else 30))
     first_ready = None
@@ -154,6 +154,8 @@ def main():
     parser.add_argument('--port', type=int, default=19884)
     parser.add_argument('--selected-seconds', type=int, default=600)
     parser.add_argument('--workers', type=int, default=7)
+    parser.add_argument('--buyer-registry', choices=['independent-v2', 'independent-v3'], default='independent-v3')
+    parser.add_argument('--config-version', default='next-stage-original-open-v1')
     args = parser.parse_args()
     args.exe, args.data, args.output = args.exe.resolve(), args.data.resolve(), args.output.resolve()
     if args.output.exists():
@@ -169,12 +171,13 @@ def main():
             client.get('/api/v1/session').raise_for_status()
             inputs = {Path(name).name: (PACK / name).read_bytes() for name in INPUTS}
             report['input_hashes'] = {n: digest(raw) for n, raw in inputs.items()}
-            source, buyer = import_source(client, inputs, 'Неизменённый открытый набор: согласованная финальная серия после аудита')
+            source, buyer = import_source(client, inputs, 'Неизменённый открытый набор: согласованная финальная серия',
+                                          buyer_registry=args.buyer_registry)
             report['source'], report['registry'] = source, buyer
-            baseline = run_profile(client, source, buyer, dict(profile='quick', seed=42, time_limit_seconds=5, workers=1, minimum_free_remnants=5), args.output / 'baseline', 45)
+            baseline = run_profile(client, source, buyer, dict(profile='quick', seed=42, time_limit_seconds=5, workers=1, minimum_free_remnants=5), args.output / 'baseline', 45, args.config_version)
             report['baseline'] = baseline
             write_json(args.output / 'series.json', report)
-            selected = run_profile(client, source, buyer, dict(profile='extended', seed=42, time_limit_seconds=args.selected_seconds, workers=args.workers, minimum_free_remnants=5), args.output / 'selected', args.selected_seconds + 60)
+            selected = run_profile(client, source, buyer, dict(profile='extended', seed=42, time_limit_seconds=args.selected_seconds, workers=args.workers, minimum_free_remnants=5), args.output / 'selected', args.selected_seconds + 60, args.config_version)
             report['selected'] = selected
             assert baseline['manifest']['source_hashes'] == selected['manifest']['source_hashes']
             report['examples'] = examples(client, selected, source, inputs, args.output)

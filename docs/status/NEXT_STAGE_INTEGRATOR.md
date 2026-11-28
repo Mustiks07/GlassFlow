@@ -69,8 +69,32 @@
 
 ### Корректирующая волна: физические события и отмена
 
+Предварительный push a6a1d692:CI46170864055 verify иwindows-platform success, включая fullpytest/EXEsmoke. Это проверка того раннего SHA, не приёмка последующих изменений. Обычный authenticatedpush работает.
+
 База82b1868 включает независимые пять новых регрессий591fcfc и sealed checkpoints C2b9e08c6. Coordinator материализует каждый валидный scenario incumbent и job.last_valid_result в одной транзакции; после cancel_requested новые checkpoints игнорируются. Отдельная строгая проверка равенства ID, прочитанного до запроса отмены, выявила гонку между двумя HTTP-запросами: независимый проверяющий должен оценить инвариант, все уже опубликованные ресурсы обязаны сохраняться. Этот тест пока FAIL, не принят.
 
 Замер после частичного исполнения сохраняется как наблюдение и recovery_hold; immutable геометрия/операции не переписываются. Новый inspect-retract снимает hold только после явной повторной сверки прежних размеров/дефекта и независимого replay сохранённой программы. Настоящая изменённая геометрия остаётся needs_human до фактического обследования частей. Регрессия через реальный импорт/SQLite/HTTP проверяет сохранение наблюдения, отказ неверной сверки, снятие ложного hold, продолжение программы и единственный расход:1 PASS. Исходная независимая partialmeasurement и4 прежних recovery:5 PASS. Ruff изменённых файлов PASS.
 
 Следующий шаг: объединить C2 U06/предварительную защиту output IDs, C1 D3/return UI и C3 typed catalog identity; независимое повторение новых регрессий, затем полный стабильный прогон/EXE/реальные артефакты. Live v11 отдельно91,67% FAIL; гибрид сохранён. Человеческая приёмка:Илияс иМырзабек могут участвовать, реальные действия/трудозамеры ещё not_run.
+
+U06 C2 09d2b6b и C3 2d1d515 объединены в5eceaa1. Неизменённые2 независимых U06, rootshape,3C2 pinnedquote/rotation/untouchedreturn иrootpartialinspection:7 PASS. Список unused проверяется по scope, дубликаты отклоняются на платформенной границе. Старые JSON квитанций и requesthash совместимы:2 PASS HTTPGET/list и DTO replay, без изменения immutableстрок. Дополнительный syntheticU06 boundary/rollback набор:19 PASS (это adaptertests, не реальные физические трудозамеры). Ruff/foundation14 PASS; OpenAPI/TypeScript перегенерированы из объединённых PythonDTO.
+
+C2 identity4beeffea и0a337a7, независимыйe5ffdf2 объединены. Независимый чистыйbackendcce5b1e:7 PASS одним прогоном (все5 дефектов плюс гонка pending ID/legacyalias); дополнительно C2 на0a337a7:17 PASS. Законное изменение checkpoint между GET и POST cancel больше не объявляется ошибкой: весь checkpoint из ответа cancel обязан совпадать с terminal/reopen, каждый ранее наблюдённый sealed resource открывается неизменным. Исторические FAIL сохранены. Root дополнительные platform guards требуют своей финальной общей проверки.
+
+С2 начал замороженный H1 после остановки C1 uvicorn/node/browser и окончания reviewer tests.18 последовательных freshprocesses,20с/1CPU/1GiB, протокол/кандидат не меняются. Пока эксперимент идёт, root выполняет только статические документы/код; окончательные проверки после quiet window. C1 d362292 содержит D2 falsealarminspection/identityalias UI; ещё готовятся readonly-state/cancelcheckpoint UI guards, затем полный15 actualbrowser и native15.
+
+Добавлен отдельный verify_physical_native.py: повтор раскрытых регрессий поверх actual frozenTCP, реальный processrestart, canonicalbackup/restore частичного исполнения, stale-write rollback, resume/U06 и два поколения. До выполнения на окончательном EXE это not_run. Финальная серия явно выбирает buyersindependent-v3 и config next-stage-original-open-v1; старые протоколы по умолчанию сохраняют свой v2.
+
+Сценарные экономические параметры подготовлены отдельно в docs/economics/NEXT_STAGE_SCENARIO_ASSUMPTIONS.json. Это условный бюджетный пример, не фактические расходы/труд KSM; реальный final/baseline будут подставлены только после принятого нового run. Неизвестный труд исключён, чувствительность включает отрицательный сценарий. PDF пока не выпущен и не принят. Последняя проверка213 изменённых файлов: известных credential-pattern совпадений0; перед поставкой повторить расширенный scan готовой папки.
+
+Quiet H1 закончен:18 наблюдений, NO_PROMOTION, baseline сохранён. Сырой отчёт C2 и независимый пересчёт ещё принимаются. После окна:10 PASS проекции/PDF/сканера/защиты выпуска; PDF при неизвестном времени больше не печатает неиспользуемые ставку/число трудовых операций как факт. Добавлены проверки accounttokens/privategroupURLs без вывода значений; assembler отдельно указывает data_scope/economics_mode/непроведённую официальную приёмку. Ruff/foundation14 PASS. Далее финальный C1checkpoint, стабильные assets и полный общий pytest.
+
+## Общая проверка и дополнительный дефект очереди
+
+Объединённыйa7bafdb:855 Python PASS/4 прежних SKIP за732,5с;37frontendunit после humanActor, typecheck/build/bundlecheck PASS. До actor-only правки C1:15/15actualsource и65/65fixture (не складываются с повторными native). H1 независимо подтверждён5a5cfbe:0wins/7ties/2losses, NO_PROMOTION; memorywarning открыт, production solver не изменён.
+
+CI46176143087 наa7:WindowspytestPASS, Linux854/4/1ERROR — queuedjob вprojectionfixture не стартовал за35с. Лог не содержит первоначальную exception; точная связь с новым воспроизведением не объявлена доказанной. C2 воспроизвёл2FAIL на настоящих SQLite writer locks: смерть scheduler и потерю уже полученного из pipe результата. Исправлен только допуск BEGIN, не повторяются body/hook/commit; HTTPpolicy прежняя. ContextVar действует наbackgroundthread, retry10с мягкий, shutdown неdispose живойcoordinator. Safe phase/class диагностика без SQL/значений. Полный разбор — ci/QUEUE_CONTENTION.md.
+
+После исправления16targetedPASS, затем5authentic contention/negativecontrols+jobs/projection:10PASS. Source assertions/deadline35с не ослаблены. КонтрпримерыbodyINSERT/COMMIT/hook дают настоящий BUSY и ровноодно исполнение/rollback. Новыйfullbackend/CI и финальный EXE ещё ожидаются.
+
+Первый frozenEXEa7 собран; два pilot physicalprotocol прошли (сначалаgraceful, затемforcedownedprocesstree termination), backup/restorepartial, stale-write rollback, oneU06/child/второепоколение. Это .qa pilots настаромruntimeдоqueuefix/actorlabel, не финальная приёмка. Actualphysicalglass/humanlabor/cleanWindows11 не выполнялись. Программа собрана/проверяется на developer Windows10. Новыйverify_physical_native сохраняет raw истории/receipts/children/EXEhash; окончательный прогон после пересборки обязателен.

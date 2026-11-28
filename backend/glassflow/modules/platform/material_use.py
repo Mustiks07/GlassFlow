@@ -74,6 +74,9 @@ def assess(session, body, services):
         raise AppError(409, "MATERIAL_ASSESSMENT_INVALID", "C2 вернул неполные данные исполнения.") from None
     if (value.scope != scope or (value.execution_ref, value.execution_version) != (body.execution_ref, body.execution_version)):
         raise AppError(409, "MATERIAL_ASSESSMENT_SCOPE", "Исполнение относится к другому предмету/резерву/версии.")
+    if (len(set(value.unused_remnant_ids)) != len(value.unused_remnant_ids)
+            or not set(value.unused_remnant_ids).issubset(scope.remnant_versions)):
+        raise AppError(409, "MATERIAL_ASSESSMENT_SCOPE", "Возврат содержит повтор или кусок вне подтверждённого резерва.")
     if body.subject_type == "basket":
         planned = subject.facts.stock
         if (value.planned_area_mm2 != planned.planned_area_mm2
@@ -114,6 +117,7 @@ def confirm(session, body, services, correlation):
     if (receipt.assessment != assessment or receipt.confirmation_id != usage_id
             or set(receipt.post_remnant_versions) != set(assessment.scope.remnant_versions)
             or set(receipt.released_unused_remnant_ids) != unused
+            or len(receipt.released_unused_remnant_ids) != len(unused)
             or receipt.reservation_state != ("consumed_with_returns" if unused else "consumed")
             or any(receipt.post_remnant_versions[rid] <= version for rid, version in assessment.scope.remnant_versions.items())):
         raise AppError(409, "MATERIAL_RECEIPT_MISMATCH", "Подтверждение не совпадает с проверенным исполнением.")

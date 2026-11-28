@@ -11,7 +11,7 @@ from sqlalchemy import select
 from glassflow.contracts.platform import Job
 from glassflow.core.errors import AppError
 from glassflow.core.models import JobRow, ObjectRow, now, uid
-from glassflow.core.uow import audit, canonical_hash, write_transaction
+from glassflow.core.uow import audit, canonical_hash, transaction_admission_retries, write_transaction
 from glassflow.modules.platform.budgets import remaining
 
 
@@ -147,7 +147,7 @@ def get_job(session, job_id, dataset_id=None):
 class Coordinator:
     def __init__(
         self, factory, handlers, *, network_parallel=2, tick=None, result_hooks=None, private_context=None,
-        export_context=None,
+        export_context=None, begin_retry_seconds=10,
     ):
         self.factory, self.handlers = factory, handlers
         self.capacity = {"cpu": 1, "network": network_parallel}
@@ -162,12 +162,14 @@ class Coordinator:
         self.export_context = export_context
         self.exports = {}
         self.next_export_scan = 0.0
+        self.begin_retry_seconds = begin_retry_seconds
+        self.last_failure = None
 
     def configure_export_context(self, data_dir, services):
         self.export_context = {"data_dir": data_dir, "services": services}
 
     def start(self):
-        with write_transaction(self.factory) as session:
+        with write_transaction(self.factory, begin_retry_seconds=self.begin_retry_seconds) as session:
             for row in session.scalars(select(JobRow).where(JobRow.state.in_(["running", "queued"]))):
                 row.state, row.stage = "interrupted", "restart"
                 row.error_code, row.stopped, row.finished_at = "PROCESS_RESTARTED", True, now()
@@ -183,36 +185,61 @@ class Coordinator:
     def stop(self):
         self.stop_event.set()
         if self.thread.ident is not None:
-            self.thread.join(timeout=6)
+            # Admission's driver calls can each wait up to SQLite's5s timeout.
+            # Never dispose the engine while the coordinator still owns a transaction.
+            self.thread.join(timeout=max(6, 2 * (self.begin_retry_seconds + 5) + 8))
+            if self.thread.is_alive():
+                self.healthy = False
+                raise RuntimeError("COORDINATOR_STOP_TIMEOUT")
         for value in list(self.exports.values()):
             value["thread"].join(timeout=10)
         self.healthy = False
 
     def loop(self):
+        with transaction_admission_retries(self.begin_retry_seconds):
+            self._run_loop()
+
+    def _run_loop(self):
+        phase = "poll"
         try:
             while not self.stop_event.is_set():
+                phase = "poll"
                 self.poll()
                 if self.tick:
+                    phase = "scheduling"
                     self.tick()
+                phase = "export_admission"
                 self.poll_exports()
+                phase = "dispatch"
                 self.dispatch()
                 self.stop_event.wait(0.05)
-        except BaseException:
+        except BaseException as exc:
             self.healthy = False
+            # Exception messages can contain SQL/parameters/secrets; retain only safe categories.
+            self.last_failure = {"phase": phase, "exception_class": type(exc).__name__}
         finally:
             for active in list(self.active.values()):
                 active["event"].set()
-            deadline = time.monotonic() + 2
-            while self.active and time.monotonic() < deadline:
-                self.poll()
-                time.sleep(0.02)
-            for job_id in list(self.active):
-                self.finish(job_id, "interrupted", "SHUTDOWN")
+            try:
+                deadline = time.monotonic() + 2
+                while self.active and time.monotonic() < deadline:
+                    self.poll()
+                    time.sleep(0.02)
+                for job_id in list(self.active):
+                    self.finish(job_id, "interrupted", "SHUTDOWN")
+            except Exception as exc:
+                self.healthy = False
+                self.last_failure = {"phase": "shutdown", "exception_class": type(exc).__name__}
+            finally:
+                # A storage failure must not leave native workers alive. Startup
+                # recovers any unfinalized durable rows as interrupted.
+                for job_id in list(self.active):
+                    self.cleanup(job_id)
 
     def dispatch(self):
         used = {lane: sum(a["lane"] == lane for a in self.active.values()) for lane in self.capacity}
         launches = []
-        with write_transaction(self.factory) as session:
+        with write_transaction(self.factory, begin_retry_seconds=self.begin_retry_seconds) as session:
             queued = session.scalars(
                 select(JobRow).where(JobRow.state == "queued").order_by(JobRow.created_at).limit(50)
             ).all()
@@ -264,7 +291,7 @@ class Coordinator:
             accepted.sort(key=lambda item: (row_order.get(item["row_id"], len(row_order)), item["row_id"]))
             snapshot["accepted_rows"] = accepted
             snapshot["accepted_row_count"] = len(accepted)
-            with write_transaction(self.factory) as session:
+            with write_transaction(self.factory, begin_retry_seconds=self.begin_retry_seconds) as session:
                 row = get_job(session, job_id)
                 if row.state != "running" or row.input.get("attempt_id") != snapshot["attempt_id"]:
                     continue
@@ -331,7 +358,7 @@ class Coordinator:
                             self.finish(job_id, "failed", "INVALID_WORKER_RESULT")
                             ended = True
                             break
-                    with write_transaction(self.factory) as session:
+                    with write_transaction(self.factory, begin_retry_seconds=self.begin_retry_seconds) as session:
                         row = get_job(session, job_id)
                         if row.state != "running" or row.input.get("attempt_id") != active["attempt_id"]:
                             ended = True
@@ -448,7 +475,7 @@ class Coordinator:
     def finish(self, job_id, state, error):
         elapsed = time.monotonic() - self.active[job_id]["started_monotonic"]
         self.cleanup(job_id)
-        with write_transaction(self.factory) as session:
+        with write_transaction(self.factory, begin_retry_seconds=self.begin_retry_seconds) as session:
             row = get_job(session, job_id)
             row.state, row.stage, row.error_code = state, state, error
             row.stopped, row.finished_at = True, now()
@@ -469,7 +496,7 @@ class Coordinator:
         if not valid:
             self.finish(job_id, "failed", "INVALID_ACCEPTED_ROW")
             return
-        with write_transaction(self.factory) as session:
+        with write_transaction(self.factory, begin_retry_seconds=self.begin_retry_seconds) as session:
             row = get_job(session, job_id)
             if (row.state != "running" or row.cancel_requested or row.input.get("attempt_id") != value["attempt_id"]
                     or (row.input.get("run_budget") and remaining(row.input["run_budget"], work=True) <= 0)):
@@ -530,7 +557,7 @@ class Coordinator:
                     expected_budget_version=version, budget_attempt_id=attempt,
                     cancel_check=self.stop_event.is_set)
             except Exception:
-                with write_transaction(self.factory) as session:
+                with write_transaction(self.factory, begin_retry_seconds=self.begin_retry_seconds) as session:
                     row = session.query(ObjectRow).filter_by(kind="run", id=run_id).one()
                     budget = row.data.get("budget", {})
                     if budget.get("export_attempt_id") == attempt:

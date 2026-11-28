@@ -37,13 +37,15 @@ def build_projection(value, destination, font):
         ("LEFTPADDING", (0, 0), (-1, -1), 7), ("TOPPADDING", (0, 0), (-1, -1), 5),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
     story.append(table)
-    notes = [f"Суммы в тенге. Материал: (итог − результат для сравнения) × множитель {a.monthly_dataset_multiplier} × доля {a.material_use_fraction}. {a.material_use_basis}",
-        f"Объём: {a.monthly_operations} операций/месяц. {a.monthly_volume_basis}",
-        f"Ставка: {a.hourly_rate_tg} ₸/час. {a.hourly_rate_basis}",
-        (f"Допущение времени: {value.assumed_saved_seconds} секунд/операцию. {value.labor_assumption_basis}"
-         if value.assumed_saved_seconds is not None else "Время не включено: нет измерений/явного допущения."),
-        f"Расходы AI: {a.ai_monthly_tg}; хостинг: {a.hosting_monthly_tg}; поддержка: {a.support_monthly_tg}. {a.ai_cost_basis}",
-        f"Внедрение: {a.implementation_basis}"]
+    notes = [f"Суммы в тенге. Материал: (итог − результат для сравнения) × множитель {a.monthly_dataset_multiplier} × доля {a.material_use_fraction}. {a.material_use_basis}"]
+    if value.assumed_saved_seconds is None:
+        notes.append("Время не включено: нет измерений/явного допущения. Ставка часа и число трудовых операций не используются.")
+    else:
+        notes.extend([f"Объём: {a.monthly_operations} операций/месяц. {a.monthly_volume_basis}",
+            f"Ставка: {a.hourly_rate_tg} ₸/час. {a.hourly_rate_basis}",
+            f"Допущение времени: {value.assumed_saved_seconds} секунд/операцию. {value.labor_assumption_basis}"])
+    notes.extend([f"Расходы AI: {a.ai_monthly_tg}; хостинг: {a.hosting_monthly_tg}; поддержка: {a.support_monthly_tg}. {a.ai_cost_basis}",
+        f"Внедрение: {a.implementation_basis}"])
     ranges = a.sensitivity.model_dump(exclude_none=True)
     if ranges:
         names = dict(monthly_operations="операции", monthly_dataset_multiplier="множитель набора",

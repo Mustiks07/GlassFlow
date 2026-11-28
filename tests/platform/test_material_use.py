@@ -49,6 +49,10 @@ class SyntheticUseSource:
             assessment.planned_area_mm2 += 1
         elif self.fault == "malformed":
             assessment.actual_area_mm2 = -1
+        elif self.fault == "unused_foreign":
+            assessment.unused_remnant_ids = ["unrelated-piece"]
+        elif self.fault == "unused_duplicate":
+            assessment.unused_remnant_ids = [next(iter(scope.remnant_versions))] * 2
         return assessment
 
     def confirm(self, session, assessment, confirmation_id, operator, note):
@@ -154,14 +158,14 @@ def test_concurrent_confirmation_with_distinct_keys_consumes_once(client, import
     assert summary(client, basket["dataset_id"])["confirmation_count"] == 1
 
 
-@pytest.mark.parametrize("fault", ["scope", "plan", "malformed", "receipt_scope", "token", "versions", "timestamp"])
+@pytest.mark.parametrize("fault", ["scope", "plan", "malformed", "unused_foreign", "unused_duplicate", "receipt_scope", "token", "versions", "timestamp"])
 def test_invalid_assessment_or_receipt_rolls_back_c2_and_ledger(client, imported, services, fault):
     basket = handed_basket(client, imported, services)
     services.material_use = SyntheticUseSource()
     services.material_use.fault = fault
     response = post(client, body_for(basket))
     assert response.status_code == 409, response.text
-    if fault in {"scope", "plan", "malformed"}:
+    if fault in {"scope", "plan", "malformed", "unused_foreign", "unused_duplicate"}:
         assert services.material_use.calls == 0
     with client.app.state.session_factory() as session:
         piece = session.get(ObjectRow, (basket["dataset_id"], "synthetic_basket", "shared-piece"))

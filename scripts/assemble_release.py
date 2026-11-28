@@ -140,6 +140,9 @@ def assemble(export_dir, report_dir, readme, destination, team, windows_bundle=N
                 {
                     "run_id": manifest["run_id"],
                     "team": team,
+                    "data_scope": evidence.get("scope", "not_declared"),
+                    "economics_mode": report.get("economics_mode", "measured"),
+                    "official_acceptance": "not_run_by_this_assembler",
                     "files": hashes,
                     "submission": "not_run",
                     "guest_download": "not_run",

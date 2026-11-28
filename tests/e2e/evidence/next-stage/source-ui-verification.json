@@ -1,0 +1,96 @@
+{
+  "code_commit": "fdd6d8f42817b5bbd2c0e3ae65633484b63a1c65",
+  "runtime": "Actual source backend/SQLite/worker serving production UI build, not Windows EXE",
+  "server": "http://127.0.0.1:18184",
+  "reports": [
+    {
+      "path": "tests/e2e/.results/next-stage-report.json",
+      "sha256": "f5a6bd2e5fc995d3ff04f4a59911d06d9250120a6519ccb75e44100343581601",
+      "stats": {
+        "startTime": "2026-11-28T18:27:24.446Z",
+        "duration": 284345.426,
+        "expected": 15,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "path": "tests/e2e/.results/fixture-report.json",
+      "sha256": "e2eda51f511a29e28b9c81a51872b8b9632d6508807e957d160ec1a1b474a32e",
+      "stats": {
+        "startTime": "2026-11-28T18:27:35.080Z",
+        "duration": 76026.424,
+        "expected": 65,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    }
+  ],
+  "downloaded_csv": [
+    {
+      "name": "solution.csv",
+      "path": "tests/e2e/.results/next-stage/ui-full-run/solution.csv",
+      "sha256": "5fd998026a610c728cf6fe6fd59bde819d1d1b45521a23d3d7ce6b9247942b8d",
+      "rows": 298,
+      "columns": [
+        "part_id",
+        "remnant_id",
+        "x_mm",
+        "y_mm",
+        "rot"
+      ]
+    },
+    {
+      "name": "sale_cards.csv",
+      "path": "tests/e2e/.results/next-stage/ui-full-run/sale_cards.csv",
+      "sha256": "2011b8f39bb48f211680f5a80148ae6fb3757ad2d59b1f2fa79012ddb1c3f27f",
+      "rows": 5,
+      "columns": [
+        "remnant_id",
+        "title",
+        "price_tg",
+        "description",
+        "target_buyer",
+        "top3_buyers"
+      ]
+    },
+    {
+      "name": "answers.csv",
+      "path": "tests/e2e/.results/next-stage/ui-full-run/answers.csv",
+      "sha256": "e5d29879aa17c029ac8e02c6b23a3c6c4ce322b5dfb14be07fbcfdfdee799945",
+      "rows": 18,
+      "columns": [
+        "id",
+        "answer"
+      ]
+    },
+    {
+      "name": "picks.csv",
+      "path": "tests/e2e/.results/next-stage/ui-full-run/picks.csv",
+      "sha256": "b01cd1035793666d1c7d25db66e087d77c7b59a4c752606148bec311dcd02482",
+      "rows": 25,
+      "columns": [
+        "app_id"
+      ]
+    },
+    {
+      "name": "verdicts.csv",
+      "path": "tests/e2e/.results/next-stage/ui-full-run/verdicts.csv",
+      "sha256": "db946f3f29b9cb661d81281dc46c475e833504d2cbe4032d658c4daa3dac9f1b",
+      "rows": 8,
+      "columns": [
+        "id",
+        "verdict",
+        "correct"
+      ]
+    }
+  ],
+  "limits": [
+    "Quick smoke configuration; not 600-second benchmark",
+    "Synthetic operator confirmations and explicit economic assumptions; not human labor measurements",
+    "Live AI acceptance and clean-laptop/new-employee acceptance remain separate",
+    "Native EXE validation is performed by integrator on final shared build"
+  ]
+}

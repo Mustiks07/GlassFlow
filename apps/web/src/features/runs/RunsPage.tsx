@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { newIdempotencyKey } from '../../api/client';
 import { useApi } from '../../api/context';
 import type { Dataset, ExportResult, Job, RunModule, RunView } from '../../api/types';
-import { formatInt } from '../../lib/format';
+import { formatDateTime, formatInt } from '../../lib/format';
 import { href } from '../../state/router';
 import { useAppStore } from '../../state/store';
 import { Button, ConfirmDialog, Details, EmptyState, ErrorState, LoadingState, Panel, StatusBadge, TableWrap, type Tone } from '../../ui/kit';
@@ -15,6 +15,7 @@ import { TERMINAL, useJob } from '../shell/useJob';
 import { PassportPanel } from './PassportPanel';
 import { ReleaseCheckPanel } from './ReleaseCheckPanel';
 import { ResumePanel } from './ResumePanel';
+import { ReadmeFactsPanel } from './ReadmeFactsPanel';
 import { errorAction, humanText, stageLabel } from '../../ui/human';
 
 export function RunsPage() {
@@ -68,13 +69,21 @@ function Runs({ dataset }: { dataset: Dataset }) {
   const [exportReserve, setExportReserve] = useState(30);
   const [runKey, setRunKey] = useState(newIdempotencyKey);
   const [aiProfile, setAiProfile] = useState<'direct' | 'judge_gateway' | 'local_limited'>('local_limited');
+  const [solverProfile, setSolverProfile] = useState<'quick' | 'extended'>('extended');
+  const [solverSeconds, setSolverSeconds] = useState(600);
+  const [registryVersion, setRegistryVersion] = useState('');
+  const registries = useQuery({queryKey: ['buyer-registries', dataset.dataset_id], queryFn: ({signal}) => api.listBuyerRegistries(dataset.dataset_id, signal)});
+  const verifiedRegistries = (registries.data ?? []).filter(registry => registry.status === 'verified');
+  const latestRegistry = [...verifiedRegistries].sort((a, b) => String(a.created_at ?? '').localeCompare(String(b.created_at ?? ''))).at(-1);
+  const selectedRegistry = verifiedRegistries.find(registry => registry.version === registryVersion)?.version ?? latestRegistry?.version;
+  const needsRegistry = modules.includes('cards') && !selectedRegistry;
   const present = new Set(Object.keys(dataset.source_hashes));
   const missingInputs = REQUIRED_INPUTS.filter(input => !present.has(input.kind));
 
   const start = useMutation({
     mutationFn: () =>
       api.createRun(
-        { dataset_id: dataset.dataset_id, modules, config_version: 'contest-v1', solver_config: { profile: 'extended', seed: 42, time_limit_seconds: 600, workers: 1, minimum_free_remnants: 5 }, ai_profile: aiProfile, total_budget_seconds: budget, export_reserve_seconds: exportReserve },
+        { dataset_id: dataset.dataset_id, modules, config_version: 'contest-v1', solver_config: { profile: solverProfile, seed: 42, time_limit_seconds: solverSeconds, workers: 1, minimum_free_remnants: 5 }, ai_profile: aiProfile, buyer_registry_version: selectedRegistry, total_budget_seconds: budget, export_reserve_seconds: exportReserve },
         runKey,
       ),
     onSuccess: job => {
@@ -111,13 +120,13 @@ function Runs({ dataset }: { dataset: Dataset }) {
       </ol>
 
       <Panel title="1. Входные данные" subtitle={`Набор: ${dataset.name} · ${MODE_LABEL[dataset.mode]}`}>
-        {dataset.mode !== 'contest' && (
+        {dataset.mode === 'workspace' && (
           <div className="state state-warn">
             <ShieldAlert size={18} aria-hidden="true" />
             <div>
-              <strong>Выбран не конкурсный снимок</strong>
+              <strong>Выбрана рабочая копия</strong>
               <p>
-                Конкурсный прогон создается из неизменного снимка: импортируйте пять новых CSV в режиме «Конкурсный снимок».{' '}
+                Для прогона выберите исходный или конкурсный снимок в списке наборов. Рабочие изменения не подменяют конкурсные входы.{' '}
                 <a href={href('settings', 'data')}>Перейти к импорту</a>
               </p>
             </div>
@@ -176,10 +185,14 @@ function Runs({ dataset }: { dataset: Dataset }) {
             <option value="local_limited">Только локальный режим (ассистент может быть неполным)</option>
           </select>
         </label>
+        <label>Проверенный реестр покупателей прогона<select aria-label="Проверенный реестр покупателей прогона" value={selectedRegistry ?? ''} onChange={event => {setRegistryVersion(event.target.value); setRunKey(newIdempotencyKey());}}><option value="">Выберите проверенный реестр</option>{verifiedRegistries.map((registry, index) => <option key={registry.version} value={registry.version}>Реестр {index + 1} · {typeof registry.created_at === 'string' ? formatDateTime(registry.created_at) : 'дата не записана'}</option>)}</select></label>
+        {needsRegistry && <p className="text-warn">Для пяти карточек нужен закреплённый проверенный реестр. <a href={href('sales')}>Загрузить список организаций и источники</a>.</p>}
+        {registries.error != null && <ErrorState error={registries.error} onRetry={() => void registries.refetch()} />}
+        <div className="form-row"><label>Профиль раскроя прогона<select aria-label="Профиль раскроя прогона" value={solverProfile} onChange={event => {const profile = event.target.value as typeof solverProfile; setSolverProfile(profile); setSolverSeconds(profile === 'quick' ? 5 : 600); setRunKey(newIdempotencyKey());}}><option value="extended">Расширенный поиск для итогового результата</option><option value="quick">Быстрая проверка полного маршрута</option></select></label><label>Лимит поиска раскроя, секунд<input type="number" min="1" value={solverSeconds} onChange={event => {setSolverSeconds(Number(event.target.value)); setRunKey(newIdempotencyKey());}} /></label></div>
         <div className="form-row"><label>Общий бюджет, секунд<input type="number" min={60} max={7200} value={budget} onChange={e => setBudget(Number(e.target.value))} /></label><label>Резерв на проверку и экспорт, секунд<input type="number" min={10} max={budget - 1} value={exportReserve} onChange={e => setExportReserve(Number(e.target.value))} /></label></div>
         <p className="small muted">Сначала сохраняется полный допустимый комплект, затем оставшееся время используется для улучшений.</p>
         <div className="row">
-          <Button variant="primary" icon={<Play size={14} aria-hidden="true" />} disabled={!modules.length || missingInputs.length > 0} onClick={() => setConfirm(true)}>
+          <Button variant="primary" icon={<Play size={14} aria-hidden="true" />} disabled={!modules.length || missingInputs.length > 0 || dataset.mode === 'workspace' || needsRegistry || solverSeconds < 1 || !Number.isInteger(solverSeconds)} onClick={() => setConfirm(true)}>
             Запустить прогон
           </Button>
           {missingInputs.length > 0 && <small className="text-warn">Не хватает входов: {missingInputs.map(input => input.label).join(', ')}</small>}
@@ -199,6 +212,7 @@ function Runs({ dataset }: { dataset: Dataset }) {
       </Panel>
 
       {run.data && runId && (TERMINAL.includes(job.data?.state ?? 'completed') || !jobId) && <ExportPanel run={run.data} runId={runId} />}
+      {run.data && runId && <ReadmeFactsPanel key={runId} runId={runId} running={run.data.status === 'running'} />}
 
       <ConfirmDialog
         open={confirm}
@@ -211,7 +225,8 @@ function Runs({ dataset }: { dataset: Dataset }) {
         affected={[
           { label: 'Набор', value: `${dataset.name} (${MODE_LABEL[dataset.mode]})` },
           { label: 'Модули', value: modules.map(id => MODULES.find(module => module.id === id)?.label).join(', ') },
-          { label: 'Поиск раскроя', value: 'Тщательный поиск в пределах общего бюджета, не более 600 секунд; один поток' },
+          { label: 'Поиск раскроя', value: `${solverProfile === 'quick' ? 'Быстрая проверка маршрута' : 'Расширенный поиск'}; не более ${solverSeconds} секунд в пределах общего бюджета; один поток` },
+          { label: 'Реестр покупателей', value: selectedRegistry ? 'Выбранная проверенная версия, закрепляется в прогоне' : 'Не выбран' },
           { label: 'Доступ к ИИ', value: ({ direct: 'Ключ команды', judge_gateway: 'Шлюз жюри', local_limited: 'Локальный режим' })[aiProfile] },
         ]}
         confirmLabel="Запустить"

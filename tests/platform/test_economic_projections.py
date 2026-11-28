@@ -35,7 +35,9 @@ def projection_request(client, imported):
         if value["state"] in {"completed", "failed"}:
             break
         time.sleep(.1)
-    assert value["state"] == "completed", value
+    assert value["state"] == "completed", {"job": value,
+        "coordinator_healthy": client.app.state.coordinator.healthy,
+        "coordinator_failure": client.app.state.coordinator.last_failure}
     plan = value["result"]
     placed = next(p for p in plan["placements"] if p["remnant_id"] != "NEW")
     draft = post(client, f"/plans/{plan['plan_id']}/draft", dict(dataset_id=d, base_revision=plan["revision"],
@@ -72,6 +74,7 @@ def test_projection_unknown_labor_real_sources_pdf_and_retry(client, projection_
     text = reader.pages[0].extract_text()
     assert "НЕ ИЗМЕРЕННЫЙ ЭФФЕКТ" in text
     assert "Время не включено" in text
+    assert "Ставка:" not in text and "операций/месяц" not in text
     assert data["result_hash"] in text.replace("\n", "")
     # The contest report pipeline accepts a labelled projection as a separate mode,
     # while preserving strict measured-study acceptance below.

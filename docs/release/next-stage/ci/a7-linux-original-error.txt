@@ -1,0 +1,46 @@
+Linux CI: https://github.com/Mustiks07/GlassFlow/actions/runs/46176143087
+Runtime: a7bafdb55c37ad47ebd141c403c5e7e79c72aace
+Original failure preserved; the initial exception class was not recorded.
+
+==================================== ERRORS ====================================
+2026-11-28T18:40:12.3707040Z __ ERROR at setup of test_projection_unknown_labor_real_sources_pdf_and_retry __
+2026-11-28T18:40:12.3707708Z 
+2026-11-28T18:40:12.3708092Z client = <starlette.testclient.TestClient object at 0x748b941a7da0>
+2026-11-28T18:40:12.3710173Z imported = {'dataset_id': '265f2e3e-0512-463f-9517-e96d4ce5e7c7', 'name': 'Учебный', 'mode': 'source', 'source_hashes': {'materia...e0ffa051a694d00338bbcbb00', 'questions': 'e6742f9978b8eea28a034e887c63308051f3e32975b945b3dc412a3048c00498', ...}, ...}
+2026-11-28T18:40:12.3711652Z 
+2026-11-28T18:40:12.3711784Z     @pytest.fixture
+2026-11-28T18:40:12.3712137Z     def projection_request(client, imported):
+2026-11-28T18:40:12.3713315Z         d = post(client, f"/datasets/{imported['dataset_id']}/working-copy", {}, "workspace")["dataset_id"]
+2026-11-28T18:40:12.3715142Z         job = post(client, "/cutting/solve", dict(dataset_id=d, config=dict(profile="quick", time_limit_seconds=2)), "solve")
+2026-11-28T18:40:12.3716022Z         deadline = time.monotonic() + 35
+2026-11-28T18:40:12.3716368Z         while time.monotonic() < deadline:
+2026-11-28T18:40:12.3716871Z             value = client.get(f"/api/v1/jobs/{job['job_id']}").json()
+2026-11-28T18:40:12.3717496Z             if value["state"] in {"completed", "failed"}:
+2026-11-28T18:40:12.3718034Z                 break
+2026-11-28T18:40:12.3718350Z             time.sleep(.1)
+2026-11-28T18:40:12.3718654Z >       assert value["state"] == "completed", value
+2026-11-28T18:40:12.3719377Z E       AssertionError: {'job_id': 'f59a293e-059e-42df-8be1-c82ee229cc6e', 'state': 'queued', 'stage': 'queued', 'result_ref': None, ...}
+2026-11-28T18:40:12.3720083Z E       assert 'queued' == 'completed'
+2026-11-28T18:40:12.3720395Z E         
+2026-11-28T18:40:12.3720629Z E         - completed
+2026-11-28T18:40:12.3720881Z E         + queued
+2026-11-28T18:40:12.3721019Z 
+2026-11-28T18:40:12.3721511Z tests/platform/test_economic_projections.py:38: AssertionError
+2026-11-28T18:40:12.3722020Z =============================== warnings summary ===============================
+2026-11-28T18:40:12.3722510Z .venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+2026-11-28T18:40:12.3723969Z   /home/runner/work/GlassFlow/GlassFlow/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+2026-11-28T18:40:12.3725339Z     from starlette.testclient import TestClient as TestClient  # noqa
+2026-11-28T18:40:12.3725684Z 
+2026-11-28T18:40:12.3726131Z tests/cutting/test_inventory_api.py::test_t20_add_restart_reserve_consume_history
+2026-11-28T18:40:12.3726725Z tests/cutting/test_inventory_api.py::test_t20_add_restart_reserve_consume_history
+2026-11-28T18:40:12.3728265Z   <frozen importlib._bootstrap>:488: DeprecationWarning: Bitwise inversion '~' on bool is deprecated and will be removed in Python 3.16. This returns the bitwise inversion of the underlying int object and is usually not what you expect from negating a bool. Use the 'not' operator for boolean negation or ~int(x) if you really want the bitwise inversion of the underlying int.
+2026-11-28T18:40:12.3729544Z 
+2026-11-28T18:40:12.3729752Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2026-11-28T18:40:12.3730222Z =========================== short test summary info ============================
+2026-11-28T18:40:12.3731238Z ERROR tests/platform/test_economic_projections.py::test_projection_unknown_labor_real_sources_pdf_and_retry - AssertionError: {'job_id': 'f59a293e-059e-42df-8be1-c82ee229cc6e', 'state': 'queued', 'stage': 'queued', 'result_ref': None, ...}
+2026-11-28T18:40:12.3732187Z assert 'queued' == 'completed'
+2026-11-28T18:40:12.3732434Z   
+2026-11-28T18:40:12.3732607Z   - completed
+2026-11-28T18:40:12.3732793Z   + queued
+2026-11-28T18:40:12.3733054Z 854 passed, 4 skipped, 3 warnings, 1 error in 603.54s (0:10:03)
+2026-11-28T18:40:53.1390471Z
