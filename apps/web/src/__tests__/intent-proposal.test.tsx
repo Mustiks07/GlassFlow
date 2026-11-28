@@ -49,7 +49,7 @@ it('keeps AI opt-in off and adopts a local proposal without invoking a business 
   expect(mutation[0].body).toMatchObject({allow_ai: false, customer_ref: 'Компания'});
 });
 
-it('labels an actual model proposal separately and blocks adoption after the customer changes', async () => {
+it('labels model provenance separately and blocks adoption after the customer changes', async () => {
   const {rerender, api, props, requests} = setup('model');
   fireEvent.click(screen.getByText('Помочь составить структуру задачи'));
   fireEvent.click(screen.getByLabelText('Попросить настроенную модель предложить структуру'));
@@ -65,6 +65,6 @@ it('shows provider fallback as local rather than claiming a model success', asyn
   setup('fallback');
   fireEvent.click(screen.getByText('Помочь составить структуру задачи'));
   fireEvent.click(screen.getByRole('button', {name: 'Подготовить предложение шагов'}));
-  expect(await screen.findByText('Локальная структура после проверки модели')).toBeVisible();
+  expect(await screen.findByText('Показана локальная структура')).toBeVisible();
   expect(screen.queryByText('Структура предложена моделью')).not.toBeInTheDocument();
 });
