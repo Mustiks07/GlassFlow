@@ -77,6 +77,8 @@ class RecoveryEvent(RecoveryEventCreate):
     repair_job_id: str | None = None
     scenario_id: str | None = None
     selected_candidate_id: str | None = None
+    physical_reconciliation_required: bool = False
+    observation_retracted: bool = False
     notes: list[str]
 
 
@@ -89,6 +91,12 @@ class RecoveryAction(DatasetRequest):
 
 class RecoveryResolveHold(RecoveryAction):
     expected_remnant_version: NonnegativeInt
+
+
+class RecoveryInspectionConfirm(RecoveryResolveHold):
+    confirmed_dimensions: Dimensions
+    confirmed_defect: bool
+    observation_retracted: Literal[True]
 
 
 class RecoveryRepair(RecoveryAction):
