@@ -1,0 +1,85 @@
+{
+  "checked_at": "2026-11-28T17:38:30.470382+00:00",
+  "comparison": "same known critical cases, same v10 prompt/runtime settings; not blind",
+  "v10_max_additional_debit": 680000,
+  "cumulative_max_bound": 793581,
+  "paid_enabled": false,
+  "answer_composition": "model selected tools/references plus domain calculation/rendering; not pure unchecked LLM",
+  "runs": [
+    {
+      "model": "gpt-6-luna",
+      "runtime_commit": "3f44de72dc3898628196d749cafb40eddaebc53c",
+      "prompt_version": "assistant-v10-domain-context-and-completeness-2026-11-28",
+      "quota_cap": 180000,
+      "quota_tokens_debited": 40459,
+      "acceptance": {
+        "status": "FAIL",
+        "reasons": [
+          "online accuracy 0.750 < 0.95",
+          "2 model answers rejected by the verifier (deterministic fallback shown)"
+        ],
+        "online_runs": 12,
+        "online_ok": 9,
+        "online_accuracy": 0.75,
+        "verifier_rejected_model_answers": 2,
+        "not_run": 0
+      },
+      "planned_runs": 12,
+      "runs": 12,
+      "model_calls": 28,
+      "failed_calls": 0,
+      "paths": {
+        "llm_tools": 10,
+        "fallback": 2,
+        "deterministic": 0,
+        "cache_hits": 0
+      },
+      "tokens": {
+        "input": 49406,
+        "output": 1159,
+        "thought": 34
+      },
+      "stopped_early": null
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "runtime_commit": "3f44de72dc3898628196d749cafb40eddaebc53c",
+      "prompt_version": "assistant-v10-domain-context-and-completeness-2026-11-28",
+      "quota_cap": 500000,
+      "quota_tokens_debited": 83375,
+      "acceptance": {
+        "status": "FAIL",
+        "reasons": [
+          "online accuracy 0.917 < 0.95"
+        ],
+        "online_runs": 12,
+        "online_ok": 11,
+        "online_accuracy": 0.9167,
+        "verifier_rejected_model_answers": 0,
+        "not_run": 0
+      },
+      "planned_runs": 12,
+      "runs": 12,
+      "model_calls": 28,
+      "failed_calls": 0,
+      "paths": {
+        "llm_tools": 12,
+        "fallback": 0,
+        "deterministic": 0,
+        "cache_hits": 0
+      },
+      "tokens": {
+        "input": 49230,
+        "output": 1232,
+        "thought": 26
+      },
+      "stopped_early": null
+    }
+  ],
+  "prior_v9_quota_debit": 110962,
+  "proposal_usage_quota_upper_bound": 2619,
+  "total_recorded_comparison_quota_debit": 234796,
+  "total_additional_quota_debit_upper_bound": 237415,
+  "proposal_quota_note": "Proposal usage 553 input/64 output at Terra rates; no cached discount assumed, conservative upper bound. Comparison debits are recorded runtime policy counters.",
+  "provider_requests_finished": true
+}

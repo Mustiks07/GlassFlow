@@ -19,6 +19,7 @@ import time
 from collections import OrderedDict
 from dataclasses import dataclass, field
 
+from ..catalog.identity import identities_in_text
 from ..catalog.kb import KnowledgeBase
 from ..catalog.mapping import MappingDecision
 from ..catalog.matching import UNSUPPORTED_IDENTIFIERS
@@ -30,7 +31,7 @@ from ..providers.settings import AIRuntime
 from .llm import LlmOutcome, run_llm_turn
 from .local import MAX_SENTENCES, LocalEngine, LocalOutcome, TurnContext
 from .prompts import PROMPT_VERSION
-from .tools import ASSISTANT_TOOLSET, ToolContext
+from .tools import ASSISTANT_TOOLSET, ToolContext, remember_identity
 
 ENGINE_VERSION = "dialog-engine-v6-complete-count-and-punctuation"
 
@@ -125,6 +126,8 @@ class AssistantEngine:
         self.local = LocalEngine(kb, mappings, dataset_id=dataset_id, inventory=inventory)
 
     def _needs_ai(self, local: LocalOutcome) -> bool:
+        if any(f.kind == "catalog_absent" for f in local.facts.facts):
+            return False  # Exact current-KB absence is already a complete, scoped domain fact.
         if not local.recognized or local.status == "limited":
             return True
         return any(f.value == "product_not_in_kb" for f in local.facts.facts)
@@ -143,6 +146,14 @@ class AssistantEngine:
         (evaluation of the online path: the model answers every turn, deterministic fallback)."""
         started = time.monotonic()
         local = self.local.respond(text, context, inventory_mode=inventory_mode)
+        identities = identities_in_text(self.kb, text)
+        conflicts = [identity for identity in identities if identity.status == "conflict"]
+        if conflicts:
+            local.intent, local.status, local.needs_manager = "catalog_identity_conflict", "manager_handoff", True
+            local.pricing, local.recognized = None, True
+            local.context.product_id = None
+            local.sentences = [identity.message_ru for identity in conflicts]
+            local.missing_parameters = []
         runtime = self.runtime
         ai_ready = bool(runtime and runtime.available and allow_ai)
         reason = None if ai_ready else (runtime.reason_ru if runtime and runtime.reason_ru else "AI-профиль не настроен.")
@@ -189,6 +200,9 @@ class AssistantEngine:
         ctx = ToolContext(
             self.kb, self.mappings, self.dataset_id, self.inventory, self.crm, self.scenario, user_text=text
         )
+        ctx.required_quote = bool(local.intent == "quote" and local.pricing is not None and local.pricing.lines)
+        for identity in identities:
+            remember_identity(ctx, identity, required=True)
         deadline = started + runtime.profile.turn_deadline_s
         tool_names = [name for name in ASSISTANT_TOOLSET if not (name == "find_remnants" and inventory_mode == "none")]
         attempts: list[dict] = []
@@ -196,7 +210,7 @@ class AssistantEngine:
             try:
                 async with asyncio.timeout(max(0, deadline - time.monotonic())):
                     llm = await run_llm_turn(
-                        runtime.client, ctx, text, (context or TurnContext()).to_dict(), deadline=deadline,
+                        runtime.client, ctx, text, local.context.to_dict(), deadline=deadline,
                         correlation_id=correlation_id, tool_names=tool_names,
                     )
             except TimeoutError:
@@ -217,11 +231,18 @@ class AssistantEngine:
             return deterministic("fallback", verifier, llm, why=why)
         if local.catalog_match_reason in UNSUPPORTED_IDENTIFIERS and (
             ctx.last_quote is not None or any(f"[[{key}]]" in llm.answer or claim in llm.answer
-                                              for key, claim in ctx.facts.commercial_claims.items())
+                                              for key, claim in ctx.facts.commercial_claims.items()
+                                              if key not in ctx.identity_reference_keys)
         ):
             llm.status = "verifier_rejected"
             return deterministic("fallback", "unsupported_replaced", llm,
                                  why="AI подменил неизвестный артикул или марку каталожным товаром; требуется уточнение.")
+        if ctx.last_quote is not None and any(identity.status == "conflict" or (
+                identity.status == "present_price_unknown" and not identity.matched_product_ids)
+                for identity in ctx.catalog_identities.values()):
+            llm.status = "verifier_rejected"
+            return deterministic("fallback", "unsupported_replaced", llm,
+                why="Цена другой позиции не заменяет неизвестную или противоречивую цену указанной модели.")
         if local.pricing is not None and ctx.last_quote is not None:
             expected = local.pricing.confirmed_parameters
             actual = ctx.last_quote.confirmed_parameters
@@ -230,6 +251,11 @@ class AssistantEngine:
                 llm.status = "verifier_rejected"
                 return deterministic("fallback", "unsupported_replaced", llm,
                                      why="Параметры расчета AI отличаются от подтвержденных параметров запроса; показан проверенный локальный расчет.")
+        if ctx.required_quote and (ctx.last_quote is None or (
+                llm.clarification and not local.missing_parameters and not local.needs_manager)):
+            llm.status = "verifier_rejected"
+            return deterministic("fallback", "unsupported_replaced", llm,
+                why="AI не завершил проверенный расчёт или повторно запросил известные параметры; показан полный локальный результат.")
         manager_priced = (local.intent == "mirror_model" or
                           (local.missing_parameters and set(local.missing_parameters) <= {"per_m2_price", "processing_price"}))
         if local.needs_manager and manager_priced and llm.clarification:

@@ -1,0 +1,76 @@
+{
+  "checked_at": "2026-11-28T17:29:57.796167+00:00",
+  "comparison": "same known critical cases, same v9 prompt/runtime settings; not blind",
+  "additional_cap_including_proposal_allowance": 990000,
+  "paid_enabled": false,
+  "runs": [
+    {
+      "model": "gpt-6-luna",
+      "prompt_version": "assistant-v9-reference-composition-2026-11-28",
+      "quota_cap": 240000,
+      "quota_tokens_debited": 24277,
+      "acceptance": {
+        "status": "FAIL",
+        "reasons": [
+          "online accuracy 0.000 < 0.95",
+          "1 model answers rejected by the verifier (deterministic fallback shown)"
+        ],
+        "online_runs": 1,
+        "online_ok": 0,
+        "online_accuracy": 0.0,
+        "verifier_rejected_model_answers": 1,
+        "not_run": 10
+      },
+      "planned_runs": 12,
+      "runs": 2,
+      "model_calls": 6,
+      "failed_calls": 1,
+      "paths": {
+        "llm_tools": 0,
+        "fallback": 2,
+        "deterministic": 0,
+        "cache_hits": 0
+      },
+      "tokens": {
+        "input": 9077,
+        "output": 179,
+        "thought": 0
+      },
+      "stopped_early": "selected model unavailable for 60 s (breaker after quota/overload; last error: timeout: Тайм-аут запроса к модели.)"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "prompt_version": "assistant-v9-reference-composition-2026-11-28",
+      "quota_cap": 700000,
+      "quota_tokens_debited": 86685,
+      "acceptance": {
+        "status": "FAIL",
+        "reasons": [
+          "online accuracy 0.167 < 0.95",
+          "1 model answers rejected by the verifier (deterministic fallback shown)"
+        ],
+        "online_runs": 6,
+        "online_ok": 1,
+        "online_accuracy": 0.1667,
+        "verifier_rejected_model_answers": 1,
+        "not_run": 5
+      },
+      "planned_runs": 12,
+      "runs": 7,
+      "model_calls": 16,
+      "failed_calls": 1,
+      "paths": {
+        "llm_tools": 5,
+        "fallback": 2,
+        "deterministic": 0,
+        "cache_hits": 0
+      },
+      "tokens": {
+        "input": 24904,
+        "output": 807,
+        "thought": 225
+      },
+      "stopped_early": "selected model unavailable for 60 s (breaker after quota/overload; last error: timeout: Тайм-аут запроса к модели.)"
+    }
+  ]
+}

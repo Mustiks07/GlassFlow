@@ -1,0 +1,460 @@
+{
+  "runtime_commit": "6d373e41401fd680a24a14ea3c232e788ae656b3",
+  "prompt_version": "assistant-v11-scoped-catalog-identity-2026-11-28",
+  "checked_at": "2026-11-28T17:55:15.261577+00:00",
+  "kind": "real HTTP-in-process/import/SQLite plus actual BasisWeb provider; prepared regression, not blind",
+  "rows": [
+    {
+      "code": "ZX9472",
+      "expected_status": "absent",
+      "identity": {
+        "identifier": "ZX9472",
+        "normalized_identifier": "zx9472",
+        "status": "absent",
+        "absence_basis": "exhaustive_code_index",
+        "kb_version": "kb-f464c67fb8633008",
+        "kb_sha256": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+        "catalog_index_sha256": "661617f0d7921450a676b51a3fa85de712df4e3419dbf73adc6f10e928394b7a",
+        "checked_product_count": 47,
+        "matched_product_ids": [],
+        "rule_ids": [],
+        "known_price_types": [],
+        "missing_price_types": [],
+        "evidence_scope": "current_kb_snapshot",
+        "lookup_version": "catalog-identity-v1",
+        "opaque_mention_product_ids": [],
+        "opaque_rule_ids": [],
+        "message_ru": "ZX9472 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер.",
+        "evidence": [
+          {
+            "source": "ksm_knowledge_base.json",
+            "source_version": "kb-f464c67fb8633008",
+            "record_id": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+            "field": "полный индекс идентификаторов текущей KB"
+          }
+        ]
+      },
+      "reply": {
+        "conversation_id": "6c46e704-3554-4c35-81e3-70d8c142b15b",
+        "answer": "ZX9472 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер. Если нужно стекло или зеркало из каталога, напишите вид, цвет, толщину и размеры в мм.",
+        "clarification": null,
+        "clarification_options": [],
+        "quote": null,
+        "evidence": [
+          {
+            "source": "ksm_knowledge_base.json",
+            "source_version": "kb-f464c67fb8633008",
+            "record_id": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+            "field": "полный индекс идентификаторов текущей KB"
+          }
+        ],
+        "mode": "local_limited",
+        "provider": null,
+        "model_id": null,
+        "answer_path": "fallback",
+        "status": "manager_handoff",
+        "card": {
+          "intent": "product_price",
+          "catalog_product_id": null,
+          "product_name": null,
+          "confirmed_parameters": {
+            "processing": "none",
+            "price_basis": "auto"
+          },
+          "assumptions": [],
+          "missing_parameters": [],
+          "normalized_dimensions": null,
+          "facts": [
+            {
+              "fact_id": "f1",
+              "kind": "catalog_absent",
+              "value": "zx9472",
+              "unit": null,
+              "source_ref": "kb:kb-f464c67fb8633008:identity:661617f0d7921450a676b51a3fa85de712df4e3419dbf73adc6f10e928394b7a",
+              "status": "supported"
+            },
+            {
+              "fact_id": "f2",
+              "kind": "rendered_claim",
+              "value": "ZX9472 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер. Если нужно стекло или зеркало из каталога, напишите вид, цвет, толщину и размеры в мм.",
+              "unit": null,
+              "source_ref": "renderer:local:kb-f464c67fb8633008",
+              "status": "supported"
+            }
+          ],
+          "alternatives": [],
+          "needs_manager": true
+        },
+        "tool_calls": [
+          {
+            "tool": "search_catalog",
+            "status": "ok",
+            "arguments": {
+              "query_sha": "local"
+            },
+            "summary": "not_found: []",
+            "error_code": null
+          }
+        ],
+        "verifier_status": "not_applicable",
+        "ai_unavailable_reason": "Тайм-аут запроса к модели.",
+        "turn_index": 0,
+        "latency_ms": 12483,
+        "execution_mode": "model_first",
+        "origin": "fallback",
+        "cache_hit": false,
+        "model_call_count": 1,
+        "model_attempts": [
+          {
+            "provider": "basisweb",
+            "model_id": "gpt-6.1-terra",
+            "status": "error",
+            "error_kind": "timeout"
+          }
+        ],
+        "selected_provider": "basisweb",
+        "selected_model_id": "gpt-6.1-terra",
+        "verifier_reject_count": 0
+      },
+      "complete": true,
+      "real_model_path": false
+    },
+    {
+      "code": "QL2067",
+      "expected_status": "absent",
+      "identity": {
+        "identifier": "QL2067",
+        "normalized_identifier": "ql2067",
+        "status": "absent",
+        "absence_basis": "exhaustive_code_index",
+        "kb_version": "kb-f464c67fb8633008",
+        "kb_sha256": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+        "catalog_index_sha256": "661617f0d7921450a676b51a3fa85de712df4e3419dbf73adc6f10e928394b7a",
+        "checked_product_count": 47,
+        "matched_product_ids": [],
+        "rule_ids": [],
+        "known_price_types": [],
+        "missing_price_types": [],
+        "evidence_scope": "current_kb_snapshot",
+        "lookup_version": "catalog-identity-v1",
+        "opaque_mention_product_ids": [],
+        "opaque_rule_ids": [],
+        "message_ru": "QL2067 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер.",
+        "evidence": [
+          {
+            "source": "ksm_knowledge_base.json",
+            "source_version": "kb-f464c67fb8633008",
+            "record_id": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+            "field": "полный индекс идентификаторов текущей KB"
+          }
+        ]
+      },
+      "reply": {
+        "conversation_id": "27a8e8f1-74ac-4c56-bdef-773ba0bdecbb",
+        "answer": "QL2067 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер. Если нужно стекло или зеркало из каталога, напишите вид, цвет, толщину и размеры в мм.",
+        "clarification": null,
+        "clarification_options": [],
+        "quote": null,
+        "evidence": [
+          {
+            "source": "ksm_knowledge_base.json",
+            "source_version": "kb-f464c67fb8633008",
+            "record_id": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+            "field": "полный индекс идентификаторов текущей KB"
+          }
+        ],
+        "mode": "local_limited",
+        "provider": null,
+        "model_id": null,
+        "answer_path": "fallback",
+        "status": "manager_handoff",
+        "card": {
+          "intent": "product_price",
+          "catalog_product_id": null,
+          "product_name": null,
+          "confirmed_parameters": {
+            "processing": "none",
+            "price_basis": "auto"
+          },
+          "assumptions": [],
+          "missing_parameters": [],
+          "normalized_dimensions": null,
+          "facts": [
+            {
+              "fact_id": "f1",
+              "kind": "catalog_absent",
+              "value": "ql2067",
+              "unit": null,
+              "source_ref": "kb:kb-f464c67fb8633008:identity:661617f0d7921450a676b51a3fa85de712df4e3419dbf73adc6f10e928394b7a",
+              "status": "supported"
+            },
+            {
+              "fact_id": "f2",
+              "kind": "rendered_claim",
+              "value": "QL2067 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер. Если нужно стекло или зеркало из каталога, напишите вид, цвет, толщину и размеры в мм.",
+              "unit": null,
+              "source_ref": "renderer:local:kb-f464c67fb8633008",
+              "status": "supported"
+            }
+          ],
+          "alternatives": [],
+          "needs_manager": true
+        },
+        "tool_calls": [
+          {
+            "tool": "search_catalog",
+            "status": "ok",
+            "arguments": {
+              "query_sha": "local"
+            },
+            "summary": "not_found: []",
+            "error_code": null
+          }
+        ],
+        "verifier_status": "not_applicable",
+        "ai_unavailable_reason": "Квота или доступность всех моделей профиля исчерпана; работает локальный режим.",
+        "turn_index": 0,
+        "latency_ms": 500,
+        "execution_mode": "model_first",
+        "origin": "fallback",
+        "cache_hit": false,
+        "model_call_count": 0,
+        "model_attempts": [],
+        "selected_provider": "basisweb",
+        "selected_model_id": "gpt-6.1-terra",
+        "verifier_reject_count": 0
+      },
+      "complete": true,
+      "real_model_path": false
+    },
+    {
+      "code": "AB1012",
+      "expected_status": "absent",
+      "identity": {
+        "identifier": "AB1012",
+        "normalized_identifier": "ab1012",
+        "status": "absent",
+        "absence_basis": "explicit_rule",
+        "kb_version": "kb-f464c67fb8633008",
+        "kb_sha256": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+        "catalog_index_sha256": "661617f0d7921450a676b51a3fa85de712df4e3419dbf73adc6f10e928394b7a",
+        "checked_product_count": 47,
+        "matched_product_ids": [],
+        "rule_ids": [
+          "r6"
+        ],
+        "known_price_types": [],
+        "missing_price_types": [],
+        "evidence_scope": "current_kb_snapshot",
+        "lookup_version": "catalog-identity-v1",
+        "opaque_mention_product_ids": [],
+        "opaque_rule_ids": [
+          "r6"
+        ],
+        "message_ru": "AB1012 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер.",
+        "evidence": [
+          {
+            "source": "ksm_knowledge_base.json",
+            "source_version": "kb-f464c67fb8633008",
+            "record_id": "r6",
+            "field": "правило"
+          }
+        ]
+      },
+      "reply": {
+        "conversation_id": "7268b8ae-5f2d-4c11-8d61-5a5c7705a466",
+        "answer": "AB1012 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер. Передам указанные параметры менеджеру для индивидуального расчета.",
+        "clarification": null,
+        "clarification_options": [],
+        "quote": null,
+        "evidence": [
+          {
+            "source": "ksm_knowledge_base.json",
+            "source_version": "kb-f464c67fb8633008",
+            "record_id": "r6",
+            "field": "правило"
+          }
+        ],
+        "mode": "local_limited",
+        "provider": null,
+        "model_id": null,
+        "answer_path": "fallback",
+        "status": "manager_handoff",
+        "card": {
+          "intent": "mirror_model",
+          "catalog_product_id": null,
+          "product_name": null,
+          "confirmed_parameters": {
+            "processing": "none",
+            "price_basis": "auto"
+          },
+          "assumptions": [],
+          "missing_parameters": [],
+          "normalized_dimensions": null,
+          "facts": [
+            {
+              "fact_id": "f1",
+              "kind": "catalog_absent",
+              "value": "ab1012",
+              "unit": null,
+              "source_ref": "kb:kb-f464c67fb8633008:identity:661617f0d7921450a676b51a3fa85de712df4e3419dbf73adc6f10e928394b7a",
+              "status": "supported"
+            },
+            {
+              "fact_id": "f2",
+              "kind": "rendered_claim",
+              "value": "AB1012 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер. Передам указанные параметры менеджеру для индивидуального расчета.",
+              "unit": null,
+              "source_ref": "renderer:local:kb-f464c67fb8633008",
+              "status": "supported"
+            }
+          ],
+          "alternatives": [],
+          "needs_manager": true
+        },
+        "tool_calls": [],
+        "verifier_status": "not_applicable",
+        "ai_unavailable_reason": "Квота или доступность всех моделей профиля исчерпана; работает локальный режим.",
+        "turn_index": 0,
+        "latency_ms": 719,
+        "execution_mode": "model_first",
+        "origin": "fallback",
+        "cache_hit": false,
+        "model_call_count": 0,
+        "model_attempts": [],
+        "selected_provider": "basisweb",
+        "selected_model_id": "gpt-6.1-terra",
+        "verifier_reject_count": 0
+      },
+      "complete": true,
+      "real_model_path": false
+    },
+    {
+      "code": "AB1001",
+      "expected_status": "present_price_unknown",
+      "identity": {
+        "identifier": "AB1001",
+        "normalized_identifier": "ab1001",
+        "status": "present_price_unknown",
+        "absence_basis": null,
+        "kb_version": "kb-f464c67fb8633008",
+        "kb_sha256": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+        "catalog_index_sha256": "661617f0d7921450a676b51a3fa85de712df4e3419dbf73adc6f10e928394b7a",
+        "checked_product_count": 47,
+        "matched_product_ids": [],
+        "rule_ids": [
+          "r6"
+        ],
+        "known_price_types": [],
+        "missing_price_types": [],
+        "evidence_scope": "current_kb_snapshot",
+        "lookup_version": "catalog-identity-v1",
+        "opaque_mention_product_ids": [],
+        "opaque_rule_ids": [],
+        "message_ru": "AB1001 относится к моделям текущего каталога, но цена в базе не указана; её рассчитает менеджер.",
+        "evidence": [
+          {
+            "source": "ksm_knowledge_base.json",
+            "source_version": "kb-f464c67fb8633008",
+            "record_id": "r6",
+            "field": "правило"
+          }
+        ]
+      },
+      "reply": {
+        "conversation_id": "f0507265-748a-4023-b497-c3bfdc8557e0",
+        "answer": "AB1001 относится к моделям текущего каталога, но цена в базе не указана; её рассчитает менеджер. Передам указанные параметры менеджеру для индивидуального расчета.",
+        "clarification": null,
+        "clarification_options": [],
+        "quote": null,
+        "evidence": [
+          {
+            "source": "ksm_knowledge_base.json",
+            "source_version": "kb-f464c67fb8633008",
+            "record_id": "r6",
+            "field": "правило"
+          }
+        ],
+        "mode": "local_limited",
+        "provider": null,
+        "model_id": null,
+        "answer_path": "fallback",
+        "status": "manager_handoff",
+        "card": {
+          "intent": "mirror_model",
+          "catalog_product_id": null,
+          "product_name": null,
+          "confirmed_parameters": {
+            "processing": "none",
+            "price_basis": "auto"
+          },
+          "assumptions": [],
+          "missing_parameters": [],
+          "normalized_dimensions": null,
+          "facts": [
+            {
+              "fact_id": "f1",
+              "kind": "catalog_identity",
+              "value": "ab1001",
+              "unit": null,
+              "source_ref": "kb:kb-f464c67fb8633008:identity:661617f0d7921450a676b51a3fa85de712df4e3419dbf73adc6f10e928394b7a",
+              "status": "supported"
+            },
+            {
+              "fact_id": "f2",
+              "kind": "rendered_claim",
+              "value": "AB1001 относится к моделям текущего каталога, но цена в базе не указана; её рассчитает менеджер. Передам указанные параметры менеджеру для индивидуального расчета.",
+              "unit": null,
+              "source_ref": "renderer:local:kb-f464c67fb8633008",
+              "status": "supported"
+            }
+          ],
+          "alternatives": [],
+          "needs_manager": true
+        },
+        "tool_calls": [],
+        "verifier_status": "not_applicable",
+        "ai_unavailable_reason": "Квота или доступность всех моделей профиля исчерпана; работает локальный режим.",
+        "turn_index": 0,
+        "latency_ms": 625,
+        "execution_mode": "model_first",
+        "origin": "fallback",
+        "cache_hit": false,
+        "model_call_count": 0,
+        "model_attempts": [],
+        "selected_provider": "basisweb",
+        "selected_model_id": "gpt-6.1-terra",
+        "verifier_reject_count": 0
+      },
+      "complete": true,
+      "real_model_path": false
+    }
+  ],
+  "fuzzy_lookup": {
+    "identifier": "красивое стеклышко",
+    "normalized_identifier": "красивое стеклышко",
+    "status": "unresolved",
+    "absence_basis": null,
+    "kb_version": "kb-f464c67fb8633008",
+    "kb_sha256": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+    "catalog_index_sha256": "661617f0d7921450a676b51a3fa85de712df4e3419dbf73adc6f10e928394b7a",
+    "checked_product_count": 47,
+    "matched_product_ids": [],
+    "rule_ids": [],
+    "known_price_types": [],
+    "missing_price_types": [],
+    "evidence_scope": "current_kb_snapshot",
+    "lookup_version": "catalog-identity-v1",
+    "opaque_mention_product_ids": [],
+    "opaque_rule_ids": [],
+    "message_ru": "По этому описанию позиция не определена. Уточните точный артикул; отсутствие результата поиска не доказывает отсутствие товара.",
+    "evidence": []
+  },
+  "quota_cap": 120000,
+  "quota_tokens_debited": 52590,
+  "paid_enabled": false,
+  "pure_unchecked_llm_answers": false,
+  "model_answer_composition": "model-selected domain references, deterministic verification/rendering",
+  "ledger_calls": 1,
+  "ledger_errors": 1
+}

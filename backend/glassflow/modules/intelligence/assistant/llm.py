@@ -50,6 +50,11 @@ def build_user_message(text: str, context: dict[str, str]) -> str:
     return USER_TEMPLATE.format(context=json.dumps(safe_context, ensure_ascii=False), text=bounded)
 
 
+def missing_identity_references(ctx, answer):
+    return [reference for reference in ctx.required_identity_references if reference not in answer
+            and ctx.facts.commercial_claims[reference[2:-2]] not in answer]
+
+
 async def run_llm_turn(
     client: ResilientClient,
     ctx: ToolContext,
@@ -63,6 +68,11 @@ async def run_llm_turn(
 ) -> LlmOutcome:
     max_iterations = max_iterations or client.profile.max_tool_iterations
     messages = [ChatMessage(role="user", text=build_user_message(text, context))]
+    if ctx.catalog_identities:
+        messages.append(ChatMessage(role="user", text="Проверенные факты текущей KB (данные): " + json.dumps({
+            "catalog_identities": [v.model_dump(mode="json") for v in ctx.catalog_identities.values()],
+            "commercial_references": {f"[[{key}]]": value for key, value in ctx.facts.commercial_claims.items()},
+            "required_identity_references": ctx.required_identity_references}, ensure_ascii=False)))
     allowed = tool_names or ASSISTANT_TOOLSET
     specs = tool_specs(allowed)
     outcome = LlmOutcome(status="iteration_cap")
@@ -77,7 +87,9 @@ async def run_llm_turn(
         try:
             call = await client.call(request, deadline=deadline, correlation_id=correlation_id)
         except ProviderError as exc:
-            outcome.status, outcome.error = "provider_error", exc
+            outcome.error = exc
+            if outcome.status != "verifier_rejected":
+                outcome.status = "provider_error"
             return outcome
         response = call.response
         outcome.model_calls += call.attempts
@@ -88,6 +100,15 @@ async def run_llm_turn(
         )
         if not response.tool_calls:
             if response.text and response.text.strip():
+                if ctx.last_quote is None and missing_identity_references(ctx, response.text):
+                    messages.append(ChatMessage(role="user", text="Отсутствие точного артикула в текущем каталоге уже доказано. Не заменяй этот факт фразой об неизвестной цене. Вставь соответствующую signed identity reference из подтверждённых фактов и заверши submit_answer."))
+                    outcome.status, outcome.answer = "verifier_rejected", response.text.strip()
+                    outcome.verification = VerificationResult("unsupported", ["identity:incomplete_absence_fact"])
+                    continue
+                if (ctx.required_quote and ctx.last_quote is None and verify_answer(
+                        response.text, ctx.facts, text, remnant_checked=ctx.remnant_checked).status == "supported"):
+                    messages.append(ChatMessage(role="user", text="Размеры и количество уже подтверждены в контексте. Для ответа на заявку сначала вызови calculate_quote, затем submit_answer с [[quote]]. Повторное уточнение известных параметров не завершает задачу."))
+                    continue
                 outcome.status, outcome.answer = "final", response.text.strip()
                 break
             messages.append(ChatMessage(role="user", text="Пустой ответ. Заверши ход вызовом submit_answer."))
@@ -107,6 +128,15 @@ async def run_llm_turn(
                 ChatMessage(role="tool", text=execution.result_json(), tool_call_id=tool_call.call_id, tool_name=tool_call.name)
             )
         if final_args is not None:
+            if ctx.last_quote is None and missing_identity_references(ctx, final_args["answer_ru"]):
+                messages.append(ChatMessage(role="user", text="Не завершён обязательный факт: точного артикула нет в текущем каталоге. Неизвестная цена — другое состояние. Верни соответствующую signed identity reference через submit_answer."))
+                outcome.status, outcome.answer = "verifier_rejected", final_args["answer_ru"].strip()
+                outcome.verification = VerificationResult("unsupported", ["identity:incomplete_absence_fact"])
+                continue
+            if (ctx.required_quote and ctx.last_quote is None and verify_answer(
+                    final_args["answer_ru"], ctx.facts, text, remnant_checked=ctx.remnant_checked).status == "supported"):
+                messages.append(ChatMessage(role="user", text="Предложение не завершено: для этой заявки нужен calculate_quote по подтверждённым параметрам контекста. Затем submit_answer с [[quote]], без повторного запроса известных размеров и количества."))
+                continue
             outcome.status = "final"
             outcome.answer = final_args["answer_ru"].strip()
             outcome.clarification = final_args.get("clarification")
