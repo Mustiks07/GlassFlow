@@ -89,6 +89,7 @@ class ConsumeRequest(DatasetRequest):
     expected_version: NonnegativeInt
     reservation_id: Identifier
     reason: str = ""
+    execution_ref: Identifier | None = None
 
 
 class ReleaseRequest(DatasetRequest):
@@ -168,6 +169,11 @@ class AreaProofReport(DTO):
     scope_ru: str
 
 
+class QualityCertificateEvidence(DTO):
+    certificate: AreaCertificate
+    report: AreaProofReport
+
+
 class CertificateVerifyRequest(DatasetRequest):
     certificate: AreaCertificate
     base_plan_id: str | None = None
@@ -231,6 +237,8 @@ class DecisionScenario(DatasetRequest):
     state: Literal["ready", "stale", "confirmed"]
     snapshot: DecisionSnapshot
     baseline: CutPlan
+    comparison_reference: CutPlan | None = None
+    reference_is_current_feasible: bool = False
     alternatives: list[ScenarioAlternative]
     request: ScenarioSolveRequest
     selected_candidate_id: str | None = None
@@ -240,11 +248,78 @@ class DecisionScenario(DatasetRequest):
     created_at: str
 
 
+class DecisionScenarioSummary(DatasetRequest):
+    scenario_id: str
+    version: NonnegativeInt
+    state: Literal["ready", "stale", "confirmed"]
+    profile: Literal["actual", "operator_interval_lower"]
+    strategies: list[ScenarioStrategy]
+    created_at: str
+
+
 class ScenarioConfirmRequest(DatasetRequest):
     expected_version: NonnegativeInt
     candidate_id: Identifier
     expected_remnant_versions: dict[str, NonnegativeInt]
     owner_context: str = Field(min_length=1)
+
+
+class ProductionProfile(DTO):
+    technology: Literal["guillotine_rectangular"]
+    equipment_ref: str = Field(min_length=1)
+    kerf_mm: NonnegativeInt
+    confirmed_by: str = Field(min_length=1)
+    note: str = Field(min_length=1)
+
+
+class CutOperation(DTO):
+    input_node: Identifier
+    axis: Literal["x", "y"]
+    coordinate_mm: NonnegativeInt
+    first_node: Identifier
+    second_node: Identifier
+
+
+class ProductionProgram(DatasetRequest):
+    remnant_id: Identifier
+    remnant_version: NonnegativeInt
+    input_sha256: str
+    profile: ProductionProfile
+    status: Literal["certified_sequence", "not_certified"]
+    operations: list[CutOperation]
+    part_leaf_ids: dict[str, str]
+    reasons_ru: list[str] = Field(default_factory=list)
+
+
+class ProductionProgramRequest(DatasetRequest):
+    execution_ref: Identifier
+    execution_version: NonnegativeInt
+    remnant_id: Identifier
+    profile: ProductionProfile
+
+
+class ProductionReplayRequest(ProductionProgramRequest):
+    program: ProductionProgram
+
+
+class ExecutionParentOutputs(DTO):
+    remnant_id: Identifier
+    children: list[ChildRemnant] = Field(min_length=0)
+
+
+class ExecutionProductionAttach(DatasetRequest):
+    expected_version: NonnegativeInt
+    programs: list[ProductionProgram] = Field(default_factory=list)
+    output_sets: list[ExecutionParentOutputs] = Field(default_factory=list)
+    operator: str = Field(min_length=1)
+    note: str = Field(min_length=1)
+
+
+class ExecutionProgressRequest(DatasetRequest):
+    expected_version: NonnegativeInt
+    completed_operations: dict[str, NonnegativeInt]
+    operator: str = Field(min_length=1)
+    note: str = Field(min_length=1)
 
 
 class Part(DTO):

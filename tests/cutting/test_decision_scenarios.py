@@ -91,6 +91,24 @@ def test_stock_change_makes_all_alternatives_stale(scenario_runtime):
     assert current["state"] == "stale"
 
 
+def test_repair_preserves_historical_reference_and_reports_real_changes(scenario_runtime):
+    _, client = scenario_runtime
+    first = solve(client, strategies=["max_area"])
+    assert confirm(client, first, first["alternatives"][0]).status_code == 200
+    active = client.get("/api/v1/plans/active", params={"dataset_id": "decision-new"}).json()
+    used = active["placements"][0]["remnant_id"]
+    current = client.get(f"/api/v1/remnants/{used}", params={"dataset_id": "decision-new"}).json()
+    changed = client.patch(f"/api/v1/remnants/{used}/measurement", json={"dataset_id": "decision-new",
+        "expected_version": current["version"], "dimensions": {"length_mm": 25, "width_mm": 25}, "reason": "Actual remeasurement"})
+    assert changed.status_code == 200
+    repaired = solve(client, base_plan_id=active["plan_id"], strategies=["max_area", "min_changes"])
+    assert repaired["comparison_reference"]["plan_id"] == active["plan_id"]
+    assert not repaired["reference_is_current_feasible"]
+    stable = repaired["alternatives"][1]
+    assert stable["plan"] is not None and stable["changed_part_ids"] == ["part-renamed"]
+    assert stable["status"] == "available"
+
+
 def test_free_original_is_full_valid_alternative_on_same_snapshot(scenario_runtime):
     _, client = scenario_runtime
     scenario = solve(client, strategies=["max_area", "free_original"], free_remnant_ids=["piece-α"])
