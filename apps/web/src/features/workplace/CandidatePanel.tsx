@@ -12,6 +12,7 @@ import { parseLocation, reasonLabel } from '../cutting/labels';
 import { isMutable } from '../shell/dataset';
 import type { components } from '../../../../../packages/contracts/schema';
 import { MaterialThumb } from '../../ui/MaterialThumb';
+import { href } from '../../state/router';
 
 /**
  * Candidate remnant for the current quote + explicit confirmation.
@@ -168,7 +169,8 @@ export function CandidatePanel({
   else
     body = (
       <div className="stack">
-        <ul className="candidate-list" aria-label="Подходящие остатки">
+        {(quote?.quantity??1)>1 && <div className="state state-info"><div><strong>Нужно несколько деталей: {quote!.quantity} шт.</strong><p>Ниже — размещения деталей, а не взаимозаменяемые варианты всего заказа. Схема показывает одну деталь. Общий резерв проверяется совместно в корзине.</p><a className="btn" href={href('orders')}>Совместный подбор в корзине</a></div></div>}
+        <ul className="candidate-list" aria-label={(quote?.quantity??1)>1?'Размещения нескольких деталей':'Подходящие остатки'}>
           {list.map(candidate => {
             const remnant = remnantOf(candidate);
             const location = parseLocation(candidate.location_raw);
@@ -204,7 +206,7 @@ export function CandidatePanel({
 
   const mutable = isMutable(dataset);
   const canConfirm = Boolean(quote && !quoteStale && !['confirmed', 'superseded', 'cancelled'].includes(quote.status) && quote.total_tg !== null && mutable);
-  const canReserve = Boolean(quote && !quoteStale && chosen && mutable && !reserved);
+  const canReserve = Boolean(quote && (quote.quantity??1)===1 && !quoteStale && chosen && mutable && !reserved);
   return (
     <Panel title="Подходящий остаток" subtitle="Свободные целые исходные куски; место хранения из поля «место».">
       {(canConfirm || canReserve) && (

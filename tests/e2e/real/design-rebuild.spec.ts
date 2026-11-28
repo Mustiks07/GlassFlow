@@ -24,6 +24,7 @@ for(const view of [{name:'1366',width:1366,height:768},{name:'1920',width:1920,h
   await page.getByLabel('Текст запроса',{exact:true}).fill('Стекло 6 мм прозрачное 45 см × 370 мм, 2 штуки, евро-кромка по всем сторонам');
   await page.getByRole('button',{name:'Отправить ассистенту',exact:true}).click();
   await expect(page.locator('.summary-money')).toHaveText('3 976,00 ₸');
+  await expect(page.getByRole('button',{name:/^Зарезервировать /})).toHaveCount(0);await expect(page.getByRole('link',{name:'Совместный подбор в корзине',exact:true})).toBeVisible();
   await page.evaluate(()=>scrollTo(0,0));const confirm=page.getByRole('button',{name:/Подтвердить предложение \(рев/});
   await expect(confirm).toBeEnabled();const box=await confirm.boundingBox();expect(box!.y).toBeGreaterThanOrEqual(56);expect(box!.y+box!.height).toBeLessThan(view.height);
   await expect(page.locator('.mode-badge')).toHaveCount(1);await noOverflow(page);await page.screenshot({path:evidence(`${view.name}-request`)});
