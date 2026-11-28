@@ -45,10 +45,10 @@ def main():
         assert check.testzip() is None and len(check.namelist()) == 7
         for name in files:
             assert check.read(Path(name).name) == (ROOT / "inputs/PACK_for_teams" / name).read_bytes()
-    (target / "НАЧАТЬ ЗДЕСЬ.txt").write_text(
+    (target / "Краткая справка.txt").write_text(
         "GlassFlow · команда Vtiposhniki\n\n"
         "1. Распакуйте всю папку и откройте GlassFlow.exe. Дождитесь открытия браузера.\n"
-        "2. Для учебного комплекта: Настройки → Данные → выберите «Учебные данные KSM.zip» из этой папки.\n"
+        "2. Для учебного комплекта: Настройки → Данные и импорт → выберите «Учебные данные KSM.zip» из этой папки.\n"
         "3. Нажмите «Проверить файлы», задайте название и создайте исходный снимок.\n"
         "4. Создайте рабочую копию кнопкой «Копия» и выберите её. Исходные данные сохраняются.\n"
         "5. Откройте «Заявка»: выберите товар, размеры и количество, затем рассчитайте.\n"
@@ -65,6 +65,11 @@ def main():
         "не объявлены завершёнными. Документация и точные ограничения: https://github.com/Mustiks07/GlassFlow\n",
         encoding="utf-8-sig",
     )
+    guide = (ROOT / "docs/release/FIRST_RUN_SIMPLE_RU.txt").read_text(encoding="utf-8")
+    guide = guide.replace("GlassFlow-next-92beb00-r2.zip", archive.name)
+    guide = guide.replace("папку GlassFlow-next-92beb00-r2.", f"папку {target.name}.")
+    (target / "НАЧАТЬ ЗДЕСЬ.txt").write_text(guide, encoding="utf-8-sig")
+    (target / "FIRST_RUN_SIMPLE_RU.txt").write_text(guide, encoding="utf-8-sig")
     errors = scan(target)
     if errors:
         raise ValueError("\n".join(errors))

@@ -1,0 +1,597 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\User\\Documents\\ChatGPT\\GlassFlow-next-stage-integration\\apps\\web\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "playwright.next.config.ts"
+    ],
+    "configFile": "C:\\Users\\User\\Documents\\ChatGPT\\GlassFlow-next-stage-integration\\apps\\web\\playwright.next.config.ts",
+    "rootDir": "C:/Users/User/Documents/ChatGPT/GlassFlow-next-stage-integration/tests/e2e/real",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/User/Documents/ChatGPT/GlassFlow-next-stage-integration/tests/e2e/.results/next-stage",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "next-real",
+        "name": "next-real",
+        "testDir": "C:/Users/User/Documents/ChatGPT/GlassFlow-next-stage-integration/tests/e2e/real",
+        "testIgnore": [],
+        "testMatch": [
+          "next-stage-ui.spec.ts"
+        ],
+        "timeout": 100000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../../tests/e2e/.results/next-stage-report.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "next-stage-ui.spec.ts",
+      "file": "next-stage-ui.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "real F0 UI: oversize rejection, unverified draft, changed-ID repeat and reserve bypass blocked",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4105,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:00:15.984Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-7b79a4ebfbdb921d863e",
+          "file": "next-stage-ui.spec.ts",
+          "line": 36,
+          "column": 5
+        },
+        {
+          "title": "real projection UI: actual comparable plans, unknown labor, explicit assumptions and PDF",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5465,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:00:20.263Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-1bca8b57720ad72fcae6",
+          "file": "next-stage-ui.spec.ts",
+          "line": 63,
+          "column": 5
+        },
+        {
+          "title": "real NEW UI: unknown catalog, explicit format, independent sheet inspection and one receipt",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8135,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:00:25.744Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-865a933a561899b83879",
+          "file": "next-stage-ui.spec.ts",
+          "line": 100,
+          "column": 5
+        },
+        {
+          "title": "real buyers UI: import actual v2 and v3, select the latest after reload, choose history explicitly",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1516,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:00:33.897Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-251959e26d4ffab3e9f2",
+          "file": "next-stage-ui.spec.ts",
+          "line": 143,
+          "column": 5
+        },
+        {
+          "title": "real typed plan UI: one-line clarification preserves another quote and explicit steps reserve once",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10568,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:00:35.431Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-72162869797c81cdb605",
+          "file": "next-stage-ui.spec.ts",
+          "line": 164,
+          "column": 5
+        },
+        {
+          "title": "real quality UI: certified area bound is distinct from found plan and exact evidence downloads",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8285,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:00:46.013Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-d211cfa082afc19e7061",
+          "file": "next-stage-ui.spec.ts",
+          "line": 208,
+          "column": 5
+        },
+        {
+          "title": "real stock UI: pieces and unverified children beyond row 200 remain searchable and selectable for inspection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6118,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:00:54.314Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-514f32b15a25964dfff9",
+          "file": "next-stage-ui.spec.ts",
+          "line": 223,
+          "column": 5
+        },
+        {
+          "title": "real decision UI: full same-snapshot alternatives stay read-only until explicit reserve confirmation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18650,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:01:00.449Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-9010b3c62684bf251407",
+          "file": "next-stage-ui.spec.ts",
+          "line": 240,
+          "column": 5
+        },
+        {
+          "title": "real recovery UI: measured interval, actual repair worker, explicit choice and restored history",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19632,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:01:19.118Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-5ec8a1ab5461e91155e2",
+          "file": "next-stage-ui.spec.ts",
+          "line": 262,
+          "column": 5
+        },
+        {
+          "title": "real complete run UI: pinned buyers, all five downloads and exact public facts without API IDs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17297,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:01:38.762Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-e7ecc3d554d38592afa2",
+          "file": "next-stage-ui.spec.ts",
+          "line": 295,
+          "column": 5
+        },
+        {
+          "title": "real production UI: portfolio program has explicit profile and independent replay without physical confirmation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5184,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:01:56.072Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-c05facd41783ab38c703",
+          "file": "next-stage-ui.spec.ts",
+          "line": 332,
+          "column": 5
+        },
+        {
+          "title": "real production UI: partial cuts survive reload, resume by history and atomic outputs follow final confirmation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6269,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:02:01.270Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-03a87fb5d7aa3d36e2f3",
+          "file": "next-stage-ui.spec.ts",
+          "line": 348,
+          "column": 5
+        },
+        {
+          "title": "real actual-use UI: changed shapes need review and an untouched reserved piece returns only after explicit inspection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6671,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:02:07.554Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-26712038524482284d72",
+          "file": "next-stage-ui.spec.ts",
+          "line": 402,
+          "column": 5
+        },
+        {
+          "title": "real recovery inspection UI: post-cut observation holds geometry and only an explicit verified false alarm resumes the same execution",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6499,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:02:14.240Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-f270a2f47648577330c3",
+          "file": "next-stage-ui.spec.ts",
+          "line": 437,
+          "column": 5
+        },
+        {
+          "title": "real decision checkpoint UI: cancel exposes the last valid sealed comparison without reload or typed identifiers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 100000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "next-real",
+              "projectName": "next-real",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13024,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:02:20.752Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "33e914a412cfc8bf14d1-62fc6961aa5f3e07db11",
+          "file": "next-stage-ui.spec.ts",
+          "line": 471,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-28T19:00:14.377Z",
+    "duration": 139533.575,
+    "expected": 15,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

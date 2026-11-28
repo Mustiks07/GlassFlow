@@ -1,0 +1,35 @@
+{
+  "status": "requires_visual_review",
+  "visual_review": "passed",
+  "evidence_sha256": "1bbd9f742e689d7e07a5d296e0f84dba4ae54dd7302e3aa1237940aef09a53a6",
+  "economics_mode": "explicit_assumptions",
+  "economics": {
+    "final_material_value_tg": "1019953",
+    "baseline_material_value_tg": "960645.25",
+    "material_delta_per_dataset_tg": "59307.75",
+    "monthly_material_effect_tg": "29653.875",
+    "labor_capacity_value_tg": null,
+    "labor_status": "not_included",
+    "monthly_costs_tg": "5000",
+    "scenario_net_effect_tg": "24653.875",
+    "payback_months": "2.028078750297874066450000254",
+    "net_range_low_tg": "-5000",
+    "net_range_high_tg": "232231",
+    "confirmed_cash_savings_tg": null
+  },
+  "examples": {
+    "run_id": "551656e5-87eb-44b0-8bc7-8bcc1b707203",
+    "pages": 6
+  },
+  "files": {
+    "economics.pdf": "597b33dd5b3aa152ff43b32252ffbb5b2e70be88cca24bcce0dd6d4b876fd438",
+    "examples.pdf": "e034114b4c1c68b36ad6de9c93959de9139c99b9322ab1371d1f765fca0cca76"
+  },
+  "visual_review_kind": "assistant_review_of_every_actual_rendered_page",
+  "visual_review_at": "2026-11-28T19:23:24.954542+00:00",
+  "visual_review_pages": {
+    "economics.pdf": 1,
+    "examples.pdf": 6
+  },
+  "visual_review_method": "Poppler130dpi; all seven rendered pages inspected; values/provenance/legibility/no clipping checked; not human labor acceptance"
+}

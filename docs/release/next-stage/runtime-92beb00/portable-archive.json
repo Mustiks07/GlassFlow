@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "archive": "C:\\Users\\User\\Documents\\ChatGPT\\Genezis\\dist\\GlassFlow-next-92beb00-r4.zip",
+  "archive_sha256": "9f6f89cd27c5e89892723bd60d7dae08488e2af69176a25d7648c5d2c892aeb2",
+  "directory": "C:\\Users\\User\\Documents\\ChatGPT\\Genezis\\output\\Проверка архива 92 r4\\GlassFlow-next-92beb00-r4",
+  "verified_files": 1426,
+  "runtime_commit": "92beb00ba8f7848c9a6cf95f6d22285eaa8c1098",
+  "exe_sha256": "3970e6a2ff03bf30e73fbc31266f16e5618d9d1639319b3fe53831efac7b822e"
+}

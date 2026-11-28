@@ -1,0 +1,117 @@
+{
+  "run_id": "551656e5-87eb-44b0-8bc7-8bcc1b707203",
+  "dataset_id": "091af68b-1610-46fa-96c2-810954907477",
+  "input_hash": "8750aa8916d9c4700434e67f5513c939426af6c94bf6fbe96d6772e71773812a",
+  "source_hashes": {
+    "materials": "1391e1fa6600d028c0e98ea3dd4b20b573ed92610271c16f7ee2a6b86957c7b1",
+    "stock": "4e24ce0a917e506c803bcc1378da5504becaa5f733f05b1900ca2f8f0b8db547",
+    "orders": "9ac222565c2eb05e28137b312f412f3a05544dde0ffa051a694d00338bbcbb00",
+    "kb": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+    "questions": "e6742f9978b8eea28a034e887c63308051f3e32975b945b3dc412a3048c00498",
+    "dialogs": "c3b2209a6370ed7b19d527ad448b713d5e42385c8b0574119dff311b073146f3",
+    "applications": "7df1c35f78f2d83dabb0ff6fa6d564f4ba0553b13e4348da2179c8f037bf4363"
+  },
+  "result_refs": {
+    "quality": {
+      "job_id": "dfb79380-bac5-42ec-b303-5f187f1e6293",
+      "state": "completed"
+    },
+    "crm": {
+      "job_id": "fa0819a1-f5c4-4fe7-8463-25c9bdb18a0b",
+      "state": "completed"
+    },
+    "cutting": {
+      "job_id": "6b6e12dd-231d-42e3-9d78-d1619945e4e4",
+      "state": "completed"
+    },
+    "assistant": {
+      "job_id": "aae3ee90-d4d4-4814-95df-573c5f1f5dab",
+      "state": "completed"
+    },
+    "cards": {
+      "job_id": "f87e6c01-b84b-4dfb-88db-a173666f57b5",
+      "state": "completed"
+    }
+  },
+  "solver_config": {
+    "profile": "extended",
+    "seed": 42,
+    "time_limit_seconds": 600,
+    "workers": 7,
+    "minimum_free_remnants": 5,
+    "fixed_work": false,
+    "max_pool_patterns": 80000
+  },
+  "cutting": {
+    "covered_area_mm2": 111057400,
+    "total_area_mm2": 187869100,
+    "coverage": 0.5911424497163185,
+    "replacement_value_tg": "1019953.00",
+    "invalid": 0,
+    "missing": 0,
+    "fully_covered_orders": 46,
+    "total_orders": 110,
+    "covered_parts": 203,
+    "total_parts": 298,
+    "used_original_remnants": 146,
+    "free_original_remnants": 54,
+    "used_remnants": 146,
+    "score": 12.152327,
+    "coverage_percent": "59.1142450",
+    "value_by_material": [
+      {
+        "material_id": "bronze-8",
+        "covered_area_mm2": 6009600,
+        "unit_price_tg": "20000",
+        "value_tg": "120192.00"
+      },
+      {
+        "material_id": "clear-4",
+        "covered_area_mm2": 29660400,
+        "unit_price_tg": "4500",
+        "value_tg": "133471.80"
+      },
+      {
+        "material_id": "clear-6",
+        "covered_area_mm2": 26535400,
+        "unit_price_tg": "8000",
+        "value_tg": "212283.20"
+      },
+      {
+        "material_id": "clear-8",
+        "covered_area_mm2": 18839100,
+        "unit_price_tg": "12000",
+        "value_tg": "226069.20"
+      },
+      {
+        "material_id": "grey-8",
+        "covered_area_mm2": 3878500,
+        "unit_price_tg": "20000",
+        "value_tg": "77570.00"
+      },
+      {
+        "material_id": "mirror-4",
+        "covered_area_mm2": 24954400,
+        "unit_price_tg": "9500",
+        "value_tg": "237066.80"
+      },
+      {
+        "material_id": "temp-4",
+        "covered_area_mm2": 680000,
+        "unit_price_tg": "10000",
+        "value_tg": "6800.00"
+      },
+      {
+        "material_id": "temp-6",
+        "covered_area_mm2": 500000,
+        "unit_price_tg": "13000",
+        "value_tg": "6500.00"
+      }
+    ],
+    "new_reasons": {}
+  },
+  "facts_hash": "81720d32d162ab385a4edfc9d55100f12160bdad553d2855e3de013f45b79a58",
+  "material_value_meaning": "replacement_estimate_not_profit_or_sales",
+  "official_closed_acceptance": false,
+  "readme_summary": "<!-- GLASSFLOW_ACCEPTED_FACTS_BEGIN -->\nПроверенный прогон `551656e5-87eb-44b0-8bc7-8bcc1b707203`: покрытие 59,1142450%; 203/298 деталей; 46/110 целых заказов; свободных исходных кусков 54.\n\nОценка замещения материала: 1019953,00 тенге. Это оценка материала, не прибыль и не подтверждённые продажи. Результат конкретного снимка не подтверждает прохождение официального закрытого прогона.\n<!-- GLASSFLOW_ACCEPTED_FACTS_END -->"
+}

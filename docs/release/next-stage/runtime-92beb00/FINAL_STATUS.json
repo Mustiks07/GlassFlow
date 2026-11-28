@@ -1,0 +1,48 @@
+{
+  "status": "verified_working_build_not_full_contest_acceptance",
+  "runtime_commit": "92beb00ba8f7848c9a6cf95f6d22285eaa8c1098",
+  "package": {
+    "directory": "C:\\Users\\User\\Documents\\ChatGPT\\Genezis\\dist\\GlassFlow-next-92beb00-r4",
+    "archive": "C:\\Users\\User\\Documents\\ChatGPT\\Genezis\\dist\\GlassFlow-next-92beb00-r4.zip",
+    "archive_sha256": "9f6f89cd27c5e89892723bd60d7dae08488e2af69176a25d7648c5d2c892aeb2",
+    "archive_bytes": 152868295,
+    "exe_sha256": "3970e6a2ff03bf30e73fbc31266f16e5618d9d1639319b3fe53831efac7b822e",
+    "runtime_commit": "92beb00ba8f7848c9a6cf95f6d22285eaa8c1098",
+    "source_digest": "81f440abd90e59f5598e002a5928c70ad565226497e99d4267632a9dfa3a95ab",
+    "files": 1427,
+    "scan": "passed",
+    "zip_crc": "passed"
+  },
+  "ci": {
+    "commit": "6ba6a9efce011041f4ffc7337282575580318184",
+    "url": "https://github.com/Mustiks07/GlassFlow/actions/runs/46181341868",
+    "linux": "success",
+    "windows": "success",
+    "pytest_each": {
+      "passed": 861,
+      "skipped": 4
+    }
+  },
+  "native_browser": {
+    "passed": 41,
+    "unexpected": 0,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "run_id": "551656e5-87eb-44b0-8bc7-8bcc1b707203",
+  "pdf_sha256": {
+    "economics.pdf": "597b33dd5b3aa152ff43b32252ffbb5b2e70be88cca24bcce0dd6d4b876fd438",
+    "examples.pdf": "e034114b4c1c68b36ad6de9c93959de9139c99b9322ab1371d1f765fca0cca76"
+  },
+  "human_first_run": "not_run",
+  "human_labor_pairs": "not_run",
+  "clean_windows11": "not_run",
+  "live_ai": {
+    "correct": 11,
+    "total": 12,
+    "status": "fail_below_95"
+  },
+  "official_closed_submission": "not_run",
+  "public_guest_download": "not_run",
+  "user_final_materials": "preserved"
+}

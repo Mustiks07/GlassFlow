@@ -1,0 +1,20 @@
+{
+  "kind": "assistant_ui_review_not_human_acceptance",
+  "exe_sha256": "3970e6a2ff03bf30e73fbc31266f16e5618d9d1639319b3fe53831efac7b822e",
+  "archive_revision": "r4",
+  "default_browser_opened": "Chrome",
+  "ui_steps": {
+    "starter_zip_import": "passed",
+    "preview": "passed",
+    "source_and_working_copy": "passed",
+    "assistant_two_items_450x370_total_3976": "passed",
+    "shutdown_process_exit": "passed",
+    "restart_working_copy_visible_and_opened": "passed"
+  },
+  "limitations": [
+    "Windows10 developer machine, not clean Windows11",
+    "shutdown confirmation remains over success message until tab closed",
+    "IAB cached old port after restart, new launch port opened in fresh tab"
+  ],
+  "human_first_run": "not_run"
+}

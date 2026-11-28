@@ -10,3 +10,4 @@ analysis/** -whitespace
 tests/audit/evidence/** -text -whitespace
 docs/reviews/AUDIT_C6B4B02_2026-11-28.txt -text -whitespace
 docs/release/audit/**/*.csv -text -whitespace
+docs/release/next-stage/runtime-92beb00/** -text -whitespace

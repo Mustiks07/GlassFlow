@@ -4,7 +4,7 @@
 
 Python 3.12, FastAPI, Pydantic 2, SQLAlchemy 2, SQLite WAL; React 19 + TypeScript + Vite; Node 24, pnpm 11.25.0, uv. Точные версии зависимостей фиксируют `uv.lock` и `pnpm-lock.yaml`. SciPy/OR-Tools — инструменты solver; Gemini SDK — один адаптер провайдера. Архитектура продукта — локальный модульный монолит с фоновым worker, а не набор независимо запускаемых микросервисов. Исключение — при необходимости защищенный AI gateway для конкурсного запуска.
 
-В foundation реально работают SQLite bootstrap, `/health`, `/ready`, frontend shell, OpenAPI и тесты. Предметные маршруты намеренно отвечают **501 FEATURE_NOT_IMPLEMENTED**. Bootstrap `create_all` заменяет Pro на Alembic до предметной поставки. Переключать readiness на ready до реальной проверки обязательных функций запрещено.
+На исходном этапе foundation работали SQLite bootstrap, `/health`, `/ready`, frontend shell, OpenAPI и тесты; предметные маршруты тогда отвечали501. Эта запись историческая: текущая интеграция использует общую SQLite/Alembic и настоящие предметные adapters. [Дополнения следующего этапа](NEXT_STAGE_CONTRACTS.md) и Python DTO описывают актуальные расширения. Переключать readiness на ready до реальной проверки обязательных функций запрещено.
 
 ## Поток данных
 

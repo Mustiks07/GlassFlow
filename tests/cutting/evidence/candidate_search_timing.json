@@ -1,8 +1,8 @@
 {
   "runs": 200,
-  "median_ms": 44.74,
-  "p95_ms": 58.29,
-  "max_ms": 1662.43,
+  "median_ms": 41.19,
+  "p95_ms": 50.92,
+  "max_ms": 79.65,
   "remnants": 200,
   "note": "service-level timing incl. SQLite reads, developer laptop; not the reference machine"
 }

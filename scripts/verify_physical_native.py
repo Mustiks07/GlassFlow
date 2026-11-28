@@ -49,6 +49,7 @@ def main():
     report = dict(status='running', transport='actual_frozen_windows_tcp',
         runtime=json.loads((args.exe.parent / '_internal/glassflow/build-info.json').read_text('utf-8')),
         executable_sha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(),
+        harness_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         scope='disclosed_regression_new_process_not_blind_exam', provider_calls=0, human_measurements='not_run',
         clean_machine='not_run_developer_windows', physical_fabrication='not_run_synthetic_operator_acknowledgements',
         power_loss='not_run',
@@ -116,10 +117,15 @@ def main():
         receipts = client.get('/api/v1/material-use', params={'dataset_id': d}).json()
         summary = client.get('/api/v1/material-use/summary', params={'dataset_id': d}).json()
         assert len(receipts) == summary['confirmation_count'] == 2
+        first_final = client.get(f"/api/v1/remnants/{child['remnant_id']}", params={'dataset_id': d}).json()
+        second_final = client.get(f"/api/v1/remnants/{grandchild['remnant_id']}", params={'dataset_id': d}).json()
+        assert first_final['status'] == 'consumed' and second_final['status'] == 'available'
         report['checks'].append('verified_child_used_in_next_order_and_second_generation_created_once')
         report.update(status='passed', dataset_id=d, execution_ref=usage['execution_ref'],
             usage_id=receipt['usage_id'], backup=backup, material_use_records=receipts,
-            material_use_summary=summary, first_generation_child=child, second_generation_child=grandchild)
+            material_use_summary=summary, first_generation_child_after_creation=child,
+            first_generation_child_final=first_final, second_generation_child_final=second_final,
+            inventory_snapshot_note='Creation and final states are distinct; consumed ancestors are not available stock.')
     except Exception as exc:
         report.update(status='failed', failure=f'{type(exc).__name__}: {exc}')
         raise
