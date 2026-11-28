@@ -8,14 +8,38 @@ from pathlib import Path
 
 from fastapi import APIRouter, Request
 from fastapi.responses import Response
+from sqlalchemy import func, or_, select
 
-from glassflow.contracts.delivery import AcceptedDelivery
+from glassflow.contracts.delivery import AcceptedDelivery, DatasetRuns, SavedRunSummary
 from glassflow.core.errors import AppError
+from glassflow.core.models import JobRow, ObjectRow
 from glassflow.modules.insights.passports import passport
+from glassflow.modules.platform.imports import dataset
 from glassflow.modules.platform.public_facts import actual_solver
-from glassflow.modules.platform.runs import MODULE_FILES, find_run
+from glassflow.modules.platform.runs import MODULE_FILES, find_run, run_view
 
 router = APIRouter(tags=["delivery"])
+
+
+@router.get('/datasets/{dataset_id}/runs', response_model=DatasetRuns)
+def saved_runs(dataset_id: str, request: Request):
+    """Discover persisted run references, checking immutable bytes only when opened."""
+    with request.app.state.session_factory() as session:
+        dataset(session, dataset_id)
+        rows = session.scalars(select(ObjectRow).where(ObjectRow.kind == 'run', or_(
+            ObjectRow.dataset_id == dataset_id,
+            ObjectRow.data['source_dataset_id'].as_string() == dataset_id))).all()
+        summaries = []
+        for row in rows:
+            view = run_view(session, row.id)
+            created = row.data.get('created_at') or session.scalar(select(func.min(JobRow.created_at)).where(
+                JobRow.run_id == row.id, JobRow.dataset_id == row.dataset_id))
+            summaries.append(SavedRunSummary(run_id=row.id, dataset_id=row.dataset_id,
+                source_dataset_id=row.data.get('source_dataset_id'), created_at=created,
+                status=view['status'], missing_modules=view['missing_modules'],
+                accepted_export_id=row.data.get('accepted_export_id')))
+        summaries.sort(key=lambda summary: (summary.created_at or '', summary.run_id), reverse=True)
+        return DatasetRuns(dataset_id=dataset_id, runs=summaries)
 
 
 def accepted_bytes(session, data_dir, run_id):

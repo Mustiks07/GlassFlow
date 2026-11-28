@@ -2,7 +2,24 @@
 
 from typing import Literal
 
+from pydantic import Field
+
 from .common import DTO
+
+
+class SavedRunSummary(DTO):
+    run_id: str
+    dataset_id: str
+    source_dataset_id: str | None = None
+    created_at: str | None = None
+    status: Literal['running', 'completed', 'partial', 'blocked']
+    accepted_export_id: str | None = None
+    missing_modules: list[str] = Field(default_factory=list)
+
+
+class DatasetRuns(DTO):
+    dataset_id: str
+    runs: list[SavedRunSummary]
 
 
 class AcceptedDelivery(DTO):
