@@ -37,3 +37,17 @@ Prepared docs/acceptance/NIGHT_V3_MATRIX.json and NIGHT_V3_MATRIX.md; source cov
 Validation: schema/counts/exactR/T/F/U/N/D-ID sets, all implementation paths and source pytest target paths exist; source document SHA256 recorded. All passed. No product/full suite/native test was run in this docs-only checkpoint. Matrix MD contains a reproducible standalone validation command. Root attaches actual final reports and independent judge later.
 
 Read-only historical scan: prior GlassFlow-next-92beb00-r4 tree,1427files,139.640s,114findings:102localuserpaths+12forbiddenmigrationpycache. Knowncredentialpatterns0hits; no claim of arbitrary secret absence. EXE hash3970e6a2ff03bf30e73fbc31266f16e5618d9d1639319b3fe53831efac7b822e. No original bytes changed. Redacted diagnostic saved to original workspace output/night-integration-2026-11-29/historical-scanner-diagnostic-v3.json. This is not acceptance of old or new binary. Root requested scanner performance follow-up: remove eager UTF16/text re-encoding while preserving all detection, exactcertifi and64MB/200MBlimits; C2 owns packaging/vendor-path remediation.
+
+## Scanner performance checkpoint after matrix 459b51c
+
+Root requested a separate runtime performance patch before candidate freeze. Only shared artifact_safety.py, new focused scanner tests and this status changed; packaging/vendor metadata remediation stays with C2.
+
+Replaced full-file UTF8 plus both UTF16 decodes and repeated per-pattern re-encoding with bounded1MiB byte-signature windows,64-byte overlap and<=1024-byte candidate decoding. Path anchors inspect UTF8/UTF16 LE/BE, Unicode usernames, JSON doubled backslashes and arbitrary-length separators. Token boundaries are preserved; odd-byte embedded UTF16 is additionally checked. PDF extracted text/metadata is still scanned page by page. No binary allowlist, dropped bytes/signatures, private-state changes, CA weakening or ZIP64MB/200MB limit changes.
+
+First broad new boundary run caught a prototype offset1 UTF16 alignment defect; corrected before commit. Final focused command:
+
+`$env:PYTHONPATH='backend'; & <integration-venv>/Scripts/python.exe -m pytest tests/platform/test_artifact_safety_performance.py tests/platform/test_night_delivery_v3.py tests/platform/test_release_guards.py tests/test_release_additions.py -q --tb=short`
+
+134PASS (98new signature/encoding/boundary/Unicode/long-separator/symbol tests +36prior release regressions). Ruff for helper/new tests PASS. No full suite/build/benchmark was run. Runtime API scan integration regressions owned by root must be repeated after cherry-pick.
+
+Read-only same historical1427-file frozen tree: baseline139.640s; final13.016s (10.728x). EXACT ordered114findings identical (102localpaths+12migrationpycache); same EXE SHA3970e6a2ff03bf30e73fbc31266f16e5618d9d1639319b3fe53831efac7b822e; raw bytes unchanged. Intermediate prototype14.188s retained separately; final report originalworkspace output/night-integration-2026-11-29/historical-scanner-performance-final-v3.json. This is scanner equivalence/performance evidence, not native/product acceptance. Existing vendor paths still fail strict guards; no exemptions were added. Source helper changes runtime digest; final candidate needs rebuild/appropriate accepted runs/native checks after integration.
