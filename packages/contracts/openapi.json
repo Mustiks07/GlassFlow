@@ -11058,21 +11058,532 @@
         }
       }
     },
-    "/api/v1/baskets/{basket_id}/selection": {
+    "/api/v1/cutting/cut-program": {
       "post": {
         "tags": [
-          "cutting-workflows"
+          "cutting-workflows",
+          "production"
         ],
-        "summary": "Prepare",
-        "operationId": "prepare_api_v1_baskets__basket_id__selection_post",
+        "summary": "Propose Program",
+        "operationId": "propose_program_api_v1_cutting_cut_program_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductionProgramRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionProgramEvidence"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cutting/cut-program/verify": {
+      "post": {
+        "tags": [
+          "cutting-workflows",
+          "production"
+        ],
+        "summary": "Verify Program",
+        "operationId": "verify_program_api_v1_cutting_cut_program_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductionReplayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionReplayEvidence"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{plan_id}/cut-program": {
+      "post": {
+        "tags": [
+          "cutting-workflows",
+          "production"
+        ],
+        "summary": "Propose Plan Program",
+        "operationId": "propose_plan_program_api_v1_plans__plan_id__cut_program_post",
         "parameters": [
           {
-            "name": "basket_id",
+            "name": "plan_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "Basket Id"
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanProductionProgramRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionProgramEvidence"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{plan_id}/cut-program/verify": {
+      "post": {
+        "tags": [
+          "cutting-workflows",
+          "production"
+        ],
+        "summary": "Verify Plan Program",
+        "operationId": "verify_plan_program_api_v1_plans__plan_id__cut_program_verify_post",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanProductionReplayRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionReplayEvidence"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/cutting/executions/{execution_ref}/production": {
+      "post": {
+        "tags": [
+          "cutting-workflows",
+          "production"
+        ],
+        "summary": "Attach Production",
+        "operationId": "attach_production_api_v1_cutting_executions__execution_ref__production_post",
+        "parameters": [
+          {
+            "name": "execution_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Execution Ref"
             }
           },
           {
@@ -11097,7 +11608,608 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BasketBind"
+                "$ref": "#/components/schemas/ExecutionProductionAttach"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionAttachmentEvidence"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cutting-workflows",
+          "production"
+        ],
+        "summary": "Production History",
+        "operationId": "production_history_api_v1_cutting_executions__execution_ref__production_get",
+        "parameters": [
+          {
+            "name": "execution_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Execution Ref"
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionProductionHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/cutting/executions/{execution_ref}/progress": {
+      "post": {
+        "tags": [
+          "cutting-workflows",
+          "production"
+        ],
+        "summary": "Record Progress",
+        "operationId": "record_progress_api_v1_cutting_executions__execution_ref__progress_post",
+        "parameters": [
+          {
+            "name": "execution_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Execution Ref"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecutionProgressRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionProgress"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/cutting/executions": {
+      "get": {
+        "tags": [
+          "cutting-workflows",
+          "production"
+        ],
+        "summary": "List Executions",
+        "operationId": "list_executions_api_v1_cutting_executions_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "subject_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "order",
+                    "basket"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject Type"
+            }
+          },
+          {
+            "name": "subject_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject Id"
+            }
+          },
+          {
+            "name": "include_source_history",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Source History"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExecutionSummary"
+                  },
+                  "title": "Response List Executions Api V1 Cutting Executions Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cutting-workflows"
+        ],
+        "summary": "Record Execution",
+        "operationId": "record_execution_api_v1_cutting_executions_post",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecutionCreate"
               }
             }
           }
@@ -11204,14 +12316,155 @@
         }
       }
     },
-    "/api/v1/cutting/executions": {
+    "/api/v1/cutting/executions/{execution_ref}": {
+      "get": {
+        "tags": [
+          "cutting-workflows",
+          "production"
+        ],
+        "summary": "Get Execution",
+        "operationId": "get_execution_api_v1_cutting_executions__execution_ref__get",
+        "parameters": [
+          {
+            "name": "execution_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Execution Ref"
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/baskets/{basket_id}/selection": {
       "post": {
         "tags": [
           "cutting-workflows"
         ],
-        "summary": "Record Execution",
-        "operationId": "record_execution_api_v1_cutting_executions_post",
+        "summary": "Prepare",
+        "operationId": "prepare_api_v1_baskets__basket_id__selection_post",
         "parameters": [
+          {
+            "name": "basket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Basket Id"
+            }
+          },
           {
             "name": "idempotency-key",
             "in": "header",
@@ -11234,7 +12487,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ExecutionCreate"
+                "$ref": "#/components/schemas/BasketBind"
               }
             }
           }
@@ -11457,6 +12710,276 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/assistant/intent-proposals": {
+      "post": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Propose Intent",
+        "operationId": "propose_intent_api_v1_assistant_intent_proposals_post",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntentProposalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentProposal"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/assistant/intent-proposals/{proposal_id}": {
+      "get": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Get Intent Proposal",
+        "operationId": "get_intent_proposal_api_v1_assistant_intent_proposals__proposal_id__get",
+        "parameters": [
+          {
+            "name": "proposal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Proposal Id"
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentProposal"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         }
       }
@@ -27381,29 +28904,7 @@
           },
           "details": {
             "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": "array"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/components/schemas/JsonValue"
             },
             "type": "object",
             "title": "Details"
@@ -29696,6 +31197,51 @@
         ],
         "title": "CutMetrics"
       },
+      "CutOperation": {
+        "properties": {
+          "input_node": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Input Node"
+          },
+          "axis": {
+            "type": "string",
+            "enum": [
+              "x",
+              "y"
+            ],
+            "title": "Axis"
+          },
+          "coordinate_mm": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Coordinate Mm"
+          },
+          "first_node": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "First Node"
+          },
+          "second_node": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Second Node"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "input_node",
+          "axis",
+          "coordinate_mm",
+          "first_node",
+          "second_node"
+        ],
+        "title": "CutOperation"
+      },
       "CutPlan": {
         "properties": {
           "dataset_id": {
@@ -30226,6 +31772,19 @@
               "operator_interval_lower"
             ],
             "title": "Profile"
+          },
+          "catalog_state_sha256": {
+            "type": "string",
+            "title": "Catalog State Sha256",
+            "default": ""
+          },
+          "settings_versions": {
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0.0
+            },
+            "type": "object",
+            "title": "Settings Versions"
           }
         },
         "additionalProperties": false,
@@ -31956,6 +33515,457 @@
         ],
         "title": "ExecutionCreate"
       },
+      "ExecutionDetail": {
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/ExecutionSummary"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/MaterialUseScope"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/Part"
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "actual_plan": {
+            "$ref": "#/components/schemas/CutPlan"
+          },
+          "remnants": {
+            "items": {
+              "$ref": "#/components/schemas/Remnant"
+            },
+            "type": "array",
+            "title": "Remnants"
+          },
+          "programs": {
+            "items": {
+              "$ref": "#/components/schemas/ProductionProgram"
+            },
+            "type": "array",
+            "title": "Programs"
+          },
+          "output_sets": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionParentOutputs"
+            },
+            "type": "array",
+            "title": "Output Sets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "summary",
+          "scope",
+          "parts",
+          "actual_plan",
+          "remnants",
+          "programs",
+          "output_sets"
+        ],
+        "title": "ExecutionDetail"
+      },
+      "ExecutionParentOutputs": {
+        "properties": {
+          "remnant_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Remnant Id"
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/ChildRemnant"
+            },
+            "type": "array",
+            "minItems": 0,
+            "title": "Children"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "remnant_id",
+          "children"
+        ],
+        "title": "ExecutionParentOutputs"
+      },
+      "ExecutionProductionAttach": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Version"
+          },
+          "programs": {
+            "items": {
+              "$ref": "#/components/schemas/ProductionProgram"
+            },
+            "type": "array",
+            "title": "Programs"
+          },
+          "output_sets": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionParentOutputs"
+            },
+            "type": "array",
+            "title": "Output Sets"
+          },
+          "operator": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Operator"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "expected_version",
+          "operator",
+          "note"
+        ],
+        "title": "ExecutionProductionAttach"
+      },
+      "ExecutionProductionEvidence": {
+        "properties": {
+          "sequence_verified": {
+            "type": "boolean",
+            "title": "Sequence Verified"
+          },
+          "programs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ProductionReplayEvidence"
+            },
+            "type": "object",
+            "title": "Programs"
+          },
+          "balances": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PhysicalMaterialBalance"
+            },
+            "type": "object",
+            "title": "Balances"
+          },
+          "physical_execution_confirmed": {
+            "type": "boolean",
+            "title": "Physical Execution Confirmed",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sequence_verified",
+          "programs",
+          "balances"
+        ],
+        "title": "ExecutionProductionEvidence"
+      },
+      "ExecutionProductionHistory": {
+        "properties": {
+          "execution_ref": {
+            "type": "string",
+            "title": "Execution Ref"
+          },
+          "execution_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Execution Version"
+          },
+          "programs": {
+            "items": {
+              "$ref": "#/components/schemas/ProductionProgram"
+            },
+            "type": "array",
+            "title": "Programs"
+          },
+          "output_sets": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionParentOutputs"
+            },
+            "type": "array",
+            "title": "Output Sets"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionProgress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "operator_recorded": {
+            "type": "boolean",
+            "title": "Operator Recorded"
+          },
+          "sensor_verified": {
+            "type": "boolean",
+            "title": "Sensor Verified"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "execution_ref",
+          "execution_version",
+          "programs",
+          "output_sets",
+          "progress",
+          "operator_recorded",
+          "sensor_verified"
+        ],
+        "title": "ExecutionProductionHistory"
+      },
+      "ExecutionProgress": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Version"
+          },
+          "execution_ref": {
+            "type": "string",
+            "title": "Execution Ref"
+          },
+          "execution_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Execution Version"
+          },
+          "parent_remnant_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Parent Remnant Ids"
+          },
+          "completed_operations": {
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0.0
+            },
+            "type": "object",
+            "title": "Completed Operations"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "operator": {
+            "type": "string",
+            "title": "Operator"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "execution_ref",
+          "execution_version",
+          "parent_remnant_ids",
+          "completed_operations",
+          "complete",
+          "operator",
+          "note"
+        ],
+        "title": "ExecutionProgress"
+      },
+      "ExecutionProgressRequest": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Version"
+          },
+          "completed_operations": {
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0.0
+            },
+            "type": "object",
+            "title": "Completed Operations"
+          },
+          "operator": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Operator"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "expected_version",
+          "completed_operations",
+          "operator",
+          "note"
+        ],
+        "title": "ExecutionProgressRequest"
+      },
+      "ExecutionSummary": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "execution_ref": {
+            "type": "string",
+            "title": "Execution Ref"
+          },
+          "execution_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Execution Version"
+          },
+          "subject_type": {
+            "type": "string",
+            "enum": [
+              "order",
+              "basket"
+            ],
+            "title": "Subject Type"
+          },
+          "subject_id": {
+            "type": "string",
+            "title": "Subject Id"
+          },
+          "subject_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Subject Revision"
+          },
+          "parent_remnant_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Parent Remnant Ids"
+          },
+          "production_recorded": {
+            "type": "boolean",
+            "title": "Production Recorded"
+          },
+          "source_execution_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Execution Ref"
+          },
+          "superseded_by_production_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded By Production Ref"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionProgress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "material_use_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Use Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "recorded",
+              "prepared",
+              "in_progress",
+              "ready_for_confirmation",
+              "consumed",
+              "stale",
+              "source_history"
+            ],
+            "title": "State"
+          },
+          "operator": {
+            "type": "string",
+            "title": "Operator"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "execution_ref",
+          "execution_version",
+          "subject_type",
+          "subject_id",
+          "subject_revision",
+          "parent_remnant_ids",
+          "production_recorded",
+          "state",
+          "operator",
+          "note",
+          "created_at"
+        ],
+        "title": "ExecutionSummary"
+      },
       "ExportResult": {
         "properties": {
           "run_id": {
@@ -32735,6 +34745,37 @@
               }
             ]
           },
+          "compare_variants": {
+            "type": "boolean",
+            "title": "Compare Variants",
+            "default": false
+          },
+          "comparison_budget_seconds": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Comparison Budget Seconds",
+            "default": 5
+          },
+          "area_concession_mm2": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Area Concession Mm2",
+            "default": 0
+          },
+          "proposal_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Ref"
+          },
           "plan_id": {
             "type": "string",
             "title": "Plan Id"
@@ -32835,7 +34876,10 @@
           },
           "origin": {
             "type": "string",
-            "const": "deterministic_typed_plan",
+            "enum": [
+              "deterministic_typed_plan",
+              "model_assisted_typed_plan"
+            ],
             "title": "Origin",
             "default": "deterministic_typed_plan"
           },
@@ -32843,6 +34887,38 @@
             "type": "integer",
             "const": 0,
             "title": "Model Call Count",
+            "default": 0
+          },
+          "decision_scenario": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionScenario"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proposal_origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "model",
+                  "deterministic",
+                  "fallback"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Origin"
+          },
+          "proposal_model_call_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Proposal Model Call Count",
             "default": 0
           },
           "notice_ru": {
@@ -32967,6 +35043,37 @@
                 "type": "null"
               }
             ]
+          },
+          "compare_variants": {
+            "type": "boolean",
+            "title": "Compare Variants",
+            "default": false
+          },
+          "comparison_budget_seconds": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Comparison Budget Seconds",
+            "default": 5
+          },
+          "area_concession_mm2": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Area Concession Mm2",
+            "default": 0
+          },
+          "proposal_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Ref"
           }
         },
         "additionalProperties": false,
@@ -32978,6 +35085,272 @@
           "request_text"
         ],
         "title": "IntentPlanCreate"
+      },
+      "IntentProposal": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "proposal_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Proposal Id"
+          },
+          "customer_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Customer Ref"
+          },
+          "operator": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Operator"
+          },
+          "request_text": {
+            "type": "string",
+            "title": "Request Text"
+          },
+          "kb_version": {
+            "type": "string",
+            "title": "Kb Version"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/IntentLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/IntentProposalDraft"
+          },
+          "input_hash": {
+            "type": "string",
+            "title": "Input Hash"
+          },
+          "prompt_version": {
+            "type": "string",
+            "const": "intent-proposal-v1",
+            "title": "Prompt Version",
+            "default": "intent-proposal-v1"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "model",
+              "deterministic",
+              "fallback"
+            ],
+            "title": "Origin"
+          },
+          "model_call_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Model Call Count"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "rejection_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Code"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "notice_ru": {
+            "type": "string",
+            "title": "Notice Ru",
+            "default": "Модель предлагает только разрешённую структуру. Цены, геометрия, права и каждое действие проверяются приложением; резерв и расход не выполнены."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "proposal_id",
+          "customer_ref",
+          "operator",
+          "request_text",
+          "kb_version",
+          "lines",
+          "draft",
+          "input_hash",
+          "origin",
+          "model_call_count",
+          "created_at"
+        ],
+        "title": "IntentProposal"
+      },
+      "IntentProposalDraft": {
+        "properties": {
+          "goal": {
+            "type": "string",
+            "enum": [
+              "prepare_offer",
+              "reserve",
+              "handover"
+            ],
+            "title": "Goal"
+          },
+          "compare_variants": {
+            "type": "boolean",
+            "title": "Compare Variants"
+          },
+          "line_refs": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Line Refs"
+          },
+          "missing_line_ids": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Missing Line Ids"
+          },
+          "steps": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "calculate",
+                "create_basket",
+                "joint_selection",
+                "compare_variants",
+                "choose_variant",
+                "bind",
+                "confirm",
+                "reserve",
+                "warehouse_check",
+                "handover"
+              ]
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Steps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "goal",
+          "compare_variants",
+          "line_refs",
+          "steps"
+        ],
+        "title": "IntentProposalDraft"
+      },
+      "IntentProposalRequest": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "customer_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Customer Ref"
+          },
+          "operator": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Operator"
+          },
+          "request_text": {
+            "type": "string",
+            "maxLength": 16000,
+            "minLength": 1,
+            "title": "Request Text"
+          },
+          "requested_goal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "prepare_offer",
+                  "reserve",
+                  "handover"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested Goal"
+          },
+          "compare_variants": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compare Variants"
+          },
+          "allow_ai": {
+            "type": "boolean",
+            "title": "Allow Ai",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "customer_ref",
+          "operator",
+          "request_text"
+        ],
+        "title": "IntentProposalRequest"
       },
       "IntentReminder": {
         "properties": {
@@ -33020,6 +35393,8 @@
               "calculate",
               "create_basket",
               "joint_selection",
+              "compare_variants",
+              "choose_variant",
               "bind",
               "confirm",
               "reserve",
@@ -33144,6 +35519,38 @@
             "type": "boolean",
             "title": "Retry Failed",
             "default": false
+          },
+          "candidate_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          },
+          "expected_scenario_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Scenario Version"
+          },
+          "expected_remnant_versions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Expected Remnant Versions"
           }
         },
         "additionalProperties": false,
@@ -33380,6 +35787,7 @@
         ],
         "title": "Job"
       },
+      "JsonValue": {},
       "KbHead": {
         "properties": {
           "dataset_id": {
@@ -36268,6 +38676,92 @@
         ],
         "title": "Part"
       },
+      "PhysicalMaterialBalance": {
+        "properties": {
+          "parent_area_mm2": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Parent Area Mm2"
+          },
+          "manufactured_area_mm2": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Manufactured Area Mm2"
+          },
+          "children_area_mm2": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Children Area Mm2"
+          },
+          "unclassified_remainder_mm2": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Unclassified Remainder Mm2"
+          },
+          "modelled_kerf_area_mm2": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Modelled Kerf Area Mm2",
+            "default": 0
+          },
+          "unclassified_scrap_area_mm2": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unclassified Scrap Area Mm2"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parent_area_mm2",
+          "manufactured_area_mm2",
+          "children_area_mm2",
+          "unclassified_remainder_mm2"
+        ],
+        "title": "PhysicalMaterialBalance"
+      },
+      "PhysicalRectangle": {
+        "properties": {
+          "x_mm": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "X Mm"
+          },
+          "y_mm": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Y Mm"
+          },
+          "length_mm": {
+            "type": "integer",
+            "minimum": 0.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Length Mm"
+          },
+          "width_mm": {
+            "type": "integer",
+            "minimum": 0.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Width Mm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x_mm",
+          "y_mm",
+          "length_mm",
+          "width_mm"
+        ],
+        "title": "PhysicalRectangle"
+      },
       "PieceLabel": {
         "properties": {
           "dataset_id": {
@@ -36822,6 +39316,88 @@
           "placements"
         ],
         "title": "PlanMargins"
+      },
+      "PlanProductionProgramRequest": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "plan_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Revision"
+          },
+          "remnant_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Remnant Id"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProductionProfile"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "remnant_id",
+          "profile"
+        ],
+        "title": "PlanProductionProgramRequest"
+      },
+      "PlanProductionReplayRequest": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "plan_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Revision"
+          },
+          "remnant_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Remnant Id"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProductionProfile"
+          },
+          "program": {
+            "$ref": "#/components/schemas/ProductionProgram"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "remnant_id",
+          "profile",
+          "program"
+        ],
+        "title": "PlanProductionReplayRequest"
       },
       "PlanRef": {
         "properties": {
@@ -37378,6 +39954,385 @@
           "note"
         ],
         "title": "ProcurementReceipt"
+      },
+      "ProductionAttachmentEvidence": {
+        "properties": {
+          "execution_ref": {
+            "type": "string",
+            "title": "Execution Ref"
+          },
+          "execution_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Execution Version"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/ExecutionProductionEvidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "execution_ref",
+          "execution_version",
+          "evidence"
+        ],
+        "title": "ProductionAttachmentEvidence"
+      },
+      "ProductionLayoutAlternative": {
+        "properties": {
+          "placements": {
+            "items": {
+              "$ref": "#/components/schemas/Placement"
+            },
+            "type": "array",
+            "title": "Placements"
+          },
+          "program": {
+            "$ref": "#/components/schemas/ProductionProgram"
+          },
+          "changed_part_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Changed Part Ids"
+          },
+          "delta_covered_area_mm2": {
+            "type": "integer",
+            "title": "Delta Covered Area Mm2",
+            "default": 0
+          },
+          "delta_fully_covered_orders": {
+            "type": "integer",
+            "title": "Delta Fully Covered Orders",
+            "default": 0
+          },
+          "delta_used_remnants": {
+            "type": "integer",
+            "title": "Delta Used Remnants",
+            "default": 0
+          },
+          "delta_material_value_tg": {
+            "type": "string",
+            "title": "Delta Material Value Tg",
+            "default": "0.00"
+          },
+          "explanation_ru": {
+            "type": "string",
+            "title": "Explanation Ru"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "placements",
+          "program",
+          "changed_part_ids",
+          "explanation_ru"
+        ],
+        "title": "ProductionLayoutAlternative"
+      },
+      "ProductionProfile": {
+        "properties": {
+          "technology": {
+            "type": "string",
+            "const": "guillotine_rectangular",
+            "title": "Technology"
+          },
+          "equipment_ref": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Equipment Ref"
+          },
+          "kerf_mm": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Kerf Mm"
+          },
+          "confirmed_by": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Confirmed By"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "technology",
+          "equipment_ref",
+          "kerf_mm",
+          "confirmed_by",
+          "note"
+        ],
+        "title": "ProductionProfile"
+      },
+      "ProductionProgram": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "remnant_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Remnant Id"
+          },
+          "remnant_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Remnant Version"
+          },
+          "input_sha256": {
+            "type": "string",
+            "title": "Input Sha256"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProductionProfile"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "certified_sequence",
+              "not_certified"
+            ],
+            "title": "Status"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/CutOperation"
+            },
+            "type": "array",
+            "title": "Operations"
+          },
+          "part_leaf_ids": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Part Leaf Ids"
+          },
+          "reasons_ru": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons Ru"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "remnant_id",
+          "remnant_version",
+          "input_sha256",
+          "profile",
+          "status",
+          "operations",
+          "part_leaf_ids"
+        ],
+        "title": "ProductionProgram"
+      },
+      "ProductionProgramEvidence": {
+        "properties": {
+          "program": {
+            "$ref": "#/components/schemas/ProductionProgram"
+          },
+          "replay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductionReplayEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "physical_execution_confirmed": {
+            "type": "boolean",
+            "title": "Physical Execution Confirmed",
+            "default": false
+          },
+          "alternative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductionLayoutAlternative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "program",
+          "replay"
+        ],
+        "title": "ProductionProgramEvidence"
+      },
+      "ProductionProgramRequest": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "execution_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Execution Ref"
+          },
+          "execution_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Execution Version"
+          },
+          "remnant_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Remnant Id"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProductionProfile"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "execution_ref",
+          "execution_version",
+          "remnant_id",
+          "profile"
+        ],
+        "title": "ProductionProgramRequest"
+      },
+      "ProductionReplayEvidence": {
+        "properties": {
+          "sequence_verified": {
+            "type": "boolean",
+            "title": "Sequence Verified"
+          },
+          "part_leaf_ids": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Part Leaf Ids"
+          },
+          "offcuts": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PhysicalRectangle"
+            },
+            "type": "object",
+            "title": "Offcuts"
+          },
+          "parent_area_mm2": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Parent Area Mm2"
+          },
+          "manufactured_physical_area_mm2": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Manufactured Physical Area Mm2"
+          },
+          "planned_offcut_area_mm2": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Planned Offcut Area Mm2"
+          },
+          "modelled_kerf_area_mm2": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Modelled Kerf Area Mm2"
+          },
+          "physical_execution_confirmed": {
+            "type": "boolean",
+            "title": "Physical Execution Confirmed",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sequence_verified",
+          "part_leaf_ids",
+          "offcuts",
+          "parent_area_mm2",
+          "manufactured_physical_area_mm2",
+          "planned_offcut_area_mm2",
+          "modelled_kerf_area_mm2"
+        ],
+        "title": "ProductionReplayEvidence"
+      },
+      "ProductionReplayRequest": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "execution_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Execution Ref"
+          },
+          "execution_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Execution Version"
+          },
+          "remnant_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Remnant Id"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProductionProfile"
+          },
+          "program": {
+            "$ref": "#/components/schemas/ProductionProgram"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "execution_ref",
+          "execution_version",
+          "remnant_id",
+          "profile",
+          "program"
+        ],
+        "title": "ProductionReplayRequest"
       },
       "ProposedSheet": {
         "properties": {
