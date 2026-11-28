@@ -1,0 +1,97 @@
+"""Protocol regressions: no recomputation when delivering pinned bytes."""
+
+import hashlib
+import io
+import json
+import zipfile
+from datetime import timedelta
+
+from fastapi.testclient import TestClient
+
+from glassflow.core.jobs import enqueue
+from glassflow.core.models import DatasetRow, JobRow, ObjectRow
+from glassflow.core.uow import write_transaction
+from glassflow.main import create_app
+from glassflow.modules.platform.accepted_delivery import router
+from glassflow.modules.platform.budgets import create_budget, utc_now
+from glassflow.modules.platform.runs import schedule_improvement
+
+
+def test_improvement_does_not_require_full_acceptance_and_is_bounded_once(client, imported):
+    client.app.state.coordinator.stop()
+    d = imported['dataset_id']
+    budget = create_budget(80, 15, {'profile': 'extended', 'time_limit_seconds': 25})
+    with write_transaction(client.app.state.session_factory) as session:
+        job = enqueue(session, d, 'cutting', {'solver_config': {'profile': 'quick', 'time_limit_seconds': 5},
+            'cutting_snapshot': {'config': {}}}, 'partial-run')
+        job.state, job.result = 'completed', {'validated': True, 'metrics': {'covered_area_mm2': 500}}
+        session.flush()
+        run = ObjectRow(dataset_id=d, kind='run', id='partial-run', version=0,
+            data={'modules': ['cutting', 'quality'], 'budget': budget})
+        session.add(run)
+        schedule_improvement(session, run)
+        jid = run.data['budget']['improvement_job_id']
+        improvement = session.get(JobRow, jid)
+        assert improvement.input['solver_config']['profile'] == 'extended'
+        assert improvement.input['run_budget']['deadline_utc'] == budget['deadline_utc']
+        assert 'accepted_export_id' not in run.data
+        schedule_improvement(session, run)
+        assert run.data['budget']['improvement_job_id'] == jid
+        assert session.query(JobRow).filter_by(run_id='partial-run').count() == 2
+        expired = {**budget, 'work_deadline_utc': (utc_now() - timedelta(seconds=1)).isoformat()}
+        run.data = {**run.data, 'budget': expired}
+        schedule_improvement(session, run)
+        assert session.query(JobRow).filter_by(run_id='partial-run').count() == 2
+
+
+def test_pinned_download_survives_new_partial_deadline_and_restart(tmp_path, monkeypatch):
+    """Synthetic accepted storage tests transport integrity, not domain correctness."""
+    from glassflow.modules.platform import exports
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError('Download invoked the exporter')
+
+    monkeypatch.setattr(exports, 'export_run', unexpected)
+    app = create_app(tmp_path, testing=True)
+    app.include_router(router, prefix='/api/v1')
+    content = {name: (name + '\naccepted utf8: стекло\n').encode() for name in
+        ['solution.csv', 'answers.csv', 'picks.csv', 'verdicts.csv', 'sale_cards.csv', 'buyers_top50.csv']}
+    hashes = {k: hashlib.sha256(v).hexdigest() for k, v in content.items()}
+    manifest = dict(run_id='pinned-run', export_id='accepted-one', dataset_id='pinned-dataset',
+        status='ready', files=hashes, result_refs={}, modules=[], validators={},
+        solver={'profile': 'extended', 'time_limit_seconds': 600},
+        module_provenance={'cutting': {'config': {'profile': 'quick', 'time_limit_seconds': 5}}})
+    directory = tmp_path / 'exports/pinned-run/accepted-one'
+    directory.mkdir(parents=True)
+    for name, payload in content.items():
+        (directory / name).write_bytes(payload)
+    manifest_bytes = json.dumps(manifest, ensure_ascii=False).encode()
+    (directory / 'manifest.json').write_bytes(manifest_bytes)
+    with TestClient(app) as client:
+        with write_transaction(app.state.session_factory) as session:
+            session.add(DatasetRow(id='pinned-dataset', name='Synthetic pinned bytes', mode='contest',
+                fingerprint='synthetic', source_hashes={}, row_counts={}))
+            session.flush()
+            session.add(ObjectRow(dataset_id='pinned-dataset', kind='run', id='pinned-run', version=0,
+                data={**manifest, 'accepted_export_id': 'accepted-one', 'accepted_files': hashes,
+                    'last_export_id': 'newer-partial', 'files': {}, 'status': 'running',
+                    'budget': {'deadline_utc': '2000-01-01T00:00:00+00:00'}}))
+        first = client.get('/api/v1/runs/pinned-run/accepted-result')
+        assert first.status_code == 200, first.text
+        assert first.json()['actual_solver']['profile'] == 'quick'
+        assert first.json()['requested_solver']['profile'] == 'extended'
+        archive = client.get(first.json()['archive_url'])
+        assert archive.status_code == 200
+        with zipfile.ZipFile(io.BytesIO(archive.content)) as package:
+            assert set(package.namelist()) == {'results/' + n for n in content if n != 'buyers_top50.csv'} | {'buyers_top50.csv', 'manifest.json'}
+            assert package.read('manifest.json') == manifest_bytes
+            for name, payload in content.items():
+                assert package.read(name if name == 'buyers_top50.csv' else 'results/' + name) == payload
+    restarted = create_app(tmp_path, testing=True)
+    restarted.include_router(router, prefix='/api/v1')
+    with TestClient(restarted) as client:
+        assert client.get('/api/v1/runs/pinned-run/accepted-result').json() == first.json()
+        assert client.get(first.json()['archive_url']).content == archive.content
+        (directory / 'answers.csv').write_bytes(b'tampered')
+        assert client.get('/api/v1/runs/pinned-run/accepted-result').status_code == 409
+        assert client.get(first.json()['archive_url']).status_code == 409

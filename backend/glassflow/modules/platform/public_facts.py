@@ -23,6 +23,12 @@ BEGIN = "<!-- GLASSFLOW_ACCEPTED_FACTS_BEGIN -->"
 END = "<!-- GLASSFLOW_ACCEPTED_FACTS_END -->"
 
 
+def actual_solver(manifest):
+    """Canonical accepted-plan provenance outranks historical requested settings."""
+    config = manifest.get("module_provenance", {}).get("cutting", {}).get("config")
+    return config if isinstance(config, dict) else manifest.get("solver", {})
+
+
 def summary(run_id, metrics):
     m = metrics
     return (f"{BEGIN}\n"
@@ -61,7 +67,7 @@ def from_files(manifest, sources, solution):
         raise ValueError("Independent source geometry validation failed")
     metrics, _ = compute_metrics(snapshot, report)
     identity = dict(run_id=manifest["run_id"], dataset_id=manifest["dataset_id"], input_hash=manifest["input_hash"],
-        source_hashes=manifest["source_hashes"], result_refs=manifest["result_refs"], solver_config=manifest.get("solver", {}),
+        source_hashes=manifest["source_hashes"], result_refs=manifest["result_refs"], solver_config=actual_solver(manifest),
         cutting=metrics.model_dump(mode="json"))
     return PublicRunFacts(**identity, facts_hash=canonical_hash(identity), readme_summary=summary(manifest["run_id"], metrics))
 
@@ -100,7 +106,7 @@ def verify_identity(data, manifest):
                                          "solver_config", "cutting"}, mode="json")
     if (any(getattr(value, k) != manifest.get(k) for k in (
             "run_id", "dataset_id", "input_hash", "source_hashes", "result_refs"))
-            or value.solver_config != manifest.get("solver", {})
+            or value.solver_config != actual_solver(manifest)
             or value.facts_hash != canonical_hash(identity)
             or value.readme_summary != summary(value.run_id, value.cutting)):
         raise ValueError("Public facts do not match the accepted cohort or their checked rendering")
