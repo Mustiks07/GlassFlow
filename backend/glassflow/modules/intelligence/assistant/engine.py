@@ -189,6 +189,7 @@ class AssistantEngine:
         ctx = ToolContext(
             self.kb, self.mappings, self.dataset_id, self.inventory, self.crm, self.scenario, user_text=text
         )
+        ctx.required_quote = bool(local.intent == "quote" and local.pricing is not None and local.pricing.lines)
         deadline = started + runtime.profile.turn_deadline_s
         tool_names = [name for name in ASSISTANT_TOOLSET if not (name == "find_remnants" and inventory_mode == "none")]
         attempts: list[dict] = []
@@ -196,7 +197,7 @@ class AssistantEngine:
             try:
                 async with asyncio.timeout(max(0, deadline - time.monotonic())):
                     llm = await run_llm_turn(
-                        runtime.client, ctx, text, (context or TurnContext()).to_dict(), deadline=deadline,
+                        runtime.client, ctx, text, local.context.to_dict(), deadline=deadline,
                         correlation_id=correlation_id, tool_names=tool_names,
                     )
             except TimeoutError:
@@ -230,6 +231,11 @@ class AssistantEngine:
                 llm.status = "verifier_rejected"
                 return deterministic("fallback", "unsupported_replaced", llm,
                                      why="Параметры расчета AI отличаются от подтвержденных параметров запроса; показан проверенный локальный расчет.")
+        if ctx.required_quote and (ctx.last_quote is None or (
+                llm.clarification and not local.missing_parameters and not local.needs_manager)):
+            llm.status = "verifier_rejected"
+            return deterministic("fallback", "unsupported_replaced", llm,
+                why="AI не завершил проверенный расчёт или повторно запросил известные параметры; показан полный локальный результат.")
         manager_priced = (local.intent == "mirror_model" or
                           (local.missing_parameters and set(local.missing_parameters) <= {"per_m2_price", "processing_price"}))
         if local.needs_manager and manager_priced and llm.clarification:

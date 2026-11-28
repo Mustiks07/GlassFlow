@@ -1345,6 +1345,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/intent-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose Intent */
+        post: operations["propose_intent_api_v1_assistant_intent_proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/intent-proposals/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Intent Proposal */
+        get: operations["get_intent_proposal_api_v1_assistant_intent_proposals__proposal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assistant/intent-plans": {
         parameters: {
             query?: never;
@@ -5251,6 +5285,23 @@ export interface components {
             /** Lines */
             lines: components["schemas"]["IntentLine"][];
             reminder?: components["schemas"]["IntentReminder"] | null;
+            /**
+             * Compare Variants
+             * @default false
+             */
+            compare_variants?: boolean;
+            /**
+             * Comparison Budget Seconds
+             * @default 5
+             */
+            comparison_budget_seconds?: number;
+            /**
+             * Area Concession Mm2
+             * @default 0
+             */
+            area_concession_mm2?: number;
+            /** Proposal Ref */
+            proposal_ref?: string | null;
             /** Plan Id */
             plan_id: string;
             /** Version */
@@ -5285,15 +5336,23 @@ export interface components {
             /**
              * Origin
              * @default deterministic_typed_plan
-             * @constant
+             * @enum {string}
              */
-            origin?: "deterministic_typed_plan";
+            origin?: "deterministic_typed_plan" | "model_assisted_typed_plan";
             /**
              * Model Call Count
              * @default 0
              * @constant
              */
             model_call_count?: 0;
+            decision_scenario?: components["schemas"]["DecisionScenario"] | null;
+            /** Proposal Origin */
+            proposal_origin?: ("model" | "deterministic" | "fallback") | null;
+            /**
+             * Proposal Model Call Count
+             * @default 0
+             */
+            proposal_model_call_count?: number;
             /**
              * Notice Ru
              * @default План и черновики не подтверждают наличие, резерв, физический расход или продажу. Каждый эффект применяется отдельно после проверки и подтверждения.
@@ -5330,6 +5389,105 @@ export interface components {
             /** Lines */
             lines?: components["schemas"]["IntentLine"][] | null;
             reminder?: components["schemas"]["IntentReminder"] | null;
+            /**
+             * Compare Variants
+             * @default false
+             */
+            compare_variants?: boolean;
+            /**
+             * Comparison Budget Seconds
+             * @default 5
+             */
+            comparison_budget_seconds?: number;
+            /**
+             * Area Concession Mm2
+             * @default 0
+             */
+            area_concession_mm2?: number;
+            /** Proposal Ref */
+            proposal_ref?: string | null;
+        };
+        /** IntentProposal */
+        IntentProposal: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Proposal Id */
+            proposal_id: string;
+            /** Customer Ref */
+            customer_ref: string;
+            /** Operator */
+            operator: string;
+            /** Request Text */
+            request_text: string;
+            /** Kb Version */
+            kb_version: string;
+            /** Lines */
+            lines: components["schemas"]["IntentLine"][];
+            draft: components["schemas"]["IntentProposalDraft"];
+            /** Input Hash */
+            input_hash: string;
+            /**
+             * Prompt Version
+             * @default intent-proposal-v1
+             * @constant
+             */
+            prompt_version?: "intent-proposal-v1";
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "model" | "deterministic" | "fallback";
+            /** Model Call Count */
+            model_call_count: number;
+            /** Provider */
+            provider?: string | null;
+            /** Model Id */
+            model_id?: string | null;
+            /** Rejection Code */
+            rejection_code?: string | null;
+            /** Created At */
+            created_at: string;
+            /**
+             * Notice Ru
+             * @default Модель предлагает только разрешённую структуру. Цены, геометрия, права и каждое действие проверяются приложением; резерв и расход не выполнены.
+             */
+            notice_ru?: string;
+        };
+        /** IntentProposalDraft */
+        IntentProposalDraft: {
+            /**
+             * Goal
+             * @enum {string}
+             */
+            goal: "prepare_offer" | "reserve" | "handover";
+            /** Compare Variants */
+            compare_variants: boolean;
+            /** Line Refs */
+            line_refs: string[];
+            /** Missing Line Ids */
+            missing_line_ids?: string[];
+            /** Steps */
+            steps: ("calculate" | "create_basket" | "joint_selection" | "compare_variants" | "choose_variant" | "bind" | "confirm" | "reserve" | "warehouse_check" | "handover")[];
+        };
+        /** IntentProposalRequest */
+        IntentProposalRequest: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Customer Ref */
+            customer_ref: string;
+            /** Operator */
+            operator: string;
+            /** Request Text */
+            request_text: string;
+            /** Requested Goal */
+            requested_goal?: ("prepare_offer" | "reserve" | "handover") | null;
+            /** Compare Variants */
+            compare_variants?: boolean | null;
+            /**
+             * Allow Ai
+             * @default false
+             */
+            allow_ai?: boolean;
         };
         /** IntentReminder */
         IntentReminder: {
@@ -5346,7 +5504,7 @@ export interface components {
              * Operation
              * @enum {string}
              */
-            operation: "clarify" | "calculate" | "create_basket" | "joint_selection" | "bind" | "confirm" | "reserve" | "warehouse_check" | "handover" | "draft_reminder";
+            operation: "clarify" | "calculate" | "create_basket" | "joint_selection" | "compare_variants" | "choose_variant" | "bind" | "confirm" | "reserve" | "warehouse_check" | "handover" | "draft_reminder";
             /** Label Ru */
             label_ru: string;
             /** Depends On */
@@ -5397,6 +5555,14 @@ export interface components {
              * @default false
              */
             retry_failed?: boolean;
+            /** Candidate Id */
+            candidate_id?: string | null;
+            /** Expected Scenario Version */
+            expected_scenario_version?: number | null;
+            /** Expected Remnant Versions */
+            expected_remnant_versions?: {
+                [key: string]: number;
+            };
         };
         /**
          * InventoryChange
@@ -17511,6 +17677,218 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    propose_intent_api_v1_assistant_intent_proposals_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntentProposalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntentProposal"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    get_intent_proposal_api_v1_assistant_intent_proposals__proposal_id__get: {
+        parameters: {
+            query: {
+                dataset_id: string;
+            };
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntentProposal"];
                 };
             };
             /** @description Bad Request */
