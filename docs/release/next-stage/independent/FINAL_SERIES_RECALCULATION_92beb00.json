@@ -1,0 +1,326 @@
+{
+  "status": "passed",
+  "errors": [],
+  "review_kind": "read_only_solver_free_artifact_recalculation",
+  "source_commit": "92beb00ba8f7848c9a6cf95f6d22285eaa8c1098",
+  "series_sha256": "919465ab6e5371d789fa1867842086e849fe45c8bc5a35d38971e73dcf9c8cb2",
+  "input_hashes": {
+    "materials.csv": "1391e1fa6600d028c0e98ea3dd4b20b573ed92610271c16f7ee2a6b86957c7b1",
+    "stock_open.csv": "4e24ce0a917e506c803bcc1378da5504becaa5f733f05b1900ca2f8f0b8db547",
+    "orders_open.csv": "9ac222565c2eb05e28137b312f412f3a05544dde0ffa051a694d00338bbcbb00",
+    "ksm_knowledge_base.json": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+    "questions_open.csv": "e6742f9978b8eea28a034e887c63308051f3e32975b945b3dc412a3048c00498",
+    "dialogs_open.csv": "c3b2209a6370ed7b19d527ad448b713d5e42385c8b0574119dff311b073146f3",
+    "applications_open.csv": "7df1c35f78f2d83dabb0ff6fa6d564f4ba0553b13e4348da2179c8f037bf4363"
+  },
+  "runs": {
+    "baseline": {
+      "run_id": "4fe5cbad-f8a4-440b-b3cd-e0713c427d47",
+      "dataset_id": "d80c59f9-c354-4630-9399-80f1f8d54529",
+      "config": {
+        "profile": "quick",
+        "seed": 42,
+        "time_limit_seconds": 5,
+        "workers": 1,
+        "minimum_free_remnants": 5
+      },
+      "observer_seconds": 14.718,
+      "engine_wall_seconds": 1.737,
+      "solver_elapsed_seconds": 1.716,
+      "coverage_percent": "55.8080067",
+      "replacement_value_tg": "960645.2500",
+      "counts": {
+        "covered_area_mm2": 104846000,
+        "total_area_mm2": 187869100,
+        "covered_parts": 165,
+        "total_parts": 298,
+        "fully_covered_orders": 28,
+        "total_orders": 110,
+        "free_original_remnants": 61,
+        "used_original_remnants": 139
+      },
+      "search_status": "feasible",
+      "files": {
+        "solution.csv": {
+          "sha256": "5fd998026a610c728cf6fe6fd59bde819d1d1b45521a23d3d7ce6b9247942b8d",
+          "bytes": 4928
+        },
+        "answers.csv": {
+          "sha256": "e5d29879aa17c029ac8e02c6b23a3c6c4ce322b5dfb14be07fbcfdfdee799945",
+          "bytes": 4582
+        },
+        "picks.csv": {
+          "sha256": "b01cd1035793666d1c7d25db66e087d77c7b59a4c752606148bec311dcd02482",
+          "bytes": 183
+        },
+        "verdicts.csv": {
+          "sha256": "db946f3f29b9cb661d81281dc46c475e833504d2cbe4032d658c4daa3dac9f1b",
+          "bytes": 114
+        },
+        "sale_cards.csv": {
+          "sha256": "2011b8f39bb48f211680f5a80148ae6fb3757ad2d59b1f2fa79012ddb1c3f27f",
+          "bytes": 2999
+        },
+        "buyers_top50.csv": {
+          "sha256": "efb20baf48794d96952dcaa141d3e475fed66b2e80c267b1c91c01393ed6580b",
+          "bytes": 21927
+        },
+        "manifest.json": {
+          "sha256": "00583998ce86ae483b8d7212e98e96798595d1ce4effe7620749d058dac761d7",
+          "bytes": 51249
+        }
+      },
+      "cards": [
+        {
+          "remnant_id": "R006",
+          "buyers": [
+            "ТОО «ТоргСервисАстана»",
+            "INGLASS — Glass Industry",
+            "ASIA MEBEL — производство мебели"
+          ],
+          "original_stock": {
+            "remnant_id": "R006",
+            "material_id": "clear-6",
+            "длина_мм": "460",
+            "ширина_мм": "380",
+            "возраст_дней": "244",
+            "дефект": "0",
+            "место": "Стеллаж A, ячейка 6"
+          }
+        },
+        {
+          "remnant_id": "R009",
+          "buyers": [
+            "ТОО «ТоргСервисАстана»",
+            "INGLASS — Glass Industry",
+            "ASIA MEBEL — производство мебели"
+          ],
+          "original_stock": {
+            "remnant_id": "R009",
+            "material_id": "clear-4",
+            "длина_мм": "1370",
+            "ширина_мм": "250",
+            "возраст_дней": "242",
+            "дефект": "0",
+            "место": "Стеллаж A, ячейка 9"
+          }
+        },
+        {
+          "remnant_id": "R010",
+          "buyers": [
+            "ТОО «ТоргСервисАстана»",
+            "INGLASS — Glass Industry",
+            "ASIA MEBEL — производство мебели"
+          ],
+          "original_stock": {
+            "remnant_id": "R010",
+            "material_id": "clear-4",
+            "длина_мм": "350",
+            "ширина_мм": "300",
+            "возраст_дней": "365",
+            "дефект": "0",
+            "место": "Стеллаж A, ячейка 10"
+          }
+        },
+        {
+          "remnant_id": "R011",
+          "buyers": [
+            "ТОО «ТоргСервисАстана»",
+            "INGLASS — Glass Industry",
+            "ASIA MEBEL — производство мебели"
+          ],
+          "original_stock": {
+            "remnant_id": "R011",
+            "material_id": "clear-4",
+            "длина_мм": "690",
+            "ширина_мм": "270",
+            "возраст_дней": "226",
+            "дефект": "0",
+            "место": "Стеллаж A, ячейка 11"
+          }
+        },
+        {
+          "remnant_id": "R015",
+          "buyers": [
+            "INGLASS — Glass Industry",
+            "ASIA MEBEL — производство мебели",
+            "CATRINE (группа компаний)"
+          ],
+          "original_stock": {
+            "remnant_id": "R015",
+            "material_id": "mirror-4",
+            "длина_мм": "510",
+            "ширина_мм": "270",
+            "возраст_дней": "21",
+            "дефект": "0",
+            "место": "Стеллаж A, ячейка 15"
+          }
+        }
+      ]
+    },
+    "selected": {
+      "run_id": "551656e5-87eb-44b0-8bc7-8bcc1b707203",
+      "dataset_id": "091af68b-1610-46fa-96c2-810954907477",
+      "config": {
+        "profile": "extended",
+        "seed": 42,
+        "time_limit_seconds": 600,
+        "workers": 7,
+        "minimum_free_remnants": 5
+      },
+      "observer_seconds": 477.578,
+      "engine_wall_seconds": 457.217,
+      "solver_elapsed_seconds": 457.199,
+      "coverage_percent": "59.1142450",
+      "replacement_value_tg": "1019953.0000",
+      "counts": {
+        "covered_area_mm2": 111057400,
+        "total_area_mm2": 187869100,
+        "covered_parts": 203,
+        "total_parts": 298,
+        "fully_covered_orders": 46,
+        "total_orders": 110,
+        "free_original_remnants": 54,
+        "used_original_remnants": 146
+      },
+      "search_status": "optimal_in_pool",
+      "files": {
+        "solution.csv": {
+          "sha256": "f3b39dce83245018186398ec1379b1cc582110837a138b64f6bb4764b7811a39",
+          "bytes": 5151
+        },
+        "answers.csv": {
+          "sha256": "e5d29879aa17c029ac8e02c6b23a3c6c4ce322b5dfb14be07fbcfdfdee799945",
+          "bytes": 4582
+        },
+        "picks.csv": {
+          "sha256": "b01cd1035793666d1c7d25db66e087d77c7b59a4c752606148bec311dcd02482",
+          "bytes": 183
+        },
+        "verdicts.csv": {
+          "sha256": "db946f3f29b9cb661d81281dc46c475e833504d2cbe4032d658c4daa3dac9f1b",
+          "bytes": 114
+        },
+        "sale_cards.csv": {
+          "sha256": "2f6ec1b7e031c4ffa63b8af6cf953dfdc2f4e046a1ad315303dbe21b989ed598",
+          "bytes": 2876
+        },
+        "buyers_top50.csv": {
+          "sha256": "efb20baf48794d96952dcaa141d3e475fed66b2e80c267b1c91c01393ed6580b",
+          "bytes": 21927
+        },
+        "manifest.json": {
+          "sha256": "c6cb8e3000bbbdced1e6990ad35c956d43601ae7b5b9d6a3ee0c253f153f9f5b",
+          "bytes": 51656
+        }
+      },
+      "cards": [
+        {
+          "remnant_id": "R006",
+          "buyers": [
+            "ТОО «ТоргСервисАстана»",
+            "INGLASS — Glass Industry",
+            "ASIA MEBEL — производство мебели"
+          ],
+          "original_stock": {
+            "remnant_id": "R006",
+            "material_id": "clear-6",
+            "длина_мм": "460",
+            "ширина_мм": "380",
+            "возраст_дней": "244",
+            "дефект": "0",
+            "место": "Стеллаж A, ячейка 6"
+          }
+        },
+        {
+          "remnant_id": "R010",
+          "buyers": [
+            "ТОО «ТоргСервисАстана»",
+            "INGLASS — Glass Industry",
+            "ASIA MEBEL — производство мебели"
+          ],
+          "original_stock": {
+            "remnant_id": "R010",
+            "material_id": "clear-4",
+            "длина_мм": "350",
+            "ширина_мм": "300",
+            "возраст_дней": "365",
+            "дефект": "0",
+            "место": "Стеллаж A, ячейка 10"
+          }
+        },
+        {
+          "remnant_id": "R015",
+          "buyers": [
+            "INGLASS — Glass Industry",
+            "ASIA MEBEL — производство мебели",
+            "CATRINE (группа компаний)"
+          ],
+          "original_stock": {
+            "remnant_id": "R015",
+            "material_id": "mirror-4",
+            "длина_мм": "510",
+            "ширина_мм": "270",
+            "возраст_дней": "21",
+            "дефект": "0",
+            "место": "Стеллаж A, ячейка 15"
+          }
+        },
+        {
+          "remnant_id": "R020",
+          "buyers": [
+            "INGLASS — Glass Industry",
+            "ASIA MEBEL — производство мебели",
+            "CATRINE (группа компаний)"
+          ],
+          "original_stock": {
+            "remnant_id": "R020",
+            "material_id": "mirror-4",
+            "длина_мм": "1160",
+            "ширина_мм": "730",
+            "возраст_дней": "39",
+            "дефект": "1",
+            "место": "Стеллаж A, ячейка 20"
+          }
+        },
+        {
+          "remnant_id": "R026",
+          "buyers": [
+            "INGLASS — Glass Industry",
+            "ASIA MEBEL — производство мебели",
+            "CATRINE (группа компаний)"
+          ],
+          "original_stock": {
+            "remnant_id": "R026",
+            "material_id": "mirror-4",
+            "длина_мм": "1470",
+            "ширина_мм": "1080",
+            "возраст_дней": "296",
+            "дефект": "1",
+            "место": "Стеллаж A, ячейка 26"
+          }
+        }
+      ]
+    }
+  },
+  "replacement_value_delta_tg": "59307.7500",
+  "conditional_economics": {
+    "material_delta_per_dataset_tg": "59307.7500",
+    "monthly_material_effect_tg": "29653.8750",
+    "scenario_net_effect_tg": "24653.8750",
+    "net_range_low_tg": "-5000",
+    "net_range_high_tg": "232231.0000",
+    "payback_months": "2.028078750297874066450000254"
+  },
+  "pdf_hashes": {
+    "economics.pdf": "597b33dd5b3aa152ff43b32252ffbb5b2e70be88cca24bcce0dd6d4b876fd438",
+    "examples.pdf": "e034114b4c1c68b36ad6de9c93959de9139c99b9322ab1371d1f765fca0cca76"
+  },
+  "limits": [
+    "Does not rerun native, browser, solver, provider or human measurement.",
+    "Registry membership is checked; actual buyer demand and contact are not proved.",
+    "Open organizer inputs, not hidden competition accuracy or global optimization proof.",
+    "Material replacement valuation and conditional scenario, not profit or actual cash savings.",
+    "New coverage is lower than historical 59.1766821%; different runs must stay distinct."
+  ]
+}
