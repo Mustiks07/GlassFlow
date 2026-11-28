@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, FileCheck2, Play, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { newIdempotencyKey } from '../../api/client';
@@ -60,8 +60,15 @@ const MODULE_STATE: Record<string, { label: string; tone: Tone }> = {
 
 function Runs({ dataset }: { dataset: Dataset }) {
   const { api } = useApi();
+  const queryClient = useQueryClient();
   const lastRun = useAppStore(state => state.lastRunIds[dataset.dataset_id]);
   const setLastRun = useAppStore(state => state.setLastRun);
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  const saved = useQuery({ queryKey: ['saved-runs', dataset.dataset_id], staleTime: 0,
+    queryFn: ({ signal }) => api.listRuns(dataset.dataset_id, signal),
+    refetchInterval: query => query.state.data?.runs.some(item => item.status === 'running') ? 2_000 : false });
+  const summaries = saved.data?.dataset_id === dataset.dataset_id ? saved.data.runs : [];
+  const lastAccepted = summaries.find(item => item.accepted_export_id);
   const [modules, setModules] = useState<RunModule[]>(MODULES.map(module => module.id));
   const [jobId, setJobId] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -88,19 +95,26 @@ function Runs({ dataset }: { dataset: Dataset }) {
       ),
     onSuccess: job => {
       setJobId(job.job_id);
-      if (job.run_id) setLastRun(dataset.dataset_id, job.run_id);
+      if (job.run_id) { setLastRun(dataset.dataset_id, job.run_id); setSelectedRunId(job.run_id); }
+      void queryClient.invalidateQueries({ queryKey: ['saved-runs', dataset.dataset_id] });
       setConfirm(false);
       setRunKey(newIdempotencyKey());
     },
   });
   const job = useJob(jobId);
-  const runId = job.data?.run_id ?? (start.data?.run_id || null) ?? lastRun ?? null;
+  // Browser storage is a preference only. Existing IDs must belong to this DB/dataset.
+  const remembered = summaries.find(item => item.run_id === lastRun);
+  const selected = summaries.find(item => item.run_id === selectedRunId);
+  const newRun = selectedRunId && start.data?.run_id === selectedRunId ? selectedRunId : null;
+  const runId = selected?.run_id ?? newRun ?? remembered?.run_id ?? lastAccepted?.run_id ?? summaries[0]?.run_id ?? null;
   const run = useQuery({
     queryKey: ['run', runId],
     enabled: Boolean(runId),
     queryFn: ({ signal }) => api.getRun(runId as string, signal),
     refetchInterval: query => (query.state.data && query.state.data.status !== 'running' ? false : 2_000),
   });
+  const downloadRunId = typeof run.data?.manifest.accepted_export_id === 'string' ? runId : lastAccepted?.run_id;
+  const downloadExportId = typeof run.data?.manifest.accepted_export_id === 'string' ? run.data.manifest.accepted_export_id : lastAccepted?.accepted_export_id;
 
   return (
     <div className="page">
@@ -111,6 +125,18 @@ function Runs({ dataset }: { dataset: Dataset }) {
           <p className="lead">Один неизменный снимок, независимые модули, собственная проверка и проверка по правилам организаторов. Неизвестные результаты не изображаются готовыми.</p>
         </div>
       </header>
+
+      <Panel title="Сохранённые прогоны" subtitle="Приложение находит результаты в базе выбранного набора, в том числе после перезапуска или восстановления копии.">
+        {saved.isLoading && <LoadingState label="Ищем сохранённые прогоны…" />}
+        {saved.error && <ErrorState error={saved.error} onRetry={() => void saved.refetch()} />}
+        {saved.isSuccess && summaries.length === 0 && <p>В выбранном наборе сохранённых прогонов пока нет.</p>}
+        {summaries.length > 0 && <label>Сохранённый прогон<select aria-label="Сохранённый прогон" value={runId ?? ''} onChange={event => {
+          setSelectedRunId(event.target.value); setLastRun(dataset.dataset_id, event.target.value); setJobId(null);
+        }}>{summaries.map((item, index) => <option key={item.run_id} value={item.run_id}>{index + 1}. {formatDateTime(item.created_at)} · {item.accepted_export_id ? 'Полный комплект сохранён' : `${RUN_STATUS[item.status].label} · полного комплекта нет`}</option>)}</select></label>}
+        <Button variant="ghost" busy={saved.isFetching} onClick={() => void saved.refetch()}>Обновить список прогонов</Button>
+        {runId && <Details summary="Ссылка на выбранный прогон для поддержки"><p>{runId}</p></Details>}
+      </Panel>
+      {downloadRunId && downloadExportId && <AcceptedResultPanel runId={downloadRunId} acceptedExportId={downloadExportId} previous={downloadRunId !== runId} />}
 
       <ol className="flow" aria-label="Этапы прогона">
         <li className={missingInputs.length ? 'warn' : 'done'}>1. Входы</li>
@@ -201,7 +227,7 @@ function Runs({ dataset }: { dataset: Dataset }) {
       </Panel>
 
       <Panel title="3. Готовность и проверка">
-        {!runId && <EmptyState title="Прогон еще не запускался" />}
+        {!runId && saved.isSuccess && <EmptyState title="Прогон еще не запускался" />}
         {runId && run.isLoading && <LoadingState label="Получаем состояние прогона…" />}
         {run.isError && <ErrorState error={run.error} onRetry={() => run.refetch()} context="Прогон" />}
         {run.data && <RunStatus run={run.data} />}
@@ -211,7 +237,6 @@ function Runs({ dataset }: { dataset: Dataset }) {
         {runId && run.data && <ResumePanel run={run.data} runId={runId} />}
       </Panel>
 
-      {run.data && runId && <AcceptedResultPanel run={run.data} runId={runId} />}
       {run.data && runId && (TERMINAL.includes(job.data?.state ?? 'completed') || !jobId) && <ExportPanel run={run.data} runId={runId} />}
       {run.data && runId && <ReadmeFactsPanel key={runId} runId={runId} running={run.data.status === 'running'} />}
 
@@ -239,18 +264,17 @@ function Runs({ dataset }: { dataset: Dataset }) {
   );
 }
 
-function AcceptedResultPanel({ run, runId }: { run: RunView; runId: string }) {
+function AcceptedResultPanel({ runId, acceptedExportId, previous }: { runId: string; acceptedExportId: string; previous: boolean }) {
   const { client } = useApi();
-  const delivery = useQuery({ queryKey: ['accepted-delivery', runId, run.manifest.accepted_export_id],
-    enabled: typeof run.manifest.accepted_export_id === 'string', retry: false,
+  const delivery = useQuery({ queryKey: ['accepted-delivery', runId, acceptedExportId], staleTime: 0,
+    retry: false,
     queryFn: () => client.get<{ archive_url: string; registry_url: string | null; manifest_url: string;
       actual_solver: Record<string, unknown>; requested_solver: Record<string, unknown>; files: Record<string, string> }>(`/runs/${encodeURIComponent(runId)}/accepted-result`) });
-  if (!run.manifest.accepted_export_id) return null;
   const mode = (value: unknown) => value === 'quick' ? 'быстрая проверка' : value === 'extended' ? 'расширенный поиск' : 'отдельная конфигурация';
-  return <Panel title="Готовый принятый результат" subtitle="Предыдущий проверенный комплект доступен, пока идёт новый поиск. Скачивание не запускает пересчёт.">
+  return <Panel title={previous ? 'Предыдущий принятый результат' : 'Готовый принятый результат'} subtitle="Проверяется целостность сохранённых байтов. Частичный или новый прогон не скрывает прежний полный комплект. Скачивание не запускает пересчёт.">
     {delivery.isLoading && <LoadingState label="Проверяем сохранённые файлы…" />}
     {delivery.error && <ErrorState error={delivery.error} onRetry={() => void delivery.refetch()} />}
-    {delivery.data && <div className="stack"><StatusBadge tone="ok">Полный комплект сохранён</StatusBadge>
+    {delivery.data && !delivery.isError && !delivery.isFetching && <div className="stack"><StatusBadge tone="ok">Полный комплект сохранён</StatusBadge>
       <a className="btn btn-primary" href={delivery.data.archive_url} download><Download size={14} aria-hidden="true" />Скачать готовый результат</a>
       <p className="small">Фактический поиск принятого решения: {mode(delivery.data.actual_solver.profile)}, лимит {String(delivery.data.actual_solver.time_limit_seconds ?? 'не записан')} с. Запрошено для прогона: {mode(delivery.data.requested_solver.profile)}, {String(delivery.data.requested_solver.time_limit_seconds ?? 'не записан')} с.</p>
       <div className="row wrap">{delivery.data.registry_url && <a href={delivery.data.registry_url} download="buyers_top50.csv">Реестр покупателей отдельно</a>}<a href={delivery.data.manifest_url} download="manifest.json">Паспорт и контрольные суммы</a></div>

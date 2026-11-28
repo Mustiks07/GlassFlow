@@ -1,0 +1,19 @@
+{
+  "baseURL": "http://127.0.0.1:8095",
+  "fresh_context": true,
+  "prior_run_cache": {},
+  "source_id": "4d833151-416a-4d95-8554-d7bc035fbf96",
+  "accepted_run": "c285631f-8454-4633-950c-902b16e258bf",
+  "selected_partial": "7d5faa85-01bb-4320-9a5c-2cfe6a4456c9",
+  "verified_files": {
+    "solution.csv": "5fd998026a610c728cf6fe6fd59bde819d1d1b45521a23d3d7ce6b9247942b8d",
+    "answers.csv": "c69f1f028ab6c83f6baa5d41a032562395cc03f467e31cfd207d9fe2777c1b0e",
+    "picks.csv": "b01cd1035793666d1c7d25db66e087d77c7b59a4c752606148bec311dcd02482",
+    "verdicts.csv": "db946f3f29b9cb661d81281dc46c475e833504d2cbe4032d658c4daa3dac9f1b",
+    "sale_cards.csv": "eb08fe9b5e39e55d693cf2fc6ed79037d9cde807e345a9b146528099f8d7f51c",
+    "buyers_top50.csv": "efb20baf48794d96952dcaa141d3e475fed66b2e80c267b1c91c01393ed6580b"
+  },
+  "archive_sha256": "c0ee8b2abb76df8dcc1dcd7c651fa11e1295c247cbdbe7324d867422c8a07a37",
+  "source_snapshot_other_dataset_scope": "passed",
+  "integrity": "actual_pinned_byte_tamper_409_and_no_cached_ready_link"
+}

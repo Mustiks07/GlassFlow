@@ -141,11 +141,24 @@ export function createFixtureTransport(): Transport {
     const seg = path.split('/').filter(Boolean);
 
     // ---------- platform ----------
+    if (method === 'POST' && path.endsWith('/quality-certificate/jobs')) {
+      if (!Number.isInteger(body.budget_seconds) || Number(body.budget_seconds) < 1 || Number(body.budget_seconds) > 60)
+        return fail(422, 'VALIDATION_ERROR', 'Укажите бюджет от1 до60 секунд.');
+      return ok(createJob('area-proof-fixture', {dataset_id: String(body.dataset_id), budget_seconds: Number(body.budget_seconds)}), 202);
+    }
     if (path === '/health') return ok({ status: 'ok', app: 'GlassFlow', version: '0.1.0-fixture' });
     if (path === '/ready')
       return ok({ status: 'degraded', database: true, business_modules_ready: false, schema: true, worker: true, ai: state.aiOffline ? 'unavailable' : 'unchecked', modules: { platform: true, cutting: false, intelligence: true, crm: true, sales: true } });
     if (path === '/session') return ok({ session_token: 'fixture-session-token' });
     if (path === '/datasets' && method === 'GET') return ok(state.datasets);
+    if (seg[0] === 'datasets' && seg[2] === 'runs' && method === 'GET') {
+      if (!datasetOf(seg[1])) return fail(404, 'DATASET_NOT_FOUND', 'Набор не найден.');
+      return ok({dataset_id: seg[1], runs: Object.values(state.runs).filter(run => run.dataset_id === seg[1]).reverse().map(run => ({
+        run_id: run.run_id, dataset_id: run.dataset_id, source_dataset_id: run.dataset_id,
+        created_at: run.manifest.created_at ?? null, status: run.status,
+        accepted_export_id: run.manifest.accepted_export_id ?? null, missing_modules: run.missing_modules,
+      }))});
+    }
     if (seg[0] === 'datasets' && seg.length === 2) {
       const dataset = datasetOf(seg[1]);
       return dataset ? ok(dataset) : fail(404, 'DATASET_NOT_FOUND', 'Набор не найден.');
@@ -221,7 +234,7 @@ export function createFixtureTransport(): Transport {
       state.runs[runId] = {
         run_id: runId,
         dataset_id: dataset.dataset_id,
-        manifest: { run_id: runId, dataset_id: dataset.dataset_id, modules, config_version: String(body.config_version), note: 'FIXTURE — не настоящий RunManifest' },
+        manifest: { run_id: runId, dataset_id: dataset.dataset_id, modules, created_at: new Date().toISOString(), config_version: String(body.config_version), note: 'FIXTURE — не настоящий RunManifest' },
         status: 'running',
         jobs,
         missing_modules: modules,
@@ -748,6 +761,13 @@ export function createFixtureTransport(): Transport {
       job.total = run?.jobs.length ?? null;
       job.completed = (run?.jobs.length ?? 0) - pending.length;
       job.stage = pending.length ? `Модули: ${job.completed} из ${job.total}` : 'Все модули завершены (успешно или с ошибкой)';
+      return;
+    }
+    if (job.kind === 'area-proof-fixture') {
+      job.state = job.polls >= 2 ? 'completed' : 'running';
+      job.stage = job.state;
+      job.stopped = job.state === 'completed';
+      job.result = {fixture_only: true};
       return;
     }
     // module jobs advance via GET /runs/{id}

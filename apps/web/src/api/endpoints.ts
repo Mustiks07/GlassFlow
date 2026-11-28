@@ -31,6 +31,11 @@ export function createEndpoints(api: ApiClient) {
 
     createRun: (body: T.RunRequest, idempotencyKey: string) => api.post<T.Job>('/runs', body, { idempotencyKey }),
     getRun: (runId: string, signal?: AbortSignal) => api.get<T.RunView>(`/runs/${enc(runId)}`, { signal }),
+    listRuns: (datasetId: string, signal?: AbortSignal) => api.get<T.DatasetRuns>(`/datasets/${enc(datasetId)}/runs`, { signal }),
+    startQualityProof: (planId: string, body: T.AreaProofJobRequest, idempotencyKey: string) =>
+      api.post<T.Job>(`/plans/${enc(planId)}/quality-certificate/jobs`, body, { idempotencyKey }),
+    startScenarioQualityProof: (scenarioId: string, body: T.AreaProofJobRequest, idempotencyKey: string) =>
+      api.post<T.Job>(`/cutting/scenarios/${enc(scenarioId)}/quality-certificate/jobs`, body, { idempotencyKey }),
     exportRun: (runId: string, idempotencyKey: string) =>
       api.post<T.ExportResult>(`/runs/${enc(runId)}/export`, undefined, { idempotencyKey, timeoutMs: 120_000 }),
 

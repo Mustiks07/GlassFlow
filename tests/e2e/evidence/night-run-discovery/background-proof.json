@@ -1,0 +1,9 @@
+{
+  "dataset_id": "d4ff6cb0-7b5f-42ae-a19f-fc9c5c83ae3d",
+  "plan_id": "plan-95c78e8a6dea",
+  "proof_job": "25bf65e4-aabb-49c5-8e74-13c96ae947ed",
+  "budget_seconds": 1,
+  "current_certificate_gets": 2,
+  "layout_unchanged": true,
+  "automated_not_human": true
+}

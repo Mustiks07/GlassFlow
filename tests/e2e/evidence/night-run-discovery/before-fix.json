@@ -1,0 +1,16 @@
+{
+  "scope": "actual production fresh browser before fix",
+  "api_status": 200,
+  "ready_link_count": 0,
+  "run_never_started_visible": true,
+  "storage": {
+    "state": {
+      "datasetId": "4d833151-416a-4d95-8554-d7bc035fbf96",
+      "quoteDrafts": {},
+      "reminderDrafts": {},
+      "activePlanIds": {},
+      "lastRunIds": {}
+    },
+    "version": 1
+  }
+}
