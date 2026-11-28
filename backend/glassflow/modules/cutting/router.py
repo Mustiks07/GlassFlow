@@ -20,6 +20,7 @@ from glassflow.contracts.common import ApiError
 from glassflow.contracts.cutting import (
     AuditEvent,
     Candidates,
+    CertificateVerifyRequest,
     ChildRemnantsRequest,
     CommitPlan,
     CommitResult,
@@ -252,6 +253,36 @@ def solve(request: Request, body: SolveRequest):
 @router.post("/cutting/impact", response_model=ImpactReport)
 def impact(request: Request, body: ImpactRequest):
     return _run(request, lambda s: s.impact(body), write=False)
+
+
+@router.post("/cutting/certificates/verify")
+def verify_area_certificate(request: Request, body: CertificateVerifyRequest):
+    from .proofs import verify_certificate
+
+    data = _run(request, lambda s: s.solve_input(SolveRequest(
+        dataset_id=body.dataset_id, base_plan_id=body.base_plan_id)), write=False)
+    if isinstance(data, JSONResponse):
+        return data
+    try:
+        return verify_certificate(data, body.certificate)
+    except ValueError as exc:
+        return _error(CuttingError(422, "INVALID_CERTIFICATE", str(exc)), str(uuid.uuid4()))
+
+
+@router.get("/plans/{plan_id}/quality-certificate")
+def plan_quality_certificate(request: Request, plan_id: str, dataset_id: str,
+                             revision: Annotated[int | None, Query(ge=0)] = None):
+    from .proofs import create_certificate, verify_certificate
+
+    def capture(service):
+        return (service.solve_input(SolveRequest(dataset_id=dataset_id, base_plan_id=plan_id)),
+                service.get_plan(dataset_id, plan_id, revision))
+    captured = _run(request, capture, write=False)
+    if isinstance(captured, JSONResponse):
+        return captured
+    data, plan = captured
+    certificate = create_certificate(data)
+    return {"certificate": certificate, "report": verify_certificate(data, certificate, plan)}
 
 
 # ------------------------------------------------------------------------------------------ plans

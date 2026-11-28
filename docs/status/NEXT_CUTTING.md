@@ -36,6 +36,14 @@ PASS
 
 ## Следующее
 
+## D5: независимый сертификат произвольного снимка
+
+Добавлен `proofs.py`: полный набор eligible part×remnant assignment columns; part≤1, expanded-area для обычного стекла, tempered-piece≤1 и независимо проверяемые pair-incompatibility cliques. Ограниченная LP предлагает dual, округление вверх и точное исправление дефицита дают рациональный сертификат; verifier не вызывает solver и проверяет полноту колонок, допустимость каждого неравенства, неотрицательный dual, покрытие objective и точный итог. Привязка к canonical input hash, правилам, maximize covered-part-area и первому лексикографическому этапу. Это глобальная верхняя граница релаксации, не найденный план и не оптимальность по другим целям. Температурный допуск ±2 не подменяется площадью листа.
+
+`GET /plans/{id}/quality-certificate` возвращает certificate/report для актуального captured snapshot и independently feasible incumbent либо без incumbent evidence. `POST /cutting/certificates/verify` проверяет скачанный сертификат против текущих входов/правил. Работа LP выполняется после закрытия read scope, без write transaction. Новых таблиц нет.
+
+Семь D5 проверок: tiny exhaustive integer-grid oracle, три семейства новых размеров; tempered tolerance; полнота колонок, подмена dual/итога/правил/версии; zero-eligible без ложного optimal; настоящий HTTP download/verify/tamper. Пройдено `python -m pytest tests/cutting/test_quality_certificates.py -x`. Применён Ruff import fix. Общая интеграционная приёмка и сравнительный поиск ещё не выполнены; historical62,511% автоматически не переносится.
+
 Независимое ревью Pro добавило две F0-регрессии: рекурсивная проверка всей цепочки предков (локальная геометрия внука не «отмывает» непроверенного consumed родителя) и фильтрация/pagination по effective availability. Исправлены; `test_physical_outputs.py`: 11 PASS,7.65с; Ruff PASS. Доказательство actual execution также проверяет происхождение родителя до replay.
 
 1. Передать F0 SHA Pro и независимому проверяющему.
