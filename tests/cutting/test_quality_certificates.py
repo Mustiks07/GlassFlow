@@ -236,3 +236,24 @@ def test_strip_tests_every_feasible_rotation_and_excludes_tempered():
     row.object_id = "t"
     with pytest.raises(ValueError, match="ordinary"):
         expected_coefficients(row, columns, snap)
+
+
+def test_quality_certificate_requires_own_committed_reservation(app_client):
+    from .conftest import register
+    from .test_inventory_api import commit, solve
+
+    app, client = app_client
+    dataset = "two-revisions"
+    register(app, dataset, make_snapshot([("r", "clear-4", 25, 25, False)],
+        [("p", "o", "clear-4", 10, 10, False)]))
+    config = {"profile": "quick", "time_limit_seconds": 2, "minimum_free_remnants": 0}
+    owner = solve(app, client, dataset=dataset, config=config)
+    other = solve(app, client, dataset=dataset, config=config)
+    assert owner["plan_id"] != other["plan_id"]
+    assert commit(client, dataset, owner, owner="order-A").status_code == 200
+    def report(plan):
+        return client.get(f"/api/v1/plans/{plan['plan_id']}/quality-certificate",
+                          params={"dataset_id": dataset, "revision": plan["revision"]}).json()["report"]
+    assert report(owner)["certified_area_optimal"]
+    foreign = report(other)
+    assert foreign["feasible_area_mm2"] is None and not foreign["certified_area_optimal"]

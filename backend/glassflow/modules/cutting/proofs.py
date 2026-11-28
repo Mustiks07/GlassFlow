@@ -289,15 +289,22 @@ def validate_area_proof(payload, result):
         return False
 
 
+def certificate_cache_id(data):
+    return canonical_hash({"snapshot": snapshot_hash(data), "rules": RULES})
+
+
 def stored_certificate(session, data):
     from glassflow.core.models import ObjectRow
 
-    entry = session.get(ObjectRow, (data.dataset_id, "cut_area_certificate", snapshot_hash(data)))
+    entry = session.get(ObjectRow, (data.dataset_id, "cut_area_certificate", certificate_cache_id(data)))
     if entry is None:
         return None
-    candidate = AreaCertificate.model_validate(entry.data)
-    verify_certificate(data, candidate)
-    return candidate
+    try:
+        candidate = AreaCertificate.model_validate(entry.data)
+        verify_certificate(data, candidate)
+        return candidate
+    except (ValueError, KeyError, TypeError):
+        return None  # An invalid persisted bound cannot substitute for a fresh verified result.
 
 
 def retain_certificate(session, data, certificate):
@@ -305,17 +312,19 @@ def retain_certificate(session, data, certificate):
 
     dataset_id = data.dataset_id
     verify_certificate(data, certificate)
-    previous = stored_certificate(session, data)
-    if previous is None:
-        session.add(ObjectRow(dataset_id=dataset_id, kind="cut_area_certificate", id=snapshot_hash(data), version=1,
+    identity = certificate_cache_id(data)
+    entry = session.get(ObjectRow, (dataset_id, "cut_area_certificate", identity))
+    if entry is None:
+        session.add(ObjectRow(dataset_id=dataset_id, kind="cut_area_certificate", id=identity, version=1,
                               data=certificate.model_dump(mode="json")))
-    elif (certificate.upper_bound_numerator_mm2 * previous.denominator
-            < previous.upper_bound_numerator_mm2 * certificate.denominator):
-        entry = session.get(ObjectRow, (dataset_id, "cut_area_certificate", snapshot_hash(data)))
-        entry.data = certificate.model_dump(mode="json")
-        entry.version += 1
     else:
-        certificate = previous
+        previous = stored_certificate(session, data)
+        if (previous is None or certificate.upper_bound_numerator_mm2 * previous.denominator
+                < previous.upper_bound_numerator_mm2 * certificate.denominator):
+            entry.data = certificate.model_dump(mode="json")
+            entry.version += 1
+        else:
+            certificate = previous
     return certificate
 
 

@@ -81,7 +81,7 @@ class CuttingEngine:
         active_locks = [lk for lk in locks if lk.remnant_id not in occupied]
         reduced = self._reduced(full, {lk.part_id for lk in kept}, occupied)
         unavailable = set(snapshot.unavailable_remnant_ids) - occupied
-        previous = {p.part_id: to_assignment(p) for p in snapshot.previous_placements}
+        previous = {p.part_id: to_assignment(p) for p in snapshot.previous_placements if p.part_id in reduced.parts}
         meta = {
             "engine": ENGINE_VERSION,
             "occupied_remnants_json": json.dumps(snapshot.occupied_remnant_ids, ensure_ascii=False),

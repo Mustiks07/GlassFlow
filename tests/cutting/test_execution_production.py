@@ -90,7 +90,16 @@ def test_partial_restart_atomic_outputs_rollback_and_semantic_replay(tmp_path):
         reservation_release = client.post(f"/api/v1/reservations/{piece['active_reservation_id']}/release",
             json={"dataset_id": body["dataset_id"], "expected_version": 0})
         assert reservation_release.status_code == 409 and reservation_release.json()["code"] == "PHYSICAL_EXECUTION_STARTED"
-    # New native service instance, same persisted SQLite; partial progress survives.
+        owner = {"X-GlassFlow-Session": client.get("/api/v1/session").json()["session_token"]}
+        backup = client.post("/api/v1/system/backup", headers=owner)
+        assert backup.status_code == 200 and backup.json()["integrity"] == "ok", backup.text
+        # Advance the live database after the snapshot, then explicitly restore the earlier actual cut.
+        assert progress(client, body, program, len(program["operations"]), expected=1)["complete"]
+        restored = client.post("/api/v1/system/restore", headers=owner,
+            json={"backup_id": backup.json()["backup_id"], "confirm_replace": True})
+        assert restored.status_code == 200 and restored.json()["status"] == "pending_restart", restored.text
+    # Start a new native service and reopen the restored partial production reservation.
+
     app = create_app(tmp_path, testing=True)
     with TestClient(app) as client:
         client.get("/api/v1/session")
