@@ -111,11 +111,18 @@ class ChildRemnant(DTO):
     dimensions: Dimensions
     location_raw: str = Field(min_length=1)
     remnant_id: Identifier | None = None
+    x_mm: NonnegativeInt | None = None
+    y_mm: NonnegativeInt | None = None
+    """Actual lower-left position on the consumed parent, not a solver free rectangle."""
 
 
 class ChildRemnantsRequest(DatasetRequest):
     expected_version: NonnegativeInt
     children: list[ChildRemnant] = Field(min_length=1)
+    execution_ref: Identifier | None = None
+    execution_version: NonnegativeInt | None = None
+    operator: str = ""
+    note: str = ""
 
 
 class Part(DTO):

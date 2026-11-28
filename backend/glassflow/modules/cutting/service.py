@@ -217,7 +217,7 @@ class CuttingService:
                 continue
             remnants[r.remnant_id] = RemnantSpec(
                 r.remnant_id, r.material_id, r.length_mm, r.width_mm, r.defect, r.age_days,
-                r.status if current_state else "available", r.version if current_state else 0,
+                self._effective_status(r) if current_state else "available", r.version if current_state else 0,
                 r.location_raw, r.original)
         parts = {
             p.part_id: PartSpec(p.part_id, p.order_id, p.material_id, p.length_mm, p.width_mm, p.premium,
@@ -250,10 +250,41 @@ class CuttingService:
         parent = self.session.get(CutRemnant, row.parent_id) if row.parent_id else None
         return Remnant(dataset_id=row.dataset_id, remnant_id=row.remnant_id, material_id=row.material_id,
                        dimensions=Dimensions(length_mm=row.length_mm, width_mm=row.width_mm), age_days=row.age_days,
-                       defect=row.defect, location_raw=row.location_raw, status=row.status, version=row.version,
+                       defect=row.defect, location_raw=row.location_raw, status=self._effective_status(row), version=row.version,
                        internal_id=row.id, origin=row.origin, original=row.original, rack=row.rack, cell=row.cell,
                        parent_remnant_id=parent.remnant_id if parent else None,
-                       active_reservation_id=reservation.id if reservation else None, status_reason=row.status_reason)
+                       active_reservation_id=reservation.id if reservation else None,
+                       status_reason=("Дочерний остаток требует проверки фактической геометрии и происхождения."
+                                      if row.status == "available" and self._effective_status(row) == "withdrawn"
+                                      else row.status_reason))
+
+    def _output_event(self, parent_id: str):
+        return self.session.scalar(select(CutAuditEvent).where(
+            CutAuditEvent.action.in_(["remnant.children_recorded", "remnant.children_verified"]),
+            CutAuditEvent.dataset_id == self.session.get(CutRemnant, parent_id).dataset_id,
+            CutAuditEvent.object_id == self.session.get(CutRemnant, parent_id).remnant_id)
+            .order_by(CutAuditEvent.seq.desc()).limit(1))
+
+    def _child_verified(self, row: CutRemnant) -> bool:
+        if row.origin != "child":
+            return True
+        if row.parent_id is None:
+            return False
+        event = self._output_event(row.parent_id)
+        if event is None:
+            return False
+        data = json.loads(event.details_json)
+        if not data.get("geometry_verified"):
+            return False
+        return any(c.get("internal_id") == row.id and c["length_mm"] == row.length_mm
+                   and c["width_mm"] == row.width_mm for c in data.get("outputs", []))
+
+    def _effective_status(self, row: CutRemnant) -> str:
+        # Legacy children have no physical geometry evidence. Quarantine availability
+        # without rewriting historical reservations/consumption; audit exposes raw state.
+        if row.status == "available" and not self._child_verified(row):
+            return "withdrawn"
+        return row.status
 
     def get_remnant(self, dataset_id: str, remnant_id: str) -> Remnant:
         return self._remnant_dto(self._remnant_row(dataset_id, remnant_id))
@@ -419,6 +450,8 @@ class CuttingService:
         """withdrawn -> available (correcting an exclusion). Consumed pieces are never restored."""
         self._require_mutable(request.dataset_id)
         row = self._remnant_row(request.dataset_id, remnant_id)
+        if not self._child_verified(row):
+            raise CuttingError(409, "CHILD_GEOMETRY_UNVERIFIED", "Сначала подтвердите геометрию и происхождение дочернего остатка.")
         before = row.version
         self._cas(row, request.expected_version, {"withdrawn"}, status="available", status_reason=None)
         event = self._audit(request.dataset_id, "remnant.restored", "remnant", remnant_id, before, row.version,
@@ -488,6 +521,8 @@ class CuttingService:
         """reserved -> consumed for the whole piece and its confirmed layout. Not undoable by release."""
         self._require_mutable(request.dataset_id)
         row = self._remnant_row(request.dataset_id, remnant_id)
+        if not self._child_verified(row):
+            raise CuttingError(409, "CHILD_GEOMETRY_UNVERIFIED", "Непроверенный дочерний остаток нельзя списывать как материал.")
         res = self._reservation(request.dataset_id, request.reservation_id)
         if res.remnant_row_id != row.id or res.status != "active":
             raise CuttingError(409, "RESERVATION_NOT_ACTIVE",
@@ -543,7 +578,9 @@ class CuttingService:
                                                                expected_version=res.version, reason=request.reason))
 
     def add_children(self, remnant_id: str, request: ChildRemnantsRequest) -> InventoryChange:
-        """Record real child pieces after consumption. They are working stock, never original contest stock."""
+        """One physical output set per parent. Incomplete evidence creates quarantined drafts."""
+        from .outputs import confirmed_rectangles, validate_outputs
+
         self._require_mutable(request.dataset_id)
         row = self._remnant_row(request.dataset_id, remnant_id)
         if row.status != "consumed":
@@ -552,11 +589,26 @@ class CuttingService:
         if row.version != request.expected_version:
             raise CuttingError(409, "VERSION_CONFLICT", "Версия родительского остатка изменилась.",
                                conflict_objects=[remnant_id])
+        existing = self.session.scalar(select(CutRemnant.id).where(CutRemnant.parent_id == row.id))
+        if existing is not None or self._output_event(row.id) is not None:
+            raise CuttingError(409, "OUTPUTS_ALREADY_RECORDED",
+                               "Выходы этого физического куска уже зарегистрированы; новые ID не создают новый материал.")
+        manufactured = []
+        source_event_ref = None
+        if request.execution_ref is not None:
+            if request.execution_version is None:
+                raise CuttingError(422, "EXECUTION_VERSION_REQUIRED", "Укажите версию фактического исполнения.")
+            manufactured, source_event_ref = confirmed_rectangles(
+                self, row, request.execution_ref, request.execution_version)
+        balance = validate_outputs(row.length_mm, row.width_mm, request.children, manufactured)
+        verified = bool(source_event_ref and request.operator.strip() and all(
+            c.x_mm is not None and c.y_mm is not None for c in request.children))
+        if self.session.get(CutMaterial, (row.dataset_id, row.material_id)).tempered:
+            raise CuttingError(422, "TEMPERED_CHILDREN_FORBIDDEN", "Закалённое стекло не режется на дочерние остатки.")
+        before = row.version
+        self._cas(row, request.expected_version, {"consumed"})
         children = []
         for child in request.children:
-            if child.dimensions.length_mm * child.dimensions.width_mm > row.length_mm * row.width_mm or max(
-                child.dimensions.length_mm, child.dimensions.width_mm) > max(row.length_mm, row.width_mm):
-                raise CuttingError(422, "CHILD_TOO_LARGE", "Дочерний кусок не может быть больше исходного.")
             dto = self.add_remnant(NewRemnant(dataset_id=request.dataset_id, material_id=row.material_id,
                                               dimensions=child.dimensions, defect=row.defect,
                                               location_raw=child.location_raw, age_days=row.age_days,
@@ -564,11 +616,74 @@ class CuttingService:
             child_row = self._remnant_row(request.dataset_id, dto.remnant_id)
             child_row.origin = "child"
             child_row.parent_id = row.id
+            child_row.status = "available" if verified else "withdrawn"
+            child_row.status_reason = None if verified else "Требуется подтверждённая фактическая геометрия исполнения."
             self.session.flush()
-            children.append(self._remnant_dto(child_row))
-        event = self._audit(request.dataset_id, "remnant.children_recorded", "remnant", remnant_id, row.version,
-                            row.version, {"children": [c.remnant_id for c in children]})
+            children.append(child_row)
+        event = self._audit(request.dataset_id, "remnant.children_recorded", "remnant", remnant_id, before,
+                            row.version, {"children": [c.remnant_id for c in children], "geometry_verified": verified,
+                            "execution_ref": request.execution_ref, "execution_version": request.execution_version,
+                            "source_event_ref": source_event_ref, "operator": request.operator, "note": request.note,
+                            "balance": balance, "outputs": [{"internal_id": c.id, "remnant_id": c.remnant_id,
+                                "length_mm": c.length_mm, "width_mm": c.width_mm,
+                                "x_mm": given.x_mm, "y_mm": given.y_mm}
+                                for c, given in zip(children, request.children, strict=True)]})
+        children = [self._remnant_dto(c) for c in children]
         return InventoryChange(remnant=self._remnant_dto(row), audit_event_id=event, children=children)
+
+    def verify_children(self, remnant_id: str, request: ChildRemnantsRequest) -> InventoryChange:
+        """Verify the existing full output set; never create replacement copies with new IDs."""
+        from .outputs import confirmed_rectangles, validate_outputs
+
+        self._require_mutable(request.dataset_id)
+        parent = self._remnant_row(request.dataset_id, remnant_id)
+        children = self.session.scalars(select(CutRemnant).where(CutRemnant.parent_id == parent.id)).all()
+        by_id = {c.remnant_id: c for c in children}
+        ids = [c.remnant_id for c in request.children]
+        if (not children or len(set(ids)) != len(ids) or set(ids) != set(by_id)
+                or any(c.status != "withdrawn" for c in children)):
+            raise CuttingError(409, "OUTPUT_SET_CHANGED", "Нужно проверить весь существующий набор отложенных выходов без новых ID.")
+        if not request.execution_ref or request.execution_version is None or not request.operator.strip() or any(
+            c.x_mm is None or c.y_mm is None for c in request.children):
+            raise CuttingError(422, "OUTPUT_EVIDENCE_REQUIRED", "Укажите исполнение, оператора и фактические координаты всех выходов.")
+        if any((c.dimensions.length_mm, c.dimensions.width_mm) != (by_id[c.remnant_id].length_mm,
+                by_id[c.remnant_id].width_mm) for c in request.children):
+            raise CuttingError(409, "OUTPUT_DIMENSIONS_CHANGED", "Проверка не должна молча менять размеры существующих выходов.")
+        manufactured, event_ref = confirmed_rectangles(self, parent, request.execution_ref, request.execution_version)
+        balance = validate_outputs(parent.length_mm, parent.width_mm, request.children, manufactured)
+        before = parent.version
+        self._cas(parent, request.expected_version, {"consumed"})
+        for child in children:
+            self._cas(child, child.version, {"withdrawn"}, status="available", status_reason=None)
+        event = self._audit(request.dataset_id, "remnant.children_verified", "remnant", remnant_id, before,
+            parent.version, {"geometry_verified": True, "execution_ref": request.execution_ref,
+            "execution_version": request.execution_version, "source_event_ref": event_ref,
+            "operator": request.operator, "note": request.note, "balance": balance,
+            "outputs": [{"internal_id": by_id[c.remnant_id].id, "remnant_id": c.remnant_id,
+                "length_mm": c.dimensions.length_mm, "width_mm": c.dimensions.width_mm,
+                "x_mm": c.x_mm, "y_mm": c.y_mm} for c in request.children]})
+        return InventoryChange(remnant=self._remnant_dto(parent), children=[self._remnant_dto(c) for c in children],
+                               audit_event_id=event)
+
+    def child_balance_audit(self, dataset_id: str) -> dict:
+        """Read-only legacy audit; does not delete history or release other people's reservations."""
+        self._dataset(dataset_id)
+        parents = self.session.scalars(select(CutRemnant).where(
+            CutRemnant.dataset_id == dataset_id, CutRemnant.parent_id.is_not(None))).all()
+        groups = defaultdict(list)
+        for child in parents:
+            groups[child.parent_id].append(child)
+        findings = []
+        for parent_id, children in groups.items():
+            parent = self.session.get(CutRemnant, parent_id)
+            area = sum(c.length_mm * c.width_mm for c in children)
+            unverified = [c.remnant_id for c in children if not self._child_verified(c)]
+            findings.append({"parent_remnant_id": parent.remnant_id, "parent_area_mm2": parent.length_mm * parent.width_mm,
+                "children_area_mm2": area, "area_exceeded": area > parent.length_mm * parent.width_mm,
+                "unverified_children": unverified,
+                "historical_reserved_or_consumed": [c.remnant_id for c in children if c.status in {"reserved", "consumed"}],
+                "availability_quarantined": [c.remnant_id for c in children if c.status == "available" and c.remnant_id in unverified]})
+        return {"dataset_id": dataset_id, "read_only": True, "parents": findings}
 
     # ================================================================== audit / events
     def _audit(self, dataset_id: str, action: str, object_type: str, object_id: str, before: int | None,
