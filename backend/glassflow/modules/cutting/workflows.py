@@ -31,6 +31,36 @@ from glassflow.modules.cutting.metrics import compute_metrics
 from glassflow.modules.cutting.service import CuttingService
 
 
+def pinned_order_request(session, dataset_id, facts):
+    """Exact accepted quote revision, never the newest quote/KB after handover."""
+    from glassflow.contracts.intelligence import QuoteRequest
+    from glassflow.modules.intelligence.models import QuoteRevisionRow
+
+    row = session.scalar(select(QuoteRevisionRow).where(QuoteRevisionRow.dataset_id == dataset_id,
+        QuoteRevisionRow.quote_id == facts.quote.quote_id, QuoteRevisionRow.revision == facts.quote.revision))
+    if row is None:
+        raise AppError(409, "PINNED_REQUEST_NOT_FOUND", "Не найден исходный запрос принятой ревизии заказа.")
+    return QuoteRequest.model_validate_json(row.request_json)
+
+
+def requested_geometry_differences(session, scope, actual_parts):
+    subject = get_object(session, scope.dataset_id, "order_sheet" if scope.subject_type == "order" else "basket", scope.subject_id).data
+    if subject["revision"] != scope.subject_revision or subject["facts_hash"] != scope.facts_hash:
+        raise AppError(409, "EXECUTION_SCOPE_CHANGED", "Принятые параметры заказа изменились.")
+    if scope.subject_type == "order":
+        dims = subject["facts"]["requested_dimensions"]
+        if len(actual_parts) != subject["facts"]["quantity"]:
+            raise AppError(409, "EXECUTION_PARTS_MISMATCH", "Фактическое исполнение должно включать все принятые детали.")
+        expected = {pid: (dims["length_mm"], dims["width_mm"]) for pid in actual_parts}
+    else:
+        selection = get_object(session, scope.dataset_id, "cut_selection", subject["facts"]["stock"]["selection_ref"]).data
+        expected = {p["part_id"]: (p["dimensions"]["length_mm"], p["dimensions"]["width_mm"])
+                    for p in selection["cutting_snapshot"]["parts"]}
+        if set(expected) != set(actual_parts):
+            raise AppError(409, "EXECUTION_PARTS_MISMATCH", "Фактические детали не совпадают с принятым совместным планом.")
+    return sorted(pid for pid, part in actual_parts.items() if sorted(expected[pid]) != sorted((part.length_mm, part.width_mm)))
+
+
 def selection_input(session, basket, binding):
     service = CuttingService(session)
     snapshot = service.load_snapshot(basket.dataset_id)
@@ -180,6 +210,9 @@ class BasketSource:
     def reservation(self, session, dataset_id, reservation_id):
         row = get_object(session, dataset_id, "cut_bundle_history", reservation_id)
         value = row.data.copy()
+        if value["state"] in {"consumed", "consumed_with_returns"}:
+            return BasketReservation.model_validate({k: v for k, v in value.items()
+                if k not in {"reservations", "released_unused_remnant_ids"}})
         service = CuttingService(session)
         states, versions = [], {}
         for rid, ref in value["reservations"].items():
@@ -243,6 +276,14 @@ class MaterialSource:
         parts = {p.part_id: PartSpec(p.part_id, scope.subject_id, p.material_id,
                  p.dimensions.length_mm, p.dimensions.width_mm, p.premium) for p in
                  [Part.model_validate(p) for p in data["parts"]]}
+        differences = requested_geometry_differences(session, scope, parts)
+        service = CuttingService(session)
+        from .outputs import physically_used_remnants
+        used = physically_used_remnants(service, data)
+        unused = sorted(set(scope.remnant_versions) - used)
+        if any(not progress.data.get("complete") for rid in scope.remnant_versions
+               for progress in service._production_progress(service._remnant_row(scope.dataset_id, rid))):
+            raise AppError(409, "PHYSICAL_EXECUTION_INCOMPLETE", "Необходимо завершить начатое физическое исполнение.")
         snapshot = physical_snapshot(session, scope, parts)
         assignments = [to_assignment(p) for p in CutPlan.model_validate(data["actual_plan"]).placements]
         report = validate_plan(snapshot, assignments)
@@ -253,11 +294,12 @@ class MaterialSource:
             from .execution_production import validate_execution_production
             validate_execution_production(session, data, final=True)
         validation = {"actual_plan": data["actual_plan"], "production_programs": data.get("production_programs"),
-                      "output_sets": data.get("output_sets")}
+                      "output_sets": data.get("output_sets"), "requested_geometry_differences": differences, "unused_remnants": unused}
         return MaterialUseAssessment(scope=scope, execution_ref=execution_ref, execution_version=execution_version,
             planned_area_mm2=data["planned_area_mm2"], planned_material_value_tg=data["planned_material_value_tg"],
             actual_area_mm2=metrics.covered_area_mm2, actual_material_value_tg=metrics.replacement_value_tg,
-            validation_ref=canonical_hash(validation), material_price_version=data["material_price_version"])
+            validation_ref=canonical_hash(validation), material_price_version=data["material_price_version"],
+            requested_geometry_difference_part_ids=differences, unused_remnant_ids=unused)
 
     def confirm(self, session, assessment, confirmation_id, operator, note):
         fresh = self.assess(session, assessment.scope, assessment.execution_ref, assessment.execution_version)
@@ -275,7 +317,14 @@ class MaterialSource:
             from .execution_production import validate_execution_production
             production_evidence = validate_execution_production(session, data, final=True)
         post = {}
+        unused = set(assessment.unused_remnant_ids)
         for rid, ref in reservations.items():
+            if rid in unused:
+                reservation = service._reservation(scope.dataset_id, ref)
+                change = domain_error(lambda: service.release_reservation(ref, ReleaseRequest(dataset_id=scope.dataset_id,
+                    expected_version=reservation.version, reason=f"Подтверждён возврат нетронутого куска; {operator}: {note}")))
+                post[rid] = change.remnant.version
+                continue
             change = domain_error(lambda: service.consume(rid, ConsumeRequest(dataset_id=scope.dataset_id,
                 expected_version=scope.remnant_versions[rid], reservation_id=ref,
                 execution_ref=assessment.execution_ref,
@@ -298,8 +347,9 @@ class MaterialSource:
                 post[rid] = change.remnant.version
         if scope.subject_type == "basket":
             history = get_object(session, scope.dataset_id, "cut_bundle_history", scope.reservation_id)
-            history.data = {**history.data, "state": "consumed", "remnant_versions": post}
+            history.data = {**history.data, "state": "consumed_with_returns" if unused else "consumed", "remnant_versions": post,
+                            "released_unused_remnant_ids": sorted(unused)}
             bundle_for_basket(session, scope.dataset_id, scope.subject_id).data = history.data
         return MaterialUseReceipt(assessment=assessment, confirmation_id=confirmation_id,
-            source_event_ref=f"cut-execution:{assessment.execution_ref}", reservation_state="consumed",
-            post_remnant_versions=post, confirmed_at=now())
+            source_event_ref=f"cut-execution:{assessment.execution_ref}", reservation_state="consumed_with_returns" if unused else "consumed",
+            post_remnant_versions=post, confirmed_at=now(), released_unused_remnant_ids=sorted(unused))
