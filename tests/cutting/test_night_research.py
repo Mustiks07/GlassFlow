@@ -89,3 +89,18 @@ def test_h02_keeps_a_frontier_slot_if_target_fits_many_sheets():
     study.h02(time.monotonic() + 1, hops=2, max_pieces=5)
     assert study.best.metrics.covered_area_mm2 == 5 * 1681 + 800
     assert study.best.metrics.fully_covered_orders == 1
+
+
+def test_exchange_rejects_geometrically_valid_donor_from_different_snapshot():
+    inputs = ([("r", "clear-4", 25, 25, False), ("free", "mirror-4", 20, 20, False)],
+        [("p", "o", "clear-4", 10, 10, False)], {})
+    study = experiment(*inputs)
+    changed = study.data.model_copy(deep=True)
+    changed.reservation_state_sha256 = "different-versioned-owner"
+    stale = CuttingEngine().solve(changed)
+    assert canonical_candidate(study.data, stale) is not None
+    assert not study.observe(stale, "foreign_owner")
+    changed = study.data.model_copy(deep=True)
+    changed.config.minimum_free_remnants = 1
+    assert not study.observe(CuttingEngine().solve(changed), "foreign_quota")
+    assert not study.pool and study.best.metrics.covered_area_mm2 == 0
