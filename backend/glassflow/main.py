@@ -22,6 +22,7 @@ from glassflow.modules.platform.basket_router import router as basket_router
 from glassflow.modules.platform.economics_router import router as economics_router
 from glassflow.modules.platform.material_use_router import router as material_use_router
 from glassflow.modules.platform.order_router import router as order_router
+from glassflow.modules.platform.procurement_router import router as procurement_router
 from glassflow.modules.platform.projection_router import router as projection_router
 from glassflow.modules.platform.router import router as platform_router
 from glassflow.modules.platform.runs import crm_job, schedule_cards
@@ -119,7 +120,7 @@ def create_app(
             ai="unchecked" if app.state.secrets else "unavailable",
         )
 
-    for router in [platform_router, cutting_router, workflow_router, intelligence_router, crm_router, sales_router, sale_readiness_router, order_router, economics_router, projection_router, basket_router, material_use_router, insights_router]:
+    for router in [platform_router, cutting_router, workflow_router, intelligence_router, crm_router, sales_router, sale_readiness_router, order_router, economics_router, projection_router, procurement_router, basket_router, material_use_router, insights_router]:
         app.include_router(router, prefix="/api/v1")
     from glassflow.core.resources import resource_root
 

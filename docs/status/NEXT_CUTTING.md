@@ -36,6 +36,8 @@ PASS
 
 ## Следующее
 
+Независимое ревью Pro добавило две F0-регрессии: рекурсивная проверка всей цепочки предков (локальная геометрия внука не «отмывает» непроверенного consumed родителя) и фильтрация/pagination по effective availability. Исправлены; `test_physical_outputs.py`: 11 PASS,7.65с; Ruff PASS. Доказательство actual execution также проверяет происхождение родителя до replay.
+
 1. Передать F0 SHA Pro и независимому проверяющему.
 2. D1: общие версионные snapshots и полные альтернативы с scope objective/lexicographic stage; endpoint/DTO согласовать Pro/C1/C3 до реализации.
 3. D3: independent cut program replay + execution outputs в U06; частичное исполнение не должно ослабить final receipt.

@@ -266,18 +266,24 @@ class CuttingService:
             .order_by(CutAuditEvent.seq.desc()).limit(1))
 
     def _child_verified(self, row: CutRemnant) -> bool:
-        if row.origin != "child":
-            return True
-        if row.parent_id is None:
-            return False
-        event = self._output_event(row.parent_id)
-        if event is None:
-            return False
-        data = json.loads(event.details_json)
-        if not data.get("geometry_verified"):
-            return False
-        return any(c.get("internal_id") == row.id and c["length_mm"] == row.length_mm
-                   and c["width_mm"] == row.width_mm for c in data.get("outputs", []))
+        seen = set()
+        while row.origin == "child":
+            if row.id in seen or row.parent_id is None:
+                return False
+            seen.add(row.id)
+            event = self._output_event(row.parent_id)
+            if event is None:
+                return False
+            data = json.loads(event.details_json)
+            if not data.get("geometry_verified") or not any(
+                c.get("internal_id") == row.id and c["length_mm"] == row.length_mm
+                and c["width_mm"] == row.width_mm for c in data.get("outputs", [])
+            ):
+                return False
+            row = self.session.get(CutRemnant, row.parent_id)
+            if row is None:
+                return False
+        return True
 
     def _effective_status(self, row: CutRemnant) -> str:
         # Legacy children have no physical geometry evidence. Quarantine availability
@@ -307,7 +313,7 @@ class CuttingService:
         query = select(CutRemnant).where(CutRemnant.dataset_id == dataset_id)
         if material_id:
             query = query.where(CutRemnant.material_id == material_id)
-        if status:
+        if status and status not in {"available", "withdrawn"}:
             query = query.where(CutRemnant.status == status)
         if defect is not None:
             query = query.where(CutRemnant.defect == defect)
@@ -321,9 +327,17 @@ class CuttingService:
         if search:
             like = f"%{search}%"
             query = query.where(CutRemnant.remnant_id.like(like) | CutRemnant.location_raw.like(like))
-        total = self.session.scalar(select(func.count()).select_from(query.subquery()))
         column = self.SORTS[sort]
         order = column.desc() if descending else column.asc()
+        if status in {"available", "withdrawn"} or sort == "status":
+            rows = self.session.scalars(query.order_by(order, CutRemnant.remnant_id)).all()
+            if status:
+                rows = [r for r in rows if self._effective_status(r) == status]
+            if sort == "status":
+                rows.sort(key=lambda r: (self._effective_status(r), r.remnant_id), reverse=descending)
+            return RemnantPage(items=[self._remnant_dto(r) for r in rows[offset:offset + limit]],
+                               total=len(rows), limit=limit, offset=offset)
+        total = self.session.scalar(select(func.count()).select_from(query.subquery()))
         rows = self.session.scalars(query.order_by(order, CutRemnant.remnant_id).limit(limit).offset(offset)).all()
         return RemnantPage(items=[self._remnant_dto(r) for r in rows], total=total or 0, limit=limit, offset=offset)
 
@@ -583,6 +597,8 @@ class CuttingService:
 
         self._require_mutable(request.dataset_id)
         row = self._remnant_row(request.dataset_id, remnant_id)
+        if not self._child_verified(row):
+            raise CuttingError(409, "CHILD_LINEAGE_UNVERIFIED", "Происхождение родительского материала требует проверки.")
         if row.status != "consumed":
             raise CuttingError(409, "PARENT_NOT_CONSUMED", "Дочерние остатки учитываются только после расхода куска.",
                                conflict_objects=[remnant_id])
