@@ -1,6 +1,6 @@
 # Next cutting evidence and H1
 
-No timed H1 trials have run at this checkpoint. Production continues to use the unchanged CuttingSolver.
+H1-v1 completed all18 observations in the integrator-approved serial quiet window. **NO_PROMOTION**:0 wins,7 ties,2 losses, median area delta0. Production continues to use the unchanged CuttingSolver. See [the complete result and limitations](results/H1-v1-20261128T181430/RESULTS.md); original protocol and candidate were not changed during trials.
 
 `loss-analysis.json` independently revalidates the historical accepted `ab5b44a` open solution:59.1766821%,111174700mm²,202 covered parts. It decomposes genuine original inputs and retains their hashes. The new generic rational certificate gives a62.9277817% upper bound for that exact snapshot. This is weaker than the earlier specialised historical62.511…% bound; it is neither a found plan nor a new run result.
 
