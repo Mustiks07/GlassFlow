@@ -12,6 +12,14 @@ export const FIELD_LABELS: Record<string, string> = {
   total_budget_seconds: 'Общий бюджет времени', export_reserve_seconds: 'Резерв на проверку и экспорт',
   price_basis: 'Единица расчёта цены', price_meaning: 'Основание цены', unit: 'Единица',
   kb_version: 'Версия базы знаний', catalog_price_type: 'Единица цены', confirmed_parameters: 'Подтверждённые параметры',
+  defect: 'Наличие дефекта', receipt_ref: 'Документ поступления', format_id: 'Название формата',
+  price_per_sheet_tg: 'Цена целого листа', evidence_basis: 'Источник формата',
+  human_confirmed_inspection: 'Подтверждение осмотра', inspections: 'Осмотр поступивших листов',
+  execution_ref: 'Фактическое исполнение', execution_version: 'Версия исполнения',
+  x_mm: 'Отступ слева', y_mm: 'Отступ снизу', children: 'Дочерние остатки',
+  measurement_interval: 'Диапазон замера', low: 'Нижняя граница', high: 'Верхняя граница',
+  assumed_saved_seconds: 'Предполагаемая разница времени', labor_assumption_basis: 'Основание предположения о времени',
+  goal: 'Цель работы', step_id: 'Шаг плана', operator_basis: 'Основание диапазона замера',
 };
 export function fieldLabel(name: string): string { return FIELD_LABELS[name] ?? 'Поле формы'; }
 

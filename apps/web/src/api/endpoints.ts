@@ -49,8 +49,19 @@ export function createEndpoints(api: ApiClient) {
     journal: (signal?: AbortSignal) => api.get<T.JournalEntry[]>('/system/journal', { signal }),
 
     // ----- cutting (Claude 2, 5897472) -----
-    listRemnants: (datasetId: string, signal?: AbortSignal) =>
-      api.get<T.Remnant[]>('/remnants', { signal, query: { dataset_id: datasetId, limit: 200 } }),
+    listRemnants: async (datasetId: string, signal?: AbortSignal) => {
+      const all: T.Remnant[] = [];
+      const seen = new Set<string>();
+      for (let offset = 0; ; offset += 200) {
+        const page = await api.get<T.Remnant[]>('/remnants', { signal, query: { dataset_id: datasetId, limit: 200, offset } });
+        for (const remnant of page) {
+          if (seen.has(remnant.remnant_id)) throw new Error('Склад изменился или повторил страницу. Обновите список перед выбором куска.');
+          seen.add(remnant.remnant_id);
+        }
+        all.push(...page);
+        if (page.length < 200) return all;
+      }
+    },
     addRemnant: (body: T.NewRemnant, idempotencyKey: string) => api.post<T.Remnant>('/remnants', body, { idempotencyKey }),
     measureRemnant: (remnantId: string, body: T.MeasurementUpdate, idempotencyKey: string) =>
       api.patch<T.ImpactReport>(`/remnants/${enc(remnantId)}/measurement`, body, { idempotencyKey }),
