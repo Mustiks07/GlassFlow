@@ -72,6 +72,7 @@ def test_projection_unknown_labor_real_sources_pdf_and_retry(client, projection_
     text = reader.pages[0].extract_text()
     assert "НЕ ИЗМЕРЕННЫЙ ЭФФЕКТ" in text
     assert "Время не включено" in text
+    assert "Ставка:" not in text and "операций/месяц" not in text
     assert data["result_hash"] in text.replace("\n", "")
     # The contest report pipeline accepts a labelled projection as a separate mode,
     # while preserving strict measured-study acceptance below.
