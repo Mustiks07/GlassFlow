@@ -7,6 +7,7 @@ import {formatDims} from '../../lib/format';
 import {Button, ErrorState, StatusBadge} from '../../ui/kit';
 import {asProductionProfile, emptyProfile, ProductionProfileFields, ProductionProgramView} from '../cutting/ProductionProgramPanel';
 import type {ExecutionDetail, ExecutionRef} from './ExecutionHistory';
+import {OutputIdentityPanel} from './OutputIdentityPanel';
 
 type Evidence = components['schemas']['ProductionProgramEvidence'];
 type Progress = components['schemas']['ExecutionProgress'];
@@ -21,6 +22,7 @@ export function ProductionExecutionPanel({datasetId, reference, parentIds, prepa
   const profile = asProductionProfile(profileForm); const attached = detail.data?.summary.production_recorded ?? false;
   const programs = attached ? detail.data?.programs ?? [] : evidence.map(value => value.program);
   const liveProgress = progress ?? detail.data?.summary.progress ?? null;
+  useEffect(() => {setProgress(null); setCounts({}); setChecked(false);}, [reference?.execution_ref]);
   useEffect(() => {const saved = detail.data?.summary.progress; if (saved) {setProgress(saved); setCounts(Object.fromEntries(Object.entries(saved.completed_operations).map(([id, count]) => [id, String(count)])));}}, [detail.data]);
   useEffect(() => {onProgress(liveProgress?.complete ?? false, Object.values(liveProgress?.completed_operations ?? {}).some(count => count > 0));}, [liveProgress, onProgress]);
   async function generate() {
@@ -53,6 +55,7 @@ export function ProductionExecutionPanel({datasetId, reference, parentIds, prepa
       {evidence.length > 0 && <><p>Выбранные выходы ещё не доступны на складе. После работ их нужно сверить и отдельно подтвердить фактический расход. Исходная запись исполнения сохраняется, программа получит свою запись.</p><label><input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} /> Я проверил программы, выбранные выходы и места хранения</label><Button busy={busy} disabled={!allCertified || !outputLocationsReady || !checked} onClick={attach}>Закрепить программы и выходы исполнения</Button></>}
     </>}
     {attached && <><StatusBadge tone={liveProgress?.complete ? 'ok' : 'warn'}>{liveProgress?.complete ? 'Все операции программы отмечены выполненными' : 'Программа закреплена; фактическое выполнение ещё не подтверждено полностью'}</StatusBadge>
+      {detail.data && <><ul>{detail.data.output_sets.flatMap(set => set.children.map((child, index) => <li key={`${set.remnant_id}:${index}`}>Выход {index + 1} из куска {set.remnant_id}: {formatDims(child.dimensions)} · {child.location_raw} · складская метка {child.remnant_id ?? 'требуется проверка'}</li>))}</ul><OutputIdentityPanel key={detail.data.summary.execution_ref} datasetId={datasetId} detail={detail.data} /></>}
       {programs.map(program => <section key={program.remnant_id}><h4>Кусок {program.remnant_id}</h4><ProductionProgramView program={program} /><label>Сколько операций фактически выполнено из {program.operations.length}<input aria-label={`Выполнено операций куска ${program.remnant_id}`} type="number" min={liveProgress?.completed_operations[program.remnant_id] ?? 0} max={program.operations.length} step="1" value={counts[program.remnant_id] ?? liveProgress?.completed_operations[program.remnant_id] ?? 0} onChange={event => {setCounts(current => ({...current, [program.remnant_id]: event.target.value})); setChecked(false); setKey(newIdempotencyKey());}} /></label></section>)}
       <label>Сотрудник, подтвердивший операции<input aria-label="Операции: сотрудник" value={operator} onChange={event => {setOperator(event.target.value); setChecked(false); setKey(newIdempotencyKey());}} /></label><label>Результат проверки выполненных операций<textarea aria-label="Операции: результат проверки" value={note} onChange={event => {setNote(event.target.value); setChecked(false); setKey(newIdempotencyKey());}} /></label>
       <label><input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} /> Я сверил фактически выполненные операции, это не данные датчика</label><Button busy={busy} disabled={!checked || !operator.trim() || !note.trim() || !progressValid} onClick={recordProgress}>Записать фактически выполненные операции</Button>

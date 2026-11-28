@@ -5,7 +5,7 @@ import { newIdempotencyKey } from '../../api/client';
 import type { Job, RunView } from '../../api/types';
 import { Button, Details, ErrorState } from '../../ui/kit';
 
-const MODULE: Record<string, string> = { cutting: 'Раскрой', assistant: 'Ответы на вопросы', quality: 'Проверка диалогов', crm: 'Отбор заявок' };
+const MODULE: Record<string, string> = { cutting: 'Раскрой', assistant: 'Ответы на вопросы', quality: 'Проверка диалогов', crm: 'Отбор заявок', cards: 'Карточки остатков' };
 export function ResumePanel({ run, runId }: { run: RunView; runId: string }) {
   const { client } = useApi();
   const cache = useQueryClient();

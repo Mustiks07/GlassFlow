@@ -31,7 +31,7 @@ export function fieldLabel(name: string): string { return FIELD_LABELS[name] ?? 
 export function humanText(text: string | null | undefined, fallback = 'Требуется проверка данных.'): string {
   if (text && /evaluation\/служебный файл исключен из runtime/.test(text)) return 'Файл с эталонными ответами исключён из рабочих данных.';
   if (!text || !/[А-Яа-яЁё]/.test(text) || /[{}]|Traceback|\b(?:SELECT|INSERT|TypeError|KeyError|AssertionError)\b/.test(text)) return fallback;
-  return text;
+  return text.replace(/\bNEW\b/g, 'нового материала');
 }
 
 export function stageLabel(stage?: string): string {

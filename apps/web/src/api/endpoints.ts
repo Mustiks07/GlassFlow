@@ -26,8 +26,8 @@ export function createEndpoints(api: ApiClient) {
       api.post<T.Dataset>(`/imports/${enc(importId)}/commit`, body, { idempotencyKey }),
 
     getJob: (jobId: string, signal?: AbortSignal) => api.get<T.Job>(`/jobs/${enc(jobId)}`, { signal }),
-    cancelJob: (jobId: string, datasetId?: string | null) =>
-      api.post<T.Job>(`/jobs/${enc(jobId)}/cancel`, undefined, { query: { dataset_id: datasetId ?? undefined } }),
+    cancelJob: (jobId: string, datasetId: string) =>
+      api.post<T.Job>(`/jobs/${enc(jobId)}/cancel`, undefined, { query: { dataset_id: datasetId } }),
 
     createRun: (body: T.RunRequest, idempotencyKey: string) => api.post<T.Job>('/runs', body, { idempotencyKey }),
     getRun: (runId: string, signal?: AbortSignal) => api.get<T.RunView>(`/runs/${enc(runId)}`, { signal }),
