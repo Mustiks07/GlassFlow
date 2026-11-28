@@ -48,6 +48,7 @@ def test_semantic_publishing_guard_detects_profit_and_wrong_numbers_without_csv_
     with pytest.raises(ValueError, match="accepted cohort"):
         verify_identity(value, manifest | {"run_id": "other-cohort"})
     assert check_summary("Header\n" + value.readme_summary, value)[0] == "ready"
+    assert check_summary(value.readme_summary.replace("; ", ";\n"), value)[0] == "ready"
     changed_meaning = value.readme_summary.replace("Оценка замещения материала:", "Прибыль компании:")
     assert check_summary(changed_meaning, value)[0] == "mismatch"
     assert check_summary(value.readme_summary.replace("50,0000000%", "95%"), value)[0] == "mismatch"
