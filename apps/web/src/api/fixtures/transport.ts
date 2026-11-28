@@ -584,7 +584,7 @@ export function createFixtureTransport(): Transport {
     if (path === '/analytics/managers') return ok(fixtureMetrics(q));
 
     // ---------- sales ----------
-    if (path === '/buyers/registries') return ok([{ version: 'fixture-registry-1', count: data.buyers.length, note: 'ТЕСТОВЫЙ реестр' }]);
+    if (path === '/buyers/registries') return ok([{ version: 'fixture-registry-1', count: data.buyers.length, status: 'verified', created_at: '2026-11-28T09:00:00Z', note: 'ТЕСТОВЫЙ реестр' }]);
     if (path === '/buyers') {
       if (q.version !== 'fixture-registry-1') return fail(404, 'REGISTRY_NOT_FOUND', 'Реестр не найден.');
       return ok(data.buyers);

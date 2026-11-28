@@ -35,7 +35,8 @@ test('T53: assistant failure gives a partial package, never a fake complete one'
   await expect(page.locator('ul.downloads').getByText('answers.csv')).toHaveCount(0);
 });
 
-test('a non-contest snapshot is flagged before running', async ({ page }) => {
+test('a working copy is flagged and cannot be used as contest inputs', async ({ page }) => {
   await open(page, 'runs');
-  await expect(page.getByText('Выбран не конкурсный снимок')).toBeVisible();
+  await expect(page.getByText('Выбрана рабочая копия', {exact: true})).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Запустить прогон', exact: true})).toBeDisabled();
 });

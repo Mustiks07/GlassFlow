@@ -39,6 +39,8 @@ test('actual U01 → warehouse → U06 via the visible production UI', async ({ 
   await flow.getByRole('button', { name: 'Передать в работу', exact: true }).click();
   await flow.getByRole('button', { name: 'Проверить фактическое исполнение' }).click();
   await flow.getByLabel('Результат проверки / причина расхождения').fill('Фактический размер совпадает с заданием');
+  await flow.getByRole('button', {name: 'Проверить последствия фактического расхода', exact: true}).click();
+  await expect(flow.getByText('Фактическая геометрия проверена.', {exact: false})).toBeVisible();
   await flow.getByRole('checkbox', { name: /Я сверил фактические/ }).check();
   await flow.getByRole('button', { name: 'Подтвердить фактический расход один раз' }).click();
   await expect(flow.getByRole('status').filter({hasText:'Фактический расход записан.'})).toHaveText('Фактический расход записан. Повторного списания нет.');
@@ -65,6 +67,8 @@ test('actual U04: several lines, joint reserve and actual use', async ({ page })
   await page.getByRole('button', { name: 'Проверить фактическое исполнение' }).click();
   await expect(page.getByLabel('Фактическая длина, мм')).toHaveCount(3);
   await page.getByLabel('Результат проверки / причина расхождения').fill('Все три фактические детали совпадают с заданием');
+  await page.getByRole('button', {name: 'Проверить последствия фактического расхода', exact: true}).click();
+  await expect(page.getByText('Фактическая геометрия проверена.', {exact: false})).toBeVisible();
   await page.getByRole('checkbox', { name: /Я сверил фактические/ }).check();
   await page.getByRole('button', { name: 'Подтвердить фактический расход один раз' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Фактический расход сохранен' })).toHaveText('Фактический расход сохранен. Повторного списания нет.');

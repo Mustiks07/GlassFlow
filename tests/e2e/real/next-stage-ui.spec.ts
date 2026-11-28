@@ -1,5 +1,7 @@
 import {expect, test, type Page} from '@playwright/test';
 import path from 'node:path';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 
 async function setup(page: Page, name: string) {
   await page.goto('/'); await page.request.get('/api/v1/session');
@@ -16,6 +18,19 @@ async function job(page: Page, value: {job_id: string}) {
   let result: Record<string, any> = {};
   await expect.poll(async () => {result = await (await page.request.get(`/api/v1/jobs/${value.job_id}`)).json(); return result.state;}, {timeout: 55_000}).toBe('completed');
   return result.result;
+}
+async function handedOverOrder(page: Page, dataset_id: string) {
+  const versions = await (await page.request.get(`/api/v1/catalog/versions?dataset_id=${dataset_id}`)).json();
+  let quote = await post(page, '/quotes', {dataset_id, kb_version: versions.find((value: {current: boolean}) => value.current).kb_version, catalog_product_id: 'steklo-6-prozrachnoe', customer_id: 'UI-физический-заказ', dimensions: {length_mm: 200, width_mm: 100}, quantity: 1, processing: {kind: 'euro_edge', sides: 'all'}, inventory_mode: 'free_whole_remnants'});
+  quote = await post(page, `/quotes/${quote.quote_id}/confirm`, {dataset_id, expected_revision: quote.revision, confirmed_by: 'UI-проверяющий'});
+  const parent = await (await page.request.get(`/api/v1/remnants/${quote.candidate_refs[0].remnant_id}?dataset_id=${dataset_id}`)).json();
+  let sheet = await post(page, '/order-sheets', {dataset_id, customer_ref: quote.customer_id, request_text: 'Синтетическая browser-проверка фактического производства'});
+  for (const operation of ['bind', 'confirm', 'reserve', 'warehouse-check', 'handover']) sheet = await post(page, `/order-sheets/${sheet.order_id}/${operation}`, {dataset_id, expected_version: sheet.version, operator: 'UI-физический-оператор', note: 'Явная синтетическая проверка реального HTTP без датчиков', ...(operation === 'bind' ? {quote_id: quote.quote_id, quote_revision: quote.revision, remnant_id: parent.remnant_id, remnant_version: parent.version} : {})});
+  return {sheet, parent};
+}
+async function productionProfile(page: Page) {
+  for (const [label, value] of [['Производство: оборудование', 'Синтетический подтверждённый гильотинный профиль UI'], ['Производство: потери на рез', '0'], ['Производство: сотрудник', 'UI-производственный оператор'], ['Производство: основание', 'Синтетическая browser-проверка, нулевые потери заданы явно; не реальные замеры KSM']]) await page.getByLabel(label, {exact: true}).fill(value);
+  await page.getByLabel('Я подтвердил оборудование, гильотинный режим и модель потерь', {exact: true}).check();
 }
 
 test('real F0 UI: oversize rejection, unverified draft, changed-ID repeat and reserve bypass blocked', async ({page}) => {
@@ -152,9 +167,14 @@ test('real typed plan UI: one-line clarification preserves another quote and exp
   await page.getByLabel('План заявки: клиент', {exact: true}).fill('UI-клиент'); await page.getByLabel('План заявки: сотрудник', {exact: true}).fill('UI-менеджер');
   await page.getByLabel('Запрос для пошагового плана', {exact: true}).fill('Стекло 6 мм прозрачное 450×370 мм, 2 штуки, евро-кромка по всем сторонам\nНеизвестный товар, требуется выбор');
   await page.getByLabel('Цель работы', {exact: true}).selectOption('reserve');
+  await page.getByText('Помочь составить структуру задачи', {exact: true}).click();
+  await expect(page.getByLabel('Попросить настроенную модель предложить структуру', {exact: true})).not.toBeChecked();
+  const proposed = page.waitForResponse(response => response.url().endsWith('/assistant/intent-proposals') && response.request().method() === 'POST');
+  await page.getByRole('button', {name: 'Подготовить предложение шагов', exact: true}).click(); const proposal = await (await proposed).json(); expect(proposal.origin).toBe('deterministic'); expect(proposal.model_call_count).toBe(0);
+  await page.getByRole('button', {name: 'Использовать структуру для предпросмотра', exact: true}).click();
   const created = page.waitForResponse(response => response.url().endsWith('/assistant/intent-plans') && response.request().method() === 'POST');
   await page.getByRole('button', {name: 'Подготовить план заявки', exact: true}).click();
-  let plan = await (await created).json(); expect(plan.lines).toHaveLength(2); expect(plan.lines[0].quote.total_tg).toBe('3976.00'); expect(plan.total_tg).toBeNull();
+  let plan = await (await created).json(); expect(plan.proposal_ref).toBe(proposal.proposal_id); expect(plan.lines).toHaveLength(2); expect(plan.lines[0].quote.total_tg).toBe('3976.00'); expect(plan.total_tg).toBeNull();
   const firstQuote = plan.lines[0].quote.quote_id;
   const inventory = await (await page.request.get(`/api/v1/remnants?dataset_id=${dataset_id}&limit=200`)).json(); expect(inventory.some((row: {status: string}) => row.status === 'reserved')).toBe(false);
   await page.getByText('Уточнить параметры позиции 2', {exact: true}).click();
@@ -167,7 +187,7 @@ test('real typed plan UI: one-line clarification preserves another quote and exp
   await page.getByLabel('План заявки: сотрудник', {exact: true}).fill('Другой менеджер');
   await expect(page.getByRole('button', {name: 'Перепроверить факты и план', exact: true})).toBeDisabled();
   await page.getByLabel('План заявки: сотрудник', {exact: true}).fill('UI-менеджер');
-  for (let count = 0; count < 9 && plan.state !== 'completed'; count++) {
+  for (let count = 0; count < 13 && plan.state !== 'completed'; count++) {
     const waiting = plan.steps.find((step: {status: string}) => step.status === 'waiting');
     if (waiting) {
       await job(page, {job_id: waiting.result.job_id});
@@ -175,6 +195,7 @@ test('real typed plan UI: one-line clarification preserves another quote and exp
       await page.getByRole('button', {name: 'Проверить готовность задания и продолжить', exact: true}).click(); plan = await (await preview).json();
     }
     const ready = plan.steps.find((step: {status: string}) => step.status === 'ready'); expect(ready).toBeTruthy();
+    if (ready.operation === 'choose_variant') {await expect(page.getByRole('button', {name: ready.label_ru, exact: true})).toBeDisabled(); await page.getByRole('radio', {name: 'Выбрать: Максимум площади исходных остатков', exact: true}).check();}
     await page.getByLabel('Я проверил результат и подтверждаю только выбранный следующий шаг', {exact: true}).check();
     const applied = page.waitForResponse(response => response.url().endsWith('/confirm') && response.request().method() === 'POST');
     await page.getByRole('button', {name: ready.label_ru, exact: true}).click(); plan = await (await applied).json();
@@ -214,4 +235,192 @@ test('real stock UI: pieces and unverified children beyond row 200 remain search
   await page.getByLabel('Исходный списанный кусок').selectOption('R006');
   await expect(page.getByText('Кусок zz-last-child', {exact: true})).toBeVisible();
   await expect(page.getByRole('button', {name: 'Проверить весь набор и поставить на склад', exact: true})).toBeDisabled();
+});
+
+test('real decision UI: full same-snapshot alternatives stay read-only until explicit reserve confirmation', async ({page}) => {
+  const workspace = await setup(page, 'Полные варианты по целям'); const dataset_id = workspace.dataset_id;
+  await job(page, await post(page, '/cutting/solve', {dataset_id, config: {profile: 'quick', time_limit_seconds: 2, workers: 1}}));
+  await page.getByRole('link', {name: 'Остатки и раскрой', exact: true}).click();
+  await page.getByText('Сравнить цели и выбрать рабочий вариант', {exact: true}).click();
+  const panel = page.getByText('Сравнить цели и выбрать рабочий вариант', {exact: true}).locator('..');
+  await panel.getByLabel('Бюджет поиска вариантов, секунд', {exact: true}).fill('3');
+  const started = page.waitForResponse(response => response.url().endsWith('/cutting/scenarios/solve') && response.request().method() === 'POST');
+  await panel.getByRole('button', {name: 'Рассчитать полные варианты', exact: true}).click(); const pending = await (await started).json();
+  const output = await job(page, pending); const comparison = output.scenario; expect(comparison.alternatives).toHaveLength(3);
+  await expect(panel.getByRole('table')).toBeVisible();
+  const stock = await (await page.request.get(`/api/v1/remnants?dataset_id=${dataset_id}&limit=200`)).json(); expect(stock.some((row: {status: string}) => row.status === 'reserved')).toBe(false);
+  await panel.getByRole('radio', {name: 'Выбрать: Максимум площади исходных остатков', exact: true}).check();
+  await expect(panel.getByRole('button', {name: 'Применить выбранный вариант и зарезервировать', exact: true})).toBeDisabled();
+  await panel.getByLabel('Я проверил полный вариант и подтверждаю его применение с резервом материалов', {exact: true}).check();
+  const confirmed = page.waitForResponse(response => response.url().includes('/cutting/scenarios/') && response.url().endsWith('/confirm') && response.request().method() === 'POST');
+  await panel.getByRole('button', {name: 'Применить выбранный вариант и зарезервировать', exact: true}).click();
+  const response = await confirmed; expect(response.ok(), await response.text()).toBeTruthy(); expect((await response.json()).state).toBe('confirmed');
+  await expect(panel.getByText('Выбранный вариант применён', {exact: true})).toBeVisible();
+  await page.screenshot({path: path.resolve(__dirname, '../evidence/next-stage/decision-variants.png')});
+});
+
+test('real recovery UI: measured interval, actual repair worker, explicit choice and restored history', async ({page}) => {
+  const workspace = await setup(page, 'Восстановление после замера'); const dataset_id = workspace.dataset_id;
+  const plan = await job(page, await post(page, '/cutting/solve', {dataset_id, config: {profile: 'quick', time_limit_seconds: 2, workers: 1}}));
+  const piece = plan.placements.find((placement: {remnant_id: string}) => placement.remnant_id !== 'NEW').remnant_id;
+  await page.getByRole('link', {name: 'Остатки и раскрой', exact: true}).click();
+  await page.getByText('Зарегистрировать изменение и проверить связанные действия', {exact: true}).click();
+  const panel = page.getByText('Зарегистрировать изменение и проверить связанные действия', {exact: true}).locator('..');
+  await panel.getByLabel('Наблюдаемый кусок', {exact: true}).selectOption(piece);
+  await panel.getByLabel('Новая фактическая длина', {exact: true}).fill('100'); await panel.getByLabel('Новая фактическая ширина', {exact: true}).fill('100');
+  await panel.getByLabel('Указать подтверждённый диапазон замера', {exact: true}).check();
+  for (const [label, value] of [['Минимальная длина', '90'], ['Минимальная ширина', '90'], ['Максимальная длина', '110'], ['Максимальная ширина', '110']]) await panel.getByLabel(label, {exact: true}).fill(value);
+  await panel.getByLabel('Основание диапазона', {exact: true}).fill('Синтетическая операторская граница UI-теста, не вероятность брака');
+  await panel.getByLabel('Сотрудник, подтвердивший наблюдение', {exact: true}).fill('UI-оператор');
+  await panel.getByLabel('Основание наблюдения или решения', {exact: true}).fill('Синтетический новый замер в изолированной тестовой SQLite');
+  await panel.getByLabel('Я проверил введённые сведения и подтверждаю выбранное действие', {exact: true}).check();
+  const observed = page.waitForResponse(response => response.url().endsWith('/recovery/events') && response.request().method() === 'POST');
+  await panel.getByRole('button', {name: 'Зафиксировать наблюдение и проверить связи', exact: true}).click(); const event = await (await observed).json(); expect(event.domain_change_applied).toBe(true);
+  await panel.getByLabel('План для восстановления', {exact: true}).selectOption(plan.plan_id); await panel.getByLabel('Бюджет восстановления, секунд', {exact: true}).fill('3');
+  await panel.getByLabel('Искать отдельно по нижней подтверждённой границе замера', {exact: true}).check();
+  await panel.getByLabel('Я проверил введённые сведения и подтверждаю выбранное действие', {exact: true}).check();
+  const repairing = page.waitForResponse(response => response.url().includes('/recovery/events/') && response.url().endsWith('/solve') && response.request().method() === 'POST');
+  await panel.getByRole('button', {name: 'Рассчитать варианты восстановления', exact: true}).click(); const repair = await (await repairing).json(); expect(repair.repair_job_id).toBeTruthy(); await job(page, {job_id: repair.repair_job_id});
+  await expect(panel.getByRole('table', {name: ''}).last()).toBeVisible();
+  await panel.getByRole('radio', {name: 'Выбрать: Максимум площади исходных остатков', exact: true}).check();
+  await panel.getByLabel('Я проверил полный вариант восстановления и подтверждаю его применение с резервом', {exact: true}).check();
+  const accepted = page.waitForResponse(response => response.url().includes('/recovery/events/') && response.url().endsWith('/confirm') && response.request().method() === 'POST');
+  await panel.getByRole('button', {name: 'Применить выбранное восстановление', exact: true}).click(); const final = await (await accepted).json(); expect(final.status).toBe('resolved');
+  await page.reload(); await page.getByText('Зарегистрировать изменение и проверить связанные действия', {exact: true}).click();
+  await page.getByLabel('Сохранённые изменения', {exact: true}).selectOption(event.event_id);
+  await expect(page.getByText('Восстановление применено; выполненная история сохранена', {exact: true})).toBeVisible();
+  await page.screenshot({path: path.resolve(__dirname, '../evidence/next-stage/recovery-resumed.png')});
+});
+
+test('real complete run UI: pinned buyers, all five downloads and exact public facts without API IDs', async ({page, context}) => {
+  test.setTimeout(150_000);
+  await page.goto('/'); await page.request.get('/api/v1/session'); const source = await post(page, '/datasets/demo');
+  const imported = await page.request.post(`/api/v1/buyers/import?dataset_id=${source.dataset_id}`, {multipart: {
+    file: {name: 'buyers.csv', mimeType: 'text/csv', buffer: await readFile(path.resolve(__dirname, '../../../data/buyers/buyers.independent-v3.csv'))},
+    evidence: {name: 'evidence.json', mimeType: 'application/json', buffer: await readFile(path.resolve(__dirname, '../../../data/buyers/evidence.independent-v3.json'))},
+  }, headers: {'Idempotency-Key': `ui-full-buyers:${Date.now()}`}}); expect(imported.ok(), await imported.text()).toBeTruthy(); const registry = await imported.json();
+  await page.reload(); await page.locator('#dataset-select').selectOption(source.dataset_id); await page.getByRole('link', {name: 'Прогоны и экспорт', exact: true}).click();
+  await expect(page.getByLabel('Проверенный реестр покупателей прогона', {exact: true})).toHaveValue(registry.version);
+  await page.getByLabel('Профиль раскроя прогона', {exact: true}).selectOption('quick');
+  await page.getByLabel('Общий бюджет, секунд', {exact: true}).fill('60'); await page.getByLabel('Резерв на проверку и экспорт, секунд', {exact: true}).fill('10');
+  await page.getByRole('button', {name: 'Запустить прогон', exact: true}).click();
+  const started = page.waitForResponse(response => response.url().endsWith('/runs') && response.request().method() === 'POST');
+  await page.getByRole('dialog').getByRole('button', {name: 'Запустить', exact: true}).click(); const response = await started; expect(response.ok(), await response.text()).toBeTruthy(); const created = await response.json();
+  await expect(page.getByText('Сначала сохраните полный проверенный комплект.', {exact: true})).toBeVisible();
+  await expect.poll(async () => (await (await page.request.get(`/api/v1/runs/${created.run_id}`)).json()).status, {timeout: 80_000}).toBe('completed');
+  await expect(page.getByRole('button', {name: 'Проверить и подготовить файлы', exact: true})).toBeEnabled();
+  await page.getByRole('button', {name: 'Проверить и подготовить файлы', exact: true}).click();
+  const exported = page.waitForResponse(result => result.url().endsWith(`/runs/${created.run_id}/export`) && result.request().method() === 'POST');
+  await page.getByRole('dialog').getByRole('button', {name: 'Проверить и подготовить', exact: true}).click(); const packet = await (await exported).json(); expect(packet.status).toBe('ready');
+  const manifest = await (await page.request.get(packet.files['manifest.json'])).json(); expect(manifest.buyer_registry_version).toBe(registry.version);
+  for (const name of ['solution.csv', 'sale_cards.csv', 'answers.csv', 'picks.csv', 'verdicts.csv']) {
+    const downloaded = page.waitForEvent('download'); await page.locator('ul.downloads li').filter({hasText: name}).getByRole('link', {name: 'Скачать', exact: true}).click();
+    const destination = path.resolve(__dirname, `../.results/next-stage/ui-full-run/${name}`); await (await downloaded).saveAs(destination);
+    expect(createHash('sha256').update(await readFile(destination)).digest('hex')).toBe(manifest.files[name]);
+  }
+  const factsResponse = page.waitForResponse(result => result.url().endsWith(`/runs/${created.run_id}/public-facts`));
+  await page.getByRole('button', {name: 'Получить проверенные числа для README', exact: true}).click(); const facts = await (await factsResponse).json(); expect(facts.run_id).toBe(created.run_id);
+  await expect(page.getByText('Числа и смысл оценки проверены', {exact: true})).toBeVisible();
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']); await page.getByRole('button', {name: 'Скопировать проверенный блок для README', exact: true}).click();
+  // Windows clipboard normalizes LF to CRLF; public_facts.check_summary applies the same normalization.
+  await expect(page.getByText('Блок скопирован целиком, включая служебные метки проверки', {exact: true})).toBeVisible(); expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n')).toBe(facts.readme_summary);
+  const downloaded = page.waitForEvent('download'); await page.getByRole('link', {name: 'Скачать текст для README', exact: true}).click(); const destination = path.resolve(__dirname, '../.results/next-stage/README-verified-facts.txt'); await (await downloaded).saveAs(destination); expect(await readFile(destination, 'utf8')).toBe(facts.readme_summary);
+  expect(facts.readme_summary).toContain('<!-- GLASSFLOW_ACCEPTED_FACTS_BEGIN -->'); expect(facts.readme_summary).toContain('<!-- GLASSFLOW_ACCEPTED_FACTS_END -->');
+  await page.screenshot({path: path.resolve(__dirname, '../evidence/next-stage/readme-facts.png')});
+});
+
+test('real production UI: portfolio program has explicit profile and independent replay without physical confirmation', async ({page}) => {
+  const workspace = await setup(page, 'Производственная программа портфеля'); const dataset_id = workspace.dataset_id;
+  await job(page, await post(page, '/cutting/solve', {dataset_id, config: {profile: 'quick', time_limit_seconds: 2, workers: 1}}));
+  await page.getByRole('link', {name: 'Остатки и раскрой', exact: true}).click();
+  await page.getByText('Производственная последовательность выбранного плана', {exact: true}).click();
+  await expect(page.getByRole('button', {name: 'Построить и независимо проверить программу', exact: true})).toBeDisabled();
+  await expect(page.getByLabel('Производство: потери на рез', {exact: true})).toHaveValue('');
+  await productionProfile(page);
+  const built = page.waitForResponse(response => response.url().endsWith('/cut-program') && response.request().method() === 'POST');
+  await page.getByRole('button', {name: 'Построить и независимо проверить программу', exact: true}).click(); const response = await built; expect(response.ok(), await response.text()).toBeTruthy(); const value = await response.json();
+  expect(value.physical_execution_confirmed).toBe(false); expect(value.program.profile.kerf_mm).toBe(0);
+  await expect(page.getByText('Программа не подтверждает физическое выполнение.', {exact: false})).toBeVisible();
+  expect(value.program.status === 'certified_sequence' ? value.replay.sequence_verified : value.program.reasons_ru.length > 0).toBeTruthy();
+  await page.screenshot({path: path.resolve(__dirname, '../evidence/next-stage/production-plan.png')});
+});
+
+test('real production UI: partial cuts survive reload, resume by history and atomic outputs follow final confirmation', async ({page}) => {
+  const workspace = await setup(page, 'Фактические резы и возобновление'); const dataset_id = workspace.dataset_id;
+  const {sheet, parent} = await handedOverOrder(page, dataset_id);
+  await page.goto(`/#/orders?order_id=${sheet.order_id}`);
+  await page.getByRole('button', {name: 'Проверить фактическое исполнение', exact: true}).click();
+  await page.getByLabel('Проверить производственную программу и учитывать выходы исполнения', {exact: true}).check();
+  await productionProfile(page);
+  const built = page.waitForResponse(response => response.url().endsWith('/cutting/cut-program') && response.request().method() === 'POST');
+  await page.getByRole('button', {name: 'Построить программы фактического исполнения', exact: true}).click(); const evidence = await (await built).json(); expect(evidence.replay.sequence_verified).toBe(true); expect(evidence.program.operations.length).toBeGreaterThan(1);
+  const offcuts = Object.entries(evidence.replay.offcuts) as [string, {length_mm: number; width_mm: number}][];
+  const outputIndex = offcuts.findIndex(([, rectangle]) => Math.min(rectangle.length_mm, rectangle.width_mm) > 15) + 1; expect(outputIndex).toBeGreaterThan(0);
+  await page.getByLabel(`Сохранить выход ${parent.remnant_id} ${outputIndex}`, {exact: true}).check();
+  await page.getByLabel(`Место выхода ${parent.remnant_id} ${outputIndex}`, {exact: true}).fill('Синтетическая проверенная ячейка выхода UI');
+  await page.getByLabel('Я проверил программы, выбранные выходы и места хранения', {exact: true}).check();
+  const attached = page.waitForResponse(response => /\/cutting\/executions\/[^/]+\/production$/.test(response.url()) && response.request().method() === 'POST');
+  await page.getByRole('button', {name: 'Закрепить программы и выходы исполнения', exact: true}).click(); const execution = await (await attached).json();
+  await page.getByLabel(`Выполнено операций куска ${parent.remnant_id}`, {exact: true}).fill('1');
+  await page.getByLabel('Я сверил фактически выполненные операции, это не данные датчика', {exact: true}).check();
+  await page.getByRole('button', {name: 'Записать фактически выполненные операции', exact: true}).click();
+  await expect(page.getByRole('button', {name: 'Проверить фактическое исполнение', exact: true})).toBeDisabled();
+  await expect(page.getByRole('button', {name: 'Подтвердить фактический расход один раз', exact: true})).toBeDisabled();
+  const before = await (await page.request.get(`/api/v1/remnants/${parent.remnant_id}?dataset_id=${dataset_id}`)).json(); expect(before.status).toBe('reserved');
+  await page.reload(); await page.getByText('Сохранённые исполнения и фактические операции', {exact: true}).click();
+  await expect(page.getByLabel('Выбрать сохранённое исполнение', {exact: true})).toHaveValue(execution.execution_ref);
+  await page.getByRole('button', {name: 'Открыть или продолжить сохранённое исполнение', exact: true}).click();
+  await expect(page.getByLabel(`Выполнено операций куска ${parent.remnant_id}`, {exact: true})).toHaveValue('1');
+  await expect(page.getByLabel('Фактическая длина, мм', {exact: true})).toBeDisabled();
+  await page.getByLabel(`Выполнено операций куска ${parent.remnant_id}`, {exact: true}).fill(String(evidence.program.operations.length));
+  await page.getByLabel('Операции: сотрудник', {exact: true}).fill('UI-производственный оператор'); await page.getByLabel('Операции: результат проверки', {exact: true}).fill('Синтетическое подтверждение всех операций UI, не датчик');
+  await page.getByLabel('Я сверил фактически выполненные операции, это не данные датчика', {exact: true}).check();
+  await page.getByRole('button', {name: 'Записать фактически выполненные операции', exact: true}).click();
+  await expect(page.getByText('Все операции программы отмечены выполненными', {exact: true})).toBeVisible();
+  await page.getByLabel('Результат проверки / причина расхождения', {exact: true}).fill('Синтетическое фактическое исполнение и выход сверены в browser-тесте');
+  await page.getByRole('button', {name: 'Проверить последствия фактического расхода', exact: true}).click();
+  await expect(page.getByText('Фактическая геометрия проверена.', {exact: false})).toBeVisible();
+  await page.getByLabel('Я сверил фактические детали и подтверждаю расход материала', {exact: true}).check();
+  const consumed = page.waitForResponse(response => response.url().endsWith('/material-use') && response.request().method() === 'POST');
+  await page.getByRole('button', {name: 'Подтвердить фактический расход один раз', exact: true}).click(); const result = await consumed; expect(result.ok(), await result.text()).toBeTruthy(); const usage = await result.json();
+  expect(usage.receipt.assessment.execution_ref).toBe(execution.execution_ref);
+  await expect(page.getByText('Фактический расход записан. Повторного списания нет.', {exact: true})).toBeVisible();
+  const stock = await (await page.request.get(`/api/v1/remnants?dataset_id=${dataset_id}&limit=200`)).json(); const children = stock.filter((piece: {location_raw: string}) => piece.location_raw === 'Синтетическая проверенная ячейка выхода UI'); expect(children).toHaveLength(1); expect(children[0].status).toBe('available');
+  const summary = await (await page.request.get(`/api/v1/material-use/summary?dataset_id=${dataset_id}`)).json(); expect(summary.confirmation_count).toBe(1);
+  await page.screenshot({path: path.resolve(__dirname, '../evidence/next-stage/production-consumed.png')});
+});
+
+test('real actual-use UI: changed shapes need review and an untouched reserved piece returns only after explicit inspection', async ({page}) => {
+  const workspace = await setup(page, 'Фактическая геометрия и явный возврат'); const dataset_id = workspace.dataset_id;
+  const stock = await (await page.request.get(`/api/v1/remnants?dataset_id=${dataset_id}&limit=200`)).json();
+  for (const piece of stock.filter((piece: {material_id: string}) => piece.material_id === 'clear-6')) await post(page, `/remnants/${piece.remnant_id}/withdraw`, {dataset_id, expected_version: piece.version, reason: 'Изолированный синтетический склад browser-теста'});
+  for (const remnant_id of ['UI-RETURN-A', 'UI-RETURN-B']) await post(page, '/remnants', {dataset_id, remnant_id, material_id: 'clear-6', dimensions: {length_mm: 180, width_mm: 120}, defect: false, location_raw: `Явно осматриваемый тестовый стеллаж ${remnant_id}`, age_days: null});
+  const versions = await (await page.request.get(`/api/v1/catalog/versions?dataset_id=${dataset_id}`)).json();
+  const request = {dataset_id, kb_version: versions.find((version: {current: boolean}) => version.current).kb_version, catalog_product_id: 'steklo-6-prozrachnoe', customer_id: 'UI-возврат', dimensions: {length_mm: 150, width_mm: 90}, quantity: 2, processing: {kind: 'none'}};
+  let quote = await post(page, '/quotes', request); quote = await post(page, `/quotes/${quote.quote_id}/confirm`, {dataset_id, expected_revision: quote.revision, confirmed_by: 'UI-оператор'});
+  let basket = await post(page, '/baskets', {dataset_id, customer_ref: request.customer_id, request_text: 'Две детали на двух зарезервированных кусках', lines: [{line_id: 'two-parts', text: 'Две детали 150×90 мм', request}]});
+  const binding = {dataset_id, expected_version: basket.version, operator: 'UI-оператор', lines: [{line_id: 'two-parts', quote_id: quote.quote_id, quote_revision: quote.revision}]};
+  const selection = await job(page, await post(page, `/baskets/${basket.basket_id}/selection`, binding));
+  basket = await post(page, `/baskets/${basket.basket_id}/bind`, {...binding, selection_ref: selection.selection_ref, selection_version: selection.selection_version});
+  for (const operation of ['confirm', 'reserve', 'warehouse-check', 'handover']) basket = await post(page, `/baskets/${basket.basket_id}/${operation}`, {dataset_id, expected_version: basket.version, operator: 'UI-оператор', note: 'Изолированная синтетическая проверка фактической формы и возврата'});
+  expect(Object.keys(basket.reservation.remnant_versions)).toHaveLength(2);
+  await page.goto(`/#/orders?basket_id=${basket.basket_id}`); await page.getByRole('button', {name: 'Проверить фактическое исполнение', exact: true}).click();
+  for (let index = 0; index < 2; index++) {
+    await page.getByLabel('Фактическая длина, мм', {exact: true}).nth(index).fill('70'); await page.getByLabel('Фактическая ширина, мм', {exact: true}).nth(index).fill('40');
+    await page.getByText(`Уточнить фактическое размещение детали ${index + 1}`, {exact: true}).click();
+    await page.getByLabel(`Деталь ${index + 1}: фактический кусок`, {exact: true}).selectOption('UI-RETURN-A');
+    await page.getByLabel(`Деталь ${index + 1}: слева`, {exact: true}).fill(String(5 + index * 73)); await page.getByLabel(`Деталь ${index + 1}: снизу`, {exact: true}).fill('5');
+    await page.getByLabel(`Деталь ${index + 1}: поворот`, {exact: true}).uncheck();
+  }
+  await page.getByLabel('Результат проверки / причина расхождения', {exact: true}).fill('Синтетический тест: все две детали изготовлены меньшей формы, второй кусок не обрабатывался');
+  await page.getByRole('button', {name: 'Проверить последствия фактического расхода', exact: true}).click();
+  await expect(page.getByText('Причина обязательна даже при одинаковой площади.', {exact: false})).toBeVisible();
+  await expect(page.getByText('Кусок UI-RETURN-B · 180×120 мм · Явно осматриваемый тестовый стеллаж UI-RETURN-B', {exact: true})).toBeVisible();
+  await page.getByLabel('Я сверил фактические детали и подтверждаю расход материала', {exact: true}).check(); await expect(page.getByRole('button', {name: 'Подтвердить фактический расход один раз', exact: true})).toBeDisabled();
+  await page.getByLabel('Проверены, не обрабатывались; вернуть на склад', {exact: true}).check(); await page.getByLabel('Я сверил фактические детали и подтверждаю расход материала', {exact: true}).check();
+  const accepted = page.waitForResponse(response => response.url().endsWith('/material-use') && response.request().method() === 'POST'); await page.getByRole('button', {name: 'Подтвердить фактический расход один раз', exact: true}).click(); const response = await accepted; expect(response.ok(), await response.text()).toBeTruthy(); const usage = await response.json();
+  expect(usage.receipt.reservation_state).toBe('consumed_with_returns'); expect(usage.receipt.released_unused_remnant_ids).toEqual(['UI-RETURN-B']);
+  expect((await (await page.request.get(`/api/v1/remnants/UI-RETURN-A?dataset_id=${dataset_id}`)).json()).status).toBe('consumed'); expect((await (await page.request.get(`/api/v1/remnants/UI-RETURN-B?dataset_id=${dataset_id}`)).json()).status).toBe('available');
+  await expect(page.getByText('Без обработки возвращены на склад: UI-RETURN-B.', {exact: false})).toBeVisible();
+  await page.screenshot({path: path.resolve(__dirname, '../evidence/next-stage/actual-untouched-return.png')});
 });

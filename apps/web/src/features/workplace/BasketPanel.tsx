@@ -9,9 +9,11 @@ import type { Dataset, Job } from '../../api/types';
 import { Button, Details, ErrorState, Panel } from '../../ui/kit';
 import { formatMoney } from '../../lib/format';
 import { ActualUse, flowLabel } from './OrderFlowPanel';
+import {ExecutionHistory} from './ExecutionHistory';
+import {MaterialUseReceiptSummary} from './MaterialUseReceiptSummary';
 import { useRoute } from '../../state/router';
 import { OperationalDocument } from './OperationalDocument';
-import { errorAction, humanText } from '../../ui/human';
+import { errorAction, humanText, stageLabel } from '../../ui/human';
 
 type Basket = components['schemas']['Basket'];
 type Line = components['schemas']['BasketLineDraft'];
@@ -41,7 +43,7 @@ export function BasketPanel({ dataset }: { dataset: Dataset }) {
   async function wait(job: Job) {
     for (let n = 0; n < 300; n++) {
       const value = await api.getJob(job.job_id);
-      setStage(value.stage);
+      setStage(stageLabel(value.stage));
       if (value.state === 'completed') return value.result as Record<string, unknown>;
       if (!['queued', 'running'].includes(value.state)) throw new Error(errorAction(value.error_code));
       await new Promise(resolve => setTimeout(resolve, 300));
@@ -142,7 +144,8 @@ export function BasketPanel({ dataset }: { dataset: Dataset }) {
             <Button variant="ghost" busy={busy} disabled={['completed','handed_over','cancelled'].includes(basket.state??'')} onClick={()=>run(()=>command('cancel'))}>Отменить корзину</Button>
           </div></Details>
           {basket.state === 'handed_over' && <ActualUse dataset={dataset} subject={basket} kind="basket" onDone={async () => { setBasket(await client.get<Basket>(`/baskets/${basket.basket_id}`, { query: { dataset_id: dataset.dataset_id } })); await list.refetch(); }} />}
-          {basket.material_use_id && <><p role="status">Фактический расход сохранен. Повторного списания нет.</p><Details summary="Запись расхода для поддержки">{basket.material_use_id}</Details></>}
+          {basket.material_use_id && <><p role="status">Фактический расход сохранен. Повторного списания нет.</p><MaterialUseReceiptSummary datasetId={dataset.dataset_id} usageId={basket.material_use_id} /><Details summary="Запись расхода для поддержки">{basket.material_use_id}</Details></>}
+          {basket.state === 'completed' && <ExecutionHistory datasetId={dataset.dataset_id} kind="basket" subjectId={basket.basket_id} />}
           {dataset.mode === 'workspace' && basket.state && basket.version != null && ['confirmed', 'reserved', 'checked', 'handed_over'].includes(basket.state) && <OperationalDocument datasetId={dataset.dataset_id} kind="basket" subjectId={basket.basket_id} version={basket.version} />}
           <OrderJournal datasetId={dataset.dataset_id} id={basket.basket_id} version={basket.version??0} kind="basket" />
           </aside></div>}
