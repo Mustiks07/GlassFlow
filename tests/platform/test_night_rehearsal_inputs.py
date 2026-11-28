@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import sqlite3
+from contextlib import closing
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -107,9 +108,10 @@ def stopped_seed(tmp_path):
     """Explicit transport fixture; no domain acceptance is asserted by this SQLite file."""
     source = tmp_path / 'stopped-source'
     source.mkdir()
-    with sqlite3.connect(source / 'glassflow.db') as db:
+    with closing(sqlite3.connect(source / 'glassflow.db')) as db:
         db.execute('CREATE TABLE transport_fixture (value TEXT)')
         db.execute("INSERT INTO transport_fixture VALUES ('unchanged')")
+        db.commit()
     export = source / 'exports/source-run/accepted-export'
     export.mkdir(parents=True)
     (export / 'manifest.json').write_text(json.dumps(dict(run_id='source-run', status='ready',
@@ -127,6 +129,18 @@ def test_seed_preserves_source_bytes_and_export_tree_in_new_private_directory(tm
     assert {p.relative_to(source): p.read_bytes() for p in source.rglob('*') if p.is_file()} == before
     with pytest.raises(ValueError, match='fresh destination'):
         rehearsal.seed_from_stopped(source, target, 'f' * 64)
+
+
+def test_quick_check_of_stopped_wal_mode_never_creates_source_journal_files(tmp_path):
+    source = stopped_seed(tmp_path)
+    with closing(sqlite3.connect(source / 'glassflow.db')) as db:
+        assert db.execute('PRAGMA journal_mode=WAL').fetchone() == ('wal',)
+    before = {p.relative_to(source): p.read_bytes() for p in source.rglob('*') if p.is_file()}
+    assert not (source / 'glassflow.db-wal').exists()
+    rehearsal.seed_from_stopped(source, tmp_path / 'new-wal-seed', 'f' * 64)
+    assert {p.relative_to(source): p.read_bytes() for p in source.rglob('*') if p.is_file()} == before
+    assert not (source / 'glassflow.db-wal').exists()
+    assert not (source / 'glassflow.db-shm').exists()
 
 
 @pytest.mark.parametrize('marker', ['launch.json', 'pending-restore.json', 'glassflow.db-wal'])

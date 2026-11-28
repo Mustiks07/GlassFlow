@@ -16,6 +16,7 @@ import subprocess
 import sys
 import time
 import zipfile
+from contextlib import closing
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -214,7 +215,10 @@ def seed_from_stopped(source, destination, runtime_digest):
     if any(p.is_symlink() for p in source.rglob('*')):
         raise ValueError('Native seed cannot contain symbolic links')
     database = source / 'glassflow.db'
-    with sqlite3.connect(database.as_uri() + '?mode=ro', uri=True) as connection:
+    # The host is already proven stopped with no WAL. An ordinary read-only
+    # connection to a WAL-mode database can itself create empty WAL/SHM files.
+    # Immutable mode checks the checkpointed database without touching its tree.
+    with closing(sqlite3.connect(database.as_uri() + '?mode=ro&immutable=1', uri=True)) as connection:
         if connection.execute('PRAGMA quick_check').fetchone() != ('ok',):
             raise ValueError('Seed database did not pass read-only integrity checking')
     manifests = [json.loads(p.read_text(encoding='utf-8')) for p in
