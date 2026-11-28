@@ -413,6 +413,7 @@ class ExecutionProductionHistory(DTO):
     progress: ExecutionProgress | None
     operator_recorded: bool
     sensor_verified: bool
+    identity_version: NonnegativeInt = 0
 
 
 class ExecutionSummary(DatasetRequest):
@@ -431,6 +432,7 @@ class ExecutionSummary(DatasetRequest):
     operator: str
     note: str
     created_at: str
+    identity_version: NonnegativeInt = 0
 
 
 class ExecutionDetail(DTO):
@@ -441,6 +443,26 @@ class ExecutionDetail(DTO):
     remnants: list[Remnant]
     programs: list[ProductionProgram]
     output_sets: list[ExecutionParentOutputs]
+
+
+class OutputIdentityReplacement(DTO):
+    parent_remnant_id: Identifier
+    child_index: NonnegativeInt
+    remnant_id: Identifier | None = None
+
+
+class OutputIdentityCommand(DatasetRequest):
+    expected_version: NonnegativeInt
+    replacements: list[OutputIdentityReplacement] = Field(default_factory=list, max_length=1000)
+    operator: str = Field(min_length=1)
+    note: str = Field(min_length=1)
+
+
+class OutputIdentityEvidence(DatasetRequest):
+    execution_ref: Identifier
+    identity_version: NonnegativeInt
+    output_sets: list[ExecutionParentOutputs]
+    physical_inventory_changed: bool = False
 
 
 class Part(DTO):

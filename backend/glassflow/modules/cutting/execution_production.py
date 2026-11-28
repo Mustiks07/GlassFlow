@@ -13,6 +13,8 @@ from glassflow.contracts.cutting import (
     ExecutionProgress,
     ExecutionProgressRequest,
     ExecutionSummary,
+    OutputIdentityCommand,
+    OutputIdentityEvidence,
     Part,
     PlanProductionProgramRequest,
     PlanProductionReplayRequest,
@@ -30,6 +32,7 @@ from glassflow.core.uow import audit, canonical_hash, get_object, idempotent, wr
 
 from .conversion import to_assignment
 from .domain import PartSpec
+from .output_identities import check_output_names, reserve_output_identities, resolved_output_data
 from .outputs import physically_used_remnants, recorded_rectangles, validate_outputs
 from .production import build_program, production_alternative, replay_program
 from .service import CuttingError, CuttingService
@@ -50,6 +53,8 @@ def execution_geometry(session, data):
 
 
 def validate_execution_production(session, data, *, final=False):
+    data = resolved_output_data(session, data)
+    check_output_names(session, data)
     snapshot, placements = execution_geometry(session, data)
     service = CuttingService(session)
     programs = {p.remnant_id: p for p in [ProductionProgram.model_validate(p) for p in data.get("production_programs", [])]}
@@ -208,6 +213,8 @@ def attach_production(execution_ref: str, body: ExecutionProductionAttach, reque
                 "source_execution_ref": execution_ref, "execution_ref": derived_ref, "execution_version": 1}
             value["created_at"] = now()
             evidence = validate_execution_production(session, value)
+            value, _ = reserve_output_identities(session, value, body.operator, body.note, expected_version=0)
+            evidence = validate_execution_production(session, value)
             # cut_execution is immutable in SQLite. Append a derived evidence
             # artifact; never weaken that trigger to attach production data.
             session.add(ObjectRow(dataset_id=body.dataset_id, kind="cut_execution", id=derived_ref, version=1, data=value))
@@ -228,7 +235,8 @@ def record_progress(execution_ref: str, body: ExecutionProgressRequest, request:
             execution = get_object(session, body.dataset_id, "cut_execution", execution_ref)
             if not execution.data.get("production_recorded") or not execution.data.get("production_programs"):
                 raise AppError(409, "PROGRAM_REQUIRED", "Сначала подтвердите производственные программы.")
-            validate_execution_production(session, execution.data)
+            working, _ = reserve_output_identities(session, execution.data, body.operator, body.note)
+            validate_execution_production(session, working)
             row = session.get(ObjectRow, (body.dataset_id, "cut_execution_progress", execution_ref))
             version = row.version if row else 0
             if body.expected_version != version:
@@ -260,9 +268,12 @@ def record_progress(execution_ref: str, body: ExecutionProgressRequest, request:
 def production_history(execution_ref: str, dataset_id: str, request: Request):
     with request.app.state.session_factory() as session:
         row = get_object(session, dataset_id, "cut_execution", execution_ref)
+        data = resolved_output_data(session, row.data)
+        identities = session.get(ObjectRow, (dataset_id, "cut_output_identity_batch", execution_ref))
         progress = session.get(ObjectRow, (dataset_id, "cut_execution_progress", execution_ref))
         return {"execution_ref": execution_ref, "execution_version": row.version,
-            "programs": row.data.get("production_programs", []), "output_sets": row.data.get("output_sets", []),
+            "programs": data.get("production_programs", []), "output_sets": data.get("output_sets", []),
+            "identity_version": identities.version if identities else 0,
             "progress": None if progress is None else {"version": progress.version, **progress.data},
             "operator_recorded": True, "sensor_verified": False}
 
@@ -274,6 +285,7 @@ def execution_summary(session, row):
         MaterialUseRow.execution_ref == row.id))
     progress = session.get(ObjectRow, (row.dataset_id, "cut_execution_progress", row.id))
     derived = session.get(ObjectRow, (row.dataset_id, "cut_execution_production", row.id))
+    identities = session.get(ObjectRow, (row.dataset_id, "cut_output_identity_batch", row.id))
     if usage is not None:
         state = "consumed"
     elif derived is not None:
@@ -298,7 +310,8 @@ def execution_summary(session, row):
         source_execution_ref=data.get("source_execution_ref"),
         superseded_by_production_ref=derived.data["execution_ref"] if derived else None,
         progress=None if progress is None else {"version": progress.version, **progress.data},
-        material_use_id=usage.id if usage else None, state=state, operator=data["operator"], note=data["note"], created_at=created_at)
+        material_use_id=usage.id if usage else None, state=state, operator=data["operator"], note=data["note"], created_at=created_at,
+        identity_version=identities.version if identities else 0)
 
 
 @router.get("/cutting/executions", response_model=list[ExecutionSummary])
@@ -314,15 +327,40 @@ def list_executions(request: Request, dataset_id: str, subject_type: Literal["or
         summaries = [execution_summary(session, row) for row in session.scalars(query)]
         if not include_source_history:
             summaries = [s for s in summaries if s.state != "source_history"]
-        return sorted(summaries, key=lambda s: (s.created_at, s.execution_ref), reverse=True)[:limit]
+        priority = {"in_progress": 6, "ready_for_confirmation": 5, "prepared": 4,
+                    "recorded": 3, "stale": 2, "consumed": 1, "source_history": 0}
+        return sorted(summaries, key=lambda s: (priority[s.state], s.created_at, s.execution_ref), reverse=True)[:limit]
 
 
 @router.get("/cutting/executions/{execution_ref}", response_model=ExecutionDetail)
 def get_execution(request: Request, execution_ref: str, dataset_id: str):
     with request.app.state.session_factory() as session:
         row = get_object(session, dataset_id, "cut_execution", execution_ref)
+        data = resolved_output_data(session, row.data)
         service = CuttingService(session)
         return {"summary": execution_summary(session, row), "scope": row.data["scope"],
             "parts": row.data["parts"], "actual_plan": row.data["actual_plan"],
             "remnants": [service.get_remnant(dataset_id, rid) for rid in row.data["scope"]["remnant_versions"]],
-            "programs": row.data.get("production_programs", []), "output_sets": row.data.get("output_sets", [])}
+            "programs": data.get("production_programs", []), "output_sets": data.get("output_sets", [])}
+
+
+@router.post("/cutting/executions/{execution_ref}/output-identities", response_model=OutputIdentityEvidence)
+def correct_output_identities(execution_ref: str, body: OutputIdentityCommand, request: Request,
+                              idempotency_key: str | None = Header(None)):
+    with write_transaction(request.app.state.session_factory) as session:
+        def action():
+            execution = get_object(session, body.dataset_id, "cut_execution", execution_ref)
+            if session.scalar(select(MaterialUseRow.id).where(MaterialUseRow.dataset_id == body.dataset_id,
+                    MaterialUseRow.execution_ref == execution_ref)):
+                raise AppError(409, "EXECUTION_IMMUTABLE", "Учтённые физические выходы нельзя переименовать этой операцией.")
+            if not execution.data.get("production_recorded"):
+                raise AppError(422, "PRODUCTION_OUTPUTS_REQUIRED", "Сначала запишите фактический набор выходов.")
+            working, version = reserve_output_identities(session, execution.data, body.operator, body.note,
+                replacements=body.replacements, expected_version=body.expected_version)
+            audit(session, body.dataset_id, "cut.output_identity_corrected", execution_ref, request.state.correlation_id,
+                operator=body.operator, note=body.note, identity_version=version,
+                output_sets=working.get("output_sets", []), physical_inventory_changed=False)
+            return {"dataset_id": body.dataset_id, "execution_ref": execution_ref, "identity_version": version,
+                    "output_sets": working.get("output_sets", []), "physical_inventory_changed": False}
+        return idempotent(session, body.dataset_id, f"cut.output-identities:{execution_ref}", idempotency_key,
+                          body.model_dump(mode="json"), action)
