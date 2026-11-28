@@ -28,6 +28,7 @@ from glassflow.contracts.cutting import (
     ConsumeRequest,
     CutPlan,
     DecisionScenario,
+    DecisionScenarioSummary,
     DraftRequest,
     DraftResult,
     FindRequest,
@@ -42,6 +43,7 @@ from glassflow.contracts.cutting import (
     PlanLayout,
     PlanMargins,
     PlanSummary,
+    QualityCertificateEvidence,
     ReleaseRequest,
     Remnant,
     RemnantPage,
@@ -281,6 +283,12 @@ def decision_scenario(request: Request, scenario_id: str, dataset_id: str):
     return _run(request, lambda service: get_scenario(service.session, dataset_id, scenario_id), write=False)
 
 
+@router.get("/cutting/scenarios", response_model=list[DecisionScenarioSummary])
+def decision_scenarios(request: Request, dataset_id: str, limit: Annotated[int, Query(ge=1, le=100)] = 20):
+    from .scenarios import list_scenarios
+    return _run(request, lambda service: list_scenarios(service.session, dataset_id, limit), write=False)
+
+
 @router.post("/cutting/scenarios/{scenario_id}/confirm", response_model=DecisionScenario)
 def confirm_decision_scenario(request: Request, scenario_id: str, body: ScenarioConfirmRequest,
                               idempotency_key: IdempotencyKey = None):
@@ -304,7 +312,7 @@ def verify_area_certificate(request: Request, body: CertificateVerifyRequest):
         return _error(CuttingError(422, "INVALID_CERTIFICATE", str(exc)), str(uuid.uuid4()))
 
 
-@router.get("/plans/{plan_id}/quality-certificate")
+@router.get("/plans/{plan_id}/quality-certificate", response_model=QualityCertificateEvidence)
 def plan_quality_certificate(request: Request, plan_id: str, dataset_id: str,
                              revision: Annotated[int | None, Query(ge=0)] = None):
     from .proofs import create_certificate, verify_certificate

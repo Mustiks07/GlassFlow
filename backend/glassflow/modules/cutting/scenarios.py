@@ -14,6 +14,7 @@ from glassflow.contracts.cutting import (
     CommitPlan,
     CutPlan,
     DecisionScenario,
+    DecisionScenarioSummary,
     DecisionSnapshot,
     ScenarioAlternative,
     ScenarioConfirmRequest,
@@ -372,6 +373,15 @@ def get_scenario(session, dataset_id, scenario_id):
         if fresh is None or fresh["snapshot"] != row.data["capture"]["snapshot"]:
             scenario.state = "stale"  # Read model only; history is not rewritten.
     return scenario
+
+
+def list_scenarios(session, dataset_id, limit=20):
+    rows = session.scalars(select(ObjectRow).where(ObjectRow.dataset_id == dataset_id,
+        ObjectRow.kind == "decision_scenario").order_by(
+            ObjectRow.data["scenario"]["created_at"].as_string().desc()).limit(limit)).all()
+    scenarios = [get_scenario(session, dataset_id, row.id) for row in rows]
+    return [DecisionScenarioSummary(dataset_id=dataset_id, scenario_id=s.scenario_id, version=s.version,
+        state=s.state, profile=s.snapshot.profile, strategies=s.request.strategies, created_at=s.created_at) for s in scenarios]
 
 
 def confirm_scenario(session, scenario_id, body: ScenarioConfirmRequest):

@@ -169,6 +169,11 @@ class AreaProofReport(DTO):
     scope_ru: str
 
 
+class QualityCertificateEvidence(DTO):
+    certificate: AreaCertificate
+    report: AreaProofReport
+
+
 class CertificateVerifyRequest(DatasetRequest):
     certificate: AreaCertificate
     base_plan_id: str | None = None
@@ -243,6 +248,15 @@ class DecisionScenario(DatasetRequest):
     created_at: str
 
 
+class DecisionScenarioSummary(DatasetRequest):
+    scenario_id: str
+    version: NonnegativeInt
+    state: Literal["ready", "stale", "confirmed"]
+    profile: Literal["actual", "operator_interval_lower"]
+    strategies: list[ScenarioStrategy]
+    created_at: str
+
+
 class ScenarioConfirmRequest(DatasetRequest):
     expected_version: NonnegativeInt
     candidate_id: Identifier
@@ -290,7 +304,7 @@ class ProductionReplayRequest(ProductionProgramRequest):
 
 class ExecutionParentOutputs(DTO):
     remnant_id: Identifier
-    children: list[ChildRemnant] = Field(min_length=1)
+    children: list[ChildRemnant] = Field(min_length=0)
 
 
 class ExecutionProductionAttach(DatasetRequest):
