@@ -194,3 +194,78 @@ def test_single_catalogue_candidate_can_be_priced_conditionally_but_needs_select
     assert "12 000" in result.answer and "11 000" in result.answer
     weak = engine.respond("Сколько стоит крепление Космопульт?")
     assert weak.status == "clarification" and "₸" not in weak.answer
+
+@pytest.mark.parametrize(("phrase", "expected"), [
+    ("пара одинаковых деталей", 2), ("две пары одинаковых изделий", 4), ("3 пары одинаковых деталей", 6),
+    ("дюжина таких же деталей", 12), ("три дюжины одинаковых штук", 36),
+    ("обе прозрачные детали", 2), ("нужно всё-таки две точно такие же", 2),
+])
+def test_collective_and_anaphoric_counts(phrase, expected):
+    assert extract(phrase).quantity == expected
+
+
+@pytest.mark.parametrize("phrase", [
+    "то ли одна, то ли три штуки", "либо семь, либо девять деталей",
+    "примерно пара одинаковых листов", "возможно три таких же", "несколько одинаковых стекол",
+])
+def test_uncertainty_does_not_select_last_count(phrase):
+    data = extract(phrase)
+    assert data.invalid_quantity and data.quantity is None
+
+
+def test_quantity_clarification_invalidates_old_draft_and_keeps_other_details(client, imported):
+    scope = dict(dataset_id=imported["dataset_id"], kb_version=imported["kb_version"], allow_ai=False)
+    def say(text):
+        response = client.post("/api/v1/assistant/turns", json=scope | {"text": text})
+        response.raise_for_status()
+        return response.json()
+    first = say("Стекло 6 мм прозрачное. Пара одинаковых деталей 568×325 мм, без кромки, посчитайте за обе.")
+    draft = first["quote"]
+    assert draft and draft["quantity"] == 2 and draft["total_tg"] == "2953.60"
+    scope["conversation_id"] = first["conversation_id"]
+    path = "/api/v1/quotes/" + draft["quote_id"]
+    unsure = say("Поправка: то ли одна, то ли три штуки.")
+    assert unsure["quote"] is None and "quantity" in unsure["card"]["missing_parameters"]
+    assert unsure["card"]["catalog_product_id"] == draft["catalog_product_id"]
+    old = client.get(path, params={"dataset_id": scope["dataset_id"]}).json()
+    assert old["status"] == "superseded"
+    confirm = dict(dataset_id=scope["dataset_id"], expected_revision=draft["revision"], confirmed_by="oracle")
+    assert client.post(path + "/confirm", json=confirm).status_code == 409
+    fixed = say("Нужно всё-таки две точно такие же")["quote"]
+    assert fixed and fixed["quote_id"] == draft["quote_id"] and fixed["revision"] == draft["revision"] + 1
+    assert fixed["catalog_product_id"] == draft["catalog_product_id"] and fixed["dimensions"] == draft["dimensions"]
+    assert fixed["quantity"] == 2 and fixed["total_tg"] == "2953.60"
+    assert client.post(path + "/confirm", json=confirm | {"expected_revision":fixed["revision"]}).status_code == 200
+
+def test_changed_kb_qa_uses_requested_unit_batch_and_itemized_total(client, uploads):
+    transformed = []
+    for filename, content in uploads:
+        if filename == "ksm_knowledge_base.json":
+            doc = json.loads(content)
+            rates = {"Стекло 4 мм прозрачное": (4535, None), "Стекло 6 мм прозрачное": (8037, None),
+                     "Стекло серое 8 мм": (20102, 90102)}
+            for index, product in enumerate(doc["товары"]):
+                product["id"] = "release-qa-" + str(index)
+                if product["название"] in rates:
+                    product["цена_за_м2_тг"], product["цена_листа_тг"] = rates[product["название"]]
+            content = json.dumps(doc, ensure_ascii=False).encode()
+        transformed.append((filename, content))
+    imported = import_dataset(client, transformed)
+    scope = dict(dataset_id=imported["dataset_id"], kb_version=imported["kb_version"])
+    cut = "Пятьдесят две штуки из материала «Стекло 6 мм прозрачное», каждая 724×456 мм. Посчитайте вместе, кромка не нужна."
+    basket = ("Первый товар — Стекло 4 мм прозрачное 527×318 мм, две детали. Второй — Стекло 6 мм прозрачное "
+              "724×456 мм, три детали. Нужна общая смета, края не трогать.")
+    sheet = "По какой цене за один лист со склада по каталогу: Стекло серое 8 мм?"
+    inputs = [
+        ("Бронзовое стекло 8 мм, сообщите ставку на один квадратный метр.", "90000 тг", "ERROR", "20000"),
+        (cut, "137975.10 тг", "OK", None), (cut, "2653.37 тг", "ERROR", "137975.10"),
+        (basket, "9480.11 тг", "OK", None), (basket, "10000 тг", "ERROR", "9480.11"),
+        (sheet, "90102 тг", "OK", None), (sheet, "20102 тг", "ERROR", "90102"),
+    ]
+    rows = [dict(id=f"regression-{i}", client=question, manager=answer) for i, (question, answer, _, _) in enumerate(inputs)]
+    batch = client.post("/api/v1/quality/batch", json=scope | {"dialogs": rows}).json()["verdicts"]
+    for (_,_,verdict,correct), row, result in zip(inputs, rows, batch):
+        single = client.post("/api/v1/quality/check", json=scope | row).json()
+        assert single == result
+        assert (result["verdict"], result["correct"]) == (verdict, correct), (row, result)
+        assert all(e["record_id"].startswith("release-qa-") for e in result["evidence"])

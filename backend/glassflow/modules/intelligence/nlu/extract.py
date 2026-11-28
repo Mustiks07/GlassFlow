@@ -29,6 +29,16 @@ _THRESHOLD = re.compile(r"\bот\s+(\d+)\s*(?:шт|штук)|\bопт(?:ом|о�
 _THICKNESS = re.compile(r"(?<![\dx.,])(\d{1,2})\s*-?\s*(?:мм|миллиметр\w*)\b")
 
 
+def unit_price_basis(text: str) -> str | None:
+    """A named denominator is a unit rate even when the reply gives a bare amount."""
+    one = r"(?:(?:1|один|одного)\s+)?"
+    if re.search(rf"\b(?:за|на)\s+{one}(?:м2\b|кв\.?\s*м\b|квадрат(?:н\w*\s+метр\w*)?\b|метр\w* квадратн\w*)", text):
+        return "per_m2"
+    if re.search(rf"\b(?:за|на)\s+{one}(?:цел\w*\s+)?лист\b|\b(?:цен\w*|стоимость|ставк\w*)\s+(?:одного |целого )?листа\b", text):
+        return "per_sheet"
+    return None
+
+
 @dataclass(frozen=True)
 class DimensionsProposal:
     length_mm: int
@@ -180,7 +190,7 @@ _MODIFIER = re.compile(
 _KNOWN_MODIFIER = re.compile(
     r"^(?:(?:евро[- ]?)?кромк|обработк\w* (?:кромк|по)|всех сторон|всем сторонам|"
     r"размер|толщин|количеств|учетом|расчет|цен|эти[мх]|таки[мх]|половин|четверт|"
-    r"каталог|прайс|подтвержден|менеджер|оплат|самовывоз|налич|розниц|скидк|сайт|порога|периметр)"
+    r"каталог|прайс|подтвержден|менеджер|оплат|самовывоз|налич|розниц|скидк|сайт|порога|периметр|склада\b)"
 )
 
 
@@ -256,7 +266,7 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
 
     result.thickness_mm = {int(t) for t in _THICKNESS.findall(re.sub(r"\d+(?:x\d+)+", " ", value))}
 
-    if re.search(r"без (?:обработки|кромки)", value):
+    if re.search(r"без (?:обработки|кромки)|\b(?:кромк\w*|края|обработк\w*)\s+не\s+(?:нужн\w*|надо|требу\w*|дела\w*|трога\w*|обрабатыва\w*)", value):
         result.processing_negated = True
     elif re.search(r"кромк", value):
         result.processing = "euro_edge"
@@ -283,6 +293,7 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
         result.price_basis = "per_sheet"
     elif re.search(r"за (?:квадратн\w* метр|кв\.? ?м|м2|м²|квадрат)|по цене за м|за 1 м|за метр квадратн", value):
         result.price_basis = "per_m2"
+    result.price_basis = unit_price_basis(value) or result.price_basis
     if re.search(r"в розниц|розничн", value) or result.tier_inquiry:
         result.intents.add("tier_prices")
 

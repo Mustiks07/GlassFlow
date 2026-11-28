@@ -23,15 +23,19 @@ _FORMS = {
 }
 _VALUES = {word: value for value, forms in _FORMS.items() for word in forms.split()}
 _SCALE = {"тысяча", "тысячи", "тысяч", "тысячу"}
-_INEXACT = "полтора полторы дюжина десятка десятков десяток половина половину треть четверть четверти несколько пара пару пары пар приблизительно примерно около минимум максимум".split()
-_PART = "|".join(sorted(_VALUES.keys() | _SCALE | set(_INEXACT), key=len, reverse=True))
+_GROUP = {word: size for size, forms in ((2, "пара пару пары пар"), (12, "дюжина дюжину дюжины дюжин"))
+          for word in forms.split()}
+_BOTH = {"оба", "обе", "обоих", "обеих"}
+_INEXACT = "полтора полторы десятка десятков десяток половина половину треть четверть четверти несколько приблизительно примерно около минимум максимум".split()
+_PART = "|".join(sorted(_VALUES.keys() | _SCALE | _GROUP.keys() | _BOTH | set(_INEXACT), key=len, reverse=True))
 _WORD = rf"(?:{_PART})(?![а-я])"
 _WORDS = rf"{_WORD}(?:\s+{_WORD})*"
 _DIGITS = r"(?:\(\s*)?(?:[+\-−]\s*)?\d[\d.,/e+\-− ()]*"
-_ATOM = rf"(?:{_WORDS}|{_DIGITS})"
-_EXPR = rf"(?:(?:от|до|по|не менее|не более|не|минус|около|примерно)\s+)?{_ATOM}(?:\s*(?:до|или|либо|с половиной|с четвертью|[-–])\s*(?:{_ATOM})?)?"
-_NOUN = r"(?:таких же|такие же|шт\b\.?|штук\w*|штуч\w*|детал\w*|лист(?:а|ов)?\b|изделий|изделия|зеркал(?:а|о)?\b|стек(?:ол|ла|ло)\b|полок)"
-_ADJ = r"(?:обычн\w*|прозрачн\w*|сер\w*|бронзов\w*|кален\w*|закален\w*|рифлен\w*|зеркальн\w*|черн\w*|бел\w*|матов\w*|тонированн\w*)"
+_GROUP_WORD = "|".join(sorted(_GROUP, key=len, reverse=True))
+_ATOM = rf"(?:{_WORDS}|{_DIGITS}\s+(?:{_GROUP_WORD})\b|{_DIGITS})"
+_EXPR = rf"(?:(?:от|до|по|не менее|не более|не|минус|около|примерно|ориентировочно|возможно|то ли|либо|или)\s+)?{_ATOM}(?:\s*,?\s*(?:до|или|либо|то ли|с половиной|с четвертью|[-–])\s*(?:{_ATOM})?)?"
+_NOUN = r"(?:(?:(?:точно|совершенно|абсолютно)\s+)?таки[ех] же|шт\b\.?|штук\w*|штуч\w*|детал\w*|лист(?:а|ов)?\b|издели[йяе]|зеркал(?:а|о)?\b|стек(?:ол|ла|ло)\b|полок)"
+_ADJ = r"(?:одинаков\w*|идентичн\w*|аналогичн\w*|обычн\w*|прозрачн\w*|сер\w*|бронзов\w*|кален\w*|закален\w*|рифлен\w*|зеркальн\w*|черн\w*|бел\w*|матов\w*|тонированн\w*)"
 _START = r"(?:(?<![\w.,/+\-−])|(?<=[a-zа-я][.,]))"
 _COUNT = re.compile(rf"{_START}(?P<amount>{_EXPR})\s*(?:{_ADJ}\s+){{0,4}}{_NOUN}")
 _EXPLICIT = re.compile(rf"\b(?:в количестве|количеств\w*|кол-?во)\s*[:=]?\s*(?P<amount>{_EXPR}|[^\s,;.?!]+)")
@@ -67,6 +71,11 @@ def quantity_value(raw: str) -> Decimal:
         except InvalidOperation:
             return Decimal(0)
     tokens = token.split()
+    if token in _BOTH:
+        return Decimal(2)
+    if tokens and tokens[-1] in _GROUP:
+        groups = quantity_value(" ".join(tokens[:-1])) if len(tokens) > 1 else 1
+        return Decimal(groups) * _GROUP[tokens[-1]]
     scales = [index for index, word in enumerate(tokens) if word in _SCALE]
     if not scales:
         return Decimal(_under_thousand(tokens) or 0)
@@ -97,8 +106,6 @@ def count_in_text(value: str, product_name: str = "") -> tuple[int | None, str |
         count = quantity_value(raw)
         if raw.startswith("от ") and re.search(r"\bдо\b", value[m.end():m.end() + 12]):
             count = Decimal(0)
-        if raw in {"пара", "пару"} and re.search(r"\b(?:штук|шт\b|детал|лист|стек|зеркал)", m.group()):
-            count = Decimal(2)
         spans[start] = (m.end(), str(m.group()).strip(), count)
     if not spans:
         return None, None, None

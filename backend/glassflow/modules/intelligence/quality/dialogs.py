@@ -26,7 +26,7 @@ from ..catalog.identity import lookup_identity
 from ..catalog.kb import KnowledgeBase, Product
 from ..catalog.matching import UNSUPPORTED_IDENTIFIERS, match_products
 from ..catalog.text import normalize
-from ..nlu.extract import extract, unpriced_services_for
+from ..nlu.extract import extract, unit_price_basis, unpriced_services_for
 from ..nlu.lines import order_lines
 from ..nlu.quantities import count_in_text
 from ..pricing import calculate, pricing_input_for
@@ -186,7 +186,7 @@ def _references(kb: KnowledgeBase, product: Product, client: str, manager: str) 
             values["piece"] = None if blocked else calculate(kb, replace(request, quantity=1)).total
             evidence["piece"] = ev_total
     bulk_context = ex.tier_inquiry or bool(re.search(r"от\s+\d+\s*(?:шт|штук)|оптом", normalize(manager)))
-    unit_question = bool(re.search(r"за (?:1 |одну? )?(?:м2|квадрат|кв\.?\s*м)|за лист", ex.text))
+    unit_question = unit_price_basis(ex.text) is not None
     if product.is_hardware and (piece_question or not total_requested):
         bulk = product.price("bulk_unit")
         use_bulk = (ex.tier_inquiry or (ex.quantity and bulk and bulk.minimum_quantity and ex.quantity >= bulk.minimum_quantity))
