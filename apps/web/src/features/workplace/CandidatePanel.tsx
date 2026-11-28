@@ -13,6 +13,7 @@ import { isMutable } from '../shell/dataset';
 import type { components } from '../../../../../packages/contracts/schema';
 import { MaterialThumb } from '../../ui/MaterialThumb';
 import { href } from '../../state/router';
+const candidateKey=(candidate:Candidate)=>`${candidate.remnant_id}:${candidate.x_mm}:${candidate.y_mm}:${candidate.rot}`;
 
 /**
  * Candidate remnant for the current quote + explicit confirmation.
@@ -126,7 +127,7 @@ export function CandidatePanel({
     },
   });
 
-  const chosen = list.find(item => item.remnant_id === selectedId) ?? list[0] ?? null;
+  const chosen = list.find(item => candidateKey(item) === selectedId) ?? list[0] ?? null;
   const remnantOf = (candidate: Candidate): Remnant | undefined => remnants.data?.find(item => item.remnant_id === candidate.remnant_id);
 
   let body;
@@ -175,9 +176,9 @@ export function CandidatePanel({
             const remnant = remnantOf(candidate);
             const location = parseLocation(candidate.location_raw);
             return (
-              <li key={candidate.remnant_id}>
-                <label className={`candidate${chosen?.remnant_id === candidate.remnant_id ? ' selected' : ''}`}>
-                  <input type="radio" name="candidate" checked={chosen?.remnant_id === candidate.remnant_id} onChange={() => setSelectedId(candidate.remnant_id)} />
+              <li key={candidateKey(candidate)}>
+                <label className={`candidate${chosen && candidateKey(chosen)===candidateKey(candidate) ? ' selected' : ''}`}>
+                  <input type="radio" name="candidate" checked={Boolean(chosen && candidateKey(chosen)===candidateKey(candidate))} onChange={() => setSelectedId(candidateKey(candidate))} />
                   <MaterialThumb material={quote?.product_name} />
                   <span>
                     <strong className="mono">{candidate.remnant_id}</strong>
