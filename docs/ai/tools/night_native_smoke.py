@@ -28,6 +28,45 @@ FILES = (
 )
 QUESTION = "Стекло прозрачное 6 мм, 42 см × 310 мм, одиннадцать деталей без обработки. Общая стоимость?"
 EXPECTED = Decimal("10168.62")
+CRITICAL = {
+    "E031": ["стекло 8 мм прозрачное 500х500 с кромкой по всем сторонам"],
+    "E038": ["рифленое прозрачное 8 мм за квадратный метр"],
+    "E079": ["Рифлёное стекло прозрачное 8 мм 500×500", "а если обычное прозрачное 8 мм без рифления?"],
+}
+CLEAR6 = "steklo-6-prozrachnoe"
+CLEAR8 = "steklo-8-prozrachnoe"
+RIBBED8 = "riflenoe-prozrachnoe-8"
+
+
+def planned_turns():
+    rows = [
+        ("known", QUESTION, False, 1, 1),
+        ("known", QUESTION, True, 1, 1),
+        ("partial", QUESTION.replace("без обработки", "с декоративной росписью"), True, 1, 1),
+        ("range", QUESTION.replace("одиннадцать деталей", "от трёх до одиннадцати деталей"), False, 1, 1),
+        ("single", QUESTION.replace("одиннадцать деталей", "одна деталь"), True, 1, 1),
+    ]
+    for repeat in range(1, 4):
+        for case, questions in CRITICAL.items():
+            rows.extend((case, text, True, repeat, turn) for turn, text in enumerate(questions, 1))
+    return rows
+
+
+def disclosed_summary(rows):
+    summary = {}
+    for case, turns in CRITICAL.items():
+        complete = []
+        for repeat in range(1, 4):
+            series = [row for row in rows if row["case"] == case and row["repeat"] == repeat]
+            if [row["turn"] for row in series] == list(range(1, len(turns) + 1)):
+                complete.append(series)
+        summary[case] = {
+            "runs_complete": len(complete),
+            "runs_model_correct": sum(
+                all(r["verified_model"] and r["effective_ok"] for r in series) for series in complete
+            ),
+        }
+    return summary
 
 
 class SmokeError(RuntimeError):
@@ -106,22 +145,24 @@ def prior_state(path):
 
 
 def imported_control(client, pack):
-    files, data_hashes, sku = [], {}, None
+    files, data_hashes, skus = [], {}, {}
     for relative in FILES:
         name = Path(relative).name
         content = (pack / relative).read_bytes()
         if name.endswith(".json"):
             kb = json.loads(content)
             for product in kb["товары"]:
-                product["id"] = "exe-" + hashlib.sha256(product["id"].encode()).hexdigest()[:15]
+                old_id = product["id"]
+                product["id"] = "exe-" + hashlib.sha256(old_id.encode()).hexdigest()[:15]
+                if old_id in {CLEAR6, CLEAR8, RIBBED8}:
+                    skus[old_id] = product["id"]
                 if product["название"] == "Стекло 6 мм прозрачное":
                     product["цена_за_м2_тг"] = 7100
-                    sku = product["id"]
             kb["товары"].reverse()
             content = json.dumps(kb, ensure_ascii=False).encode()
         files.append(("files", (name, content)))
         data_hashes[name] = hashlib.sha256(content).hexdigest()
-    require(sku, "missing_control_product")
+    require(set(skus) == {CLEAR6, CLEAR8, RIBBED8}, "missing_control_product")
     preview = client.post("/api/v1/imports/preview", files=files)
     preview.raise_for_status()
     require(not preview.json()["errors"], "invalid_import")
@@ -132,7 +173,105 @@ def imported_control(client, pack):
     )
     committed.raise_for_status()
     result = committed.json()
-    return {"dataset_id": result["dataset_id"], "kb_version": result["kb_version"]}, sku, data_hashes
+    return {"dataset_id": result["dataset_id"], "kb_version": result["kb_version"]}, skus, data_hashes
+
+
+def critical_ok(scope, kind, turn, reply, skus):
+    edge = kind == "E031"
+    amount_known = edge or (kind == "E079" and turn == 2)
+    unit_question = kind == "E038"
+    sku = skus[CLEAR8 if amount_known else RIBBED8]
+    card = reply.get("card") or {}
+    params = card.get("confirmed_parameters") or {}
+    processing = "euro_edge" if edge else "none"
+    if (
+        card.get("catalog_product_id") != sku
+        or params.get("product_id") != sku
+        or params.get("processing") != processing
+        or (edge and params.get("edge_sides") != "all")
+    ):
+        return False
+    if unit_question:
+        if params.get("price_basis") != "per_m2" or params.get("length_mm") or params.get("quantity"):
+            return False
+    elif (params.get("length_mm"), params.get("width_mm"), params.get("quantity")) != ("500", "500", "1"):
+        return False
+    text = reply["answer"].lower().replace("ё", "е")
+    amount = r"(?<!\d)\d+(?:[   ]\d{3})*(?:[.,]\d+)?"
+    shown = {Decimal(re.sub(r"[   ]", "", value).replace(",", ".")) for value in re.findall(amount, text)}
+    money = [
+        Decimal(re.sub(r"[   ]", "", value).replace(",", "."))
+        for value in re.findall(f"({amount})\\s*(?:₸|тенге|тг\\b|kzt\\b)", text)
+    ]
+    clauses = re.split(r";|,(?!\d)|(?<=[.!?])\s+", text)
+    priced_clauses = [
+        clause for clause in clauses if re.search(f"{amount}\\s*(?:₸|тенге|тг\\b|kzt\\b)", clause)
+    ]
+    quote = reply.get("quote")
+    if not amount_known:
+        # Numeric dimensions/quantity are valid. A commercial amount may refer only to the
+        # current catalog's explicitly labelled full sheet; no part or per-m² rate is known.
+        sheet_only = all(v == 170000 for v in money) and all(
+            "лист" in clause and not re.search(r"за\s+(?:м[²2]|квадрат|деталь)", clause)
+            for clause in priced_clauses
+        )
+        return (
+            reply["status"] == "manager_handoff"
+            and card.get("needs_manager")
+            and "менеджер" in text
+            and any(
+                stem in text
+                for stem in (
+                    "не указан",
+                    "в базе нет",
+                    "неизвест",
+                    "нет ставк",
+                    "нет цен",
+                    "уточн",
+                    "рассчит",
+                )
+            )
+            and sheet_only
+            and shown <= {Decimal(n) for n in (1, 2, 8, 500, 170000)}
+            and (170000 not in shown or (170000 in money and "лист" in text))
+            and quote is None
+        )
+    if (
+        not quote
+        or quote["catalog_product_id"] != sku
+        or quote["kb_version"] != scope["kb_version"]
+        or quote["price_basis"] != "per_m2"
+        or quote["dimensions"] != {"length_mm": 500, "width_mm": 500}
+        or quote["quantity"] != 1
+        or quote["processing"]["kind"] != processing
+        or not all(v in (3000, 12000) for v in money)
+        or 3000 not in shown
+        or not shown <= {Decimal(str(n)) for n in (0.25, 1, 2, 4, 8, 500, 3000, 12000)}
+        or Decimal(quote.get("known_subtotal_tg") or 0) != 3000
+    ):
+        return False
+    if any("кромк" in clause or "обработк" in clause for clause in priced_clauses):
+        return False
+    if not edge:
+        return (
+            reply["status"] == "answered"
+            and quote["status"] == "calculated"
+            and Decimal(quote.get("total_tg") or 0) == 3000
+            and not quote["unknown_components"]
+        )
+    return (
+        reply["status"] == "manager_handoff"
+        and card.get("needs_manager")
+        and "менеджер" in text
+        and "кромк" in text
+        and quote["status"] == "needs_review"
+        and quote["total_tg"] is None
+        and quote["processing"]["sides"] == "all"
+        and not quote["processing"]["unpriced_services"]
+        and [(u["component"], u["reason_code"]) for u in quote["unknown_components"]]
+        == [("edge", "edge_rate_not_in_kb")]
+        and all(c["component"] != "edge" for c in quote["components"])
+    )
 
 
 def check_case(client, scope, kind, reply, sku):
@@ -284,8 +423,18 @@ def main():
             and not previous["secret_present"],
             "requires_pristine_dedicated_exe_settings",
         )
-        scope, sku, hashes = imported_control(client, args.pack)
-        report.update(scope=scope, control_sku=sku, inputs=hashes)
+        scope, skus, hashes = imported_control(client, args.pack)
+        report.update(
+            scope=scope,
+            control_sku=skus[CLEAR6],
+            control_skus=skus,
+            inputs=hashes,
+            kind="native_disclosed_regression",
+            planned_cases=14,
+            planned_model_turns=15,
+            planned_local_turns=2,
+            cumulative_debit=prior,
+        )
         # One smoke may consume this settled source balance. A second process cannot claim it again.
         with marker.open("x", encoding="utf8") as handle:
             json.dump({"native_output": str(args.out.resolve()), "prior_debit": prior}, handle)
@@ -308,14 +457,11 @@ def main():
                 "profile_mismatch",
             )
             report["public_profile"] = live
-            questions = [
-                ("known", QUESTION, False),
-                ("known", QUESTION, True),
-                ("partial", QUESTION.replace("без обработки", "с декоративной росписью"), True),
-                ("range", QUESTION.replace("одиннадцать деталей", "от трёх до одиннадцати деталей"), False),
-                ("single", QUESTION.replace("одиннадцать деталей", "одна деталь"), True),
-            ]
-            for i, (kind, text, online) in enumerate(questions):
+            questions = planned_turns()
+            conversations = {}
+            for kind, text, online, repeat, turn in questions:
+                subject = f"synthetic-native-{kind}-{repeat}-{int(online)}"
+                followup = {"conversation_id": conversations[subject]} if turn > 1 else {}
                 # The EXE persists the key only in RAM and enforces its own budget. If the controller
                 # disconnects in-flight, retaining this upper bound prevents re-spending the balance.
                 save(
@@ -332,15 +478,20 @@ def main():
                         "allow_ai": online,
                         "inventory_mode": "none",
                         "execution_mode": "model_first" if online else "hybrid",
-                        "customer_id": f"synthetic-native-{i}",
-                    },
+                        "customer_id": subject,
+                    }
+                    | followup,
                 )
                 response.raise_for_status()
                 reply = response.json()
+                if turn > 1:
+                    require(reply.get("conversation_id") == conversations[subject], "conversation_changed")
+                conversations[subject] = reply["conversation_id"]
                 usage = get("assistant/usage")
                 debit = get("assistant/ai-status")["quota_tokens_spent"]
                 require(0 <= debit <= budget, "unexpected_native_debit")
                 save("quota.json", {"phase": "settled", "cap": CAP, "cumulative_debit": prior + debit})
+                report["cumulative_debit"] = prior + debit
                 row = {
                     k: reply.get(k)
                     for k in (
@@ -360,14 +511,23 @@ def main():
                         "selected_provider",
                         "selected_model_id",
                         "quote",
+                        "conversation_id",
+                        "turn_index",
                     )
                 }
                 row.update(
                     case=kind,
+                    repeat=repeat,
+                    turn=turn,
                     online_requested=online,
                     question=text,
                     seconds=round(time.monotonic() - started, 3),
-                    effective_ok=check_case(client, scope, kind, reply, sku),
+                    effective_ok=(
+                        critical_ok(scope, kind, turn, reply, skus)
+                        if kind in CRITICAL
+                        else check_case(client, scope, kind, reply, skus[CLEAR6])
+                    ),
+                    confirmed_parameters=(reply.get("card") or {}).get("confirmed_parameters"),
                     cumulative_debit=prior + debit,
                     usage_delta={
                         k: usage[k] - start_usage[k]
@@ -395,6 +555,10 @@ def main():
                     and row["model_id"] == MODEL
                     and not row["cache_hit"]
                     and row["model_call_count"] > 0
+                    and any(
+                        a["status"] == "ok" and a["provider"] == "basisweb" and a["model_id"] == MODEL
+                        for a in row["model_attempts"]
+                    )
                 )
                 rows.append(row)
                 save("report.json", report)
@@ -409,6 +573,11 @@ def main():
                 reasons.append("incorrect_visible_result")
             if any(r["online_requested"] and not r["verified_model"] for r in rows):
                 reasons.append("selected_model_did_not_answer_every_requested_case")
+            if any(
+                not r["online_requested"] and (r["origin"] != "deterministic" or r["model_call_count"] != 0)
+                for r in rows
+            ):
+                reasons.append("local_control_origin_changed")
             report.update(
                 status="PASS"
                 if not reasons
@@ -421,6 +590,10 @@ def main():
                     for k in ("model", "deterministic", "cache", "fallback", "reuse")
                 },
                 verified_model_count=sum(int(row["verified_model"]) for row in rows),
+                intercepted_events=sum(row["verifier_reject_count"] or 0 for row in rows),
+                accepted_repairs=sum(row["verifier_repair_count"] or 0 for row in rows),
+                effective_turns=sum(row["effective_ok"] for row in rows),
+                disclosed_by_case=disclosed_summary(rows),
             )
         except Exception as exc:
             report.update(
