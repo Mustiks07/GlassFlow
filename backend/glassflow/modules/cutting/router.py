@@ -18,6 +18,7 @@ from sqlalchemy.exc import OperationalError
 
 from glassflow.contracts.common import ApiError
 from glassflow.contracts.cutting import (
+    AreaProofReport,
     AuditEvent,
     Candidates,
     CertificateVerifyRequest,
@@ -42,6 +43,7 @@ from glassflow.contracts.cutting import (
     PlanLayout,
     PlanMargins,
     PlanSummary,
+    QualityCertificateEvidence,
     ReleaseRequest,
     Remnant,
     RemnantPage,
@@ -290,7 +292,7 @@ def confirm_decision_scenario(request: Request, scenario_id: str, body: Scenario
         lambda: confirm_scenario(s.session, scenario_id, body)), write=True)
 
 
-@router.post("/cutting/certificates/verify")
+@router.post("/cutting/certificates/verify", response_model=AreaProofReport)
 def verify_area_certificate(request: Request, body: CertificateVerifyRequest):
     from .proofs import verify_certificate
 
@@ -304,7 +306,7 @@ def verify_area_certificate(request: Request, body: CertificateVerifyRequest):
         return _error(CuttingError(422, "INVALID_CERTIFICATE", str(exc)), str(uuid.uuid4()))
 
 
-@router.get("/plans/{plan_id}/quality-certificate")
+@router.get("/plans/{plan_id}/quality-certificate", response_model=QualityCertificateEvidence)
 def plan_quality_certificate(request: Request, plan_id: str, dataset_id: str,
                              revision: Annotated[int | None, Query(ge=0)] = None):
     from .proofs import create_certificate, verify_certificate

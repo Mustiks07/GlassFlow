@@ -731,3 +731,8 @@ class ScarcityResult(DatasetRequest):
     plan_revision: int | None = None
     baseline_order_preserved: bool = True
     pending_basis: str = 'uncovered_parts_of_selected_plan_or_imported_orders_without_plan'
+
+
+class QualityCertificateEvidence(DTO):
+    certificate: AreaCertificate
+    report: AreaProofReport
