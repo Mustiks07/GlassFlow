@@ -94,9 +94,16 @@ def confirm(session, body, services, correlation):
     if old:
         return old.data  # Semantic replay across keys; never calls C2 a second time.
     subject, assessment = assess(session, body, services)
+    unused = set(assessment.unused_remnant_ids)
+    if (len(set(body.return_untouched_remnants)) != len(body.return_untouched_remnants)
+            or set(body.return_untouched_remnants) != unused
+            or (unused and not body.untouched_return_confirmed)):
+        raise AppError(422, "UNUSED_REMNANTS_RECHECK_REQUIRED",
+                       "Проверьте все неиспользованные куски и явно подтвердите их возврат без обработки.",
+                       conflicts=sorted(unused))
     if ((assessment.planned_area_mm2 != assessment.actual_area_mm2
             or Decimal(assessment.planned_material_value_tg) != Decimal(assessment.actual_material_value_tg))
-            and not body.discrepancy_reason.strip()):
+            or assessment.requested_geometry_difference_part_ids or unused) and not body.discrepancy_reason.strip():
         raise AppError(422, "MATERIAL_DISCREPANCY_REASON_REQUIRED", "Объясните отличие фактического использования от плана.")
     usage_id = uid()
     try:
@@ -106,6 +113,8 @@ def confirm(session, body, services, correlation):
         raise AppError(409, "MATERIAL_RECEIPT_INVALID", "C2 не подтвердил полное списание.") from None
     if (receipt.assessment != assessment or receipt.confirmation_id != usage_id
             or set(receipt.post_remnant_versions) != set(assessment.scope.remnant_versions)
+            or set(receipt.released_unused_remnant_ids) != unused
+            or receipt.reservation_state != ("consumed_with_returns" if unused else "consumed")
             or any(receipt.post_remnant_versions[rid] <= version for rid, version in assessment.scope.remnant_versions.items())):
         raise AppError(409, "MATERIAL_RECEIPT_MISMATCH", "Подтверждение не совпадает с проверенным исполнением.")
     if session.scalar(select(MaterialUseRow).where(MaterialUseRow.dataset_id == body.dataset_id,
@@ -114,7 +123,7 @@ def confirm(session, body, services, correlation):
     receipt_hash = canonical_hash(receipt.model_dump(mode="json"))
     record = MaterialUseRecord(dataset_id=body.dataset_id, usage_id=usage_id, receipt=receipt,
         operator=body.operator, note=body.note, discrepancy_reason=body.discrepancy_reason,
-        created_at=now(), receipt_hash=receipt_hash)
+        created_at=now(), receipt_hash=receipt_hash, untouched_return_confirmed=bool(unused))
     data = record.model_dump(mode="json")
     scope = assessment.scope
     session.add(MaterialUseRow(id=usage_id, dataset_id=body.dataset_id, subject_type=body.subject_type,
@@ -126,6 +135,7 @@ def confirm(session, body, services, correlation):
     subject.material_use_id = usage_id
     subject.reservation.state = "consumed"
     if body.subject_type == "basket":
+        subject.reservation.state = receipt.reservation_state
         subject.reservation.remnant_versions = receipt.post_remnant_versions
         subject.state = "completed"
         baskets.save(session, subject, "material_use", correlation, body.operator, body.discrepancy_reason)
