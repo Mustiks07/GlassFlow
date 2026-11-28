@@ -10,6 +10,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from .common import DTO, DatasetRequest, Dimensions, Evidence, Identifier, MoneyString
+from .cutting import DecisionScenario
 
 MappingStatus = Literal["confirmed", "proposed", "ambiguous", "unmapped"]
 
@@ -333,6 +334,125 @@ class Conversation(DTO):
     customer_id: str | None
     context: dict[str, str]
     turns: list[ConversationTurnView]
+
+
+class IntentLine(DTO):
+    line_id: Identifier
+    text: str = Field(min_length=1, max_length=4000)
+    request: QuoteRequest | None = None
+    clarification: str | None = None
+    quote: Quote | None = None
+
+
+class IntentReminder(DTO):
+    source_app_ids: list[Identifier] = Field(min_length=1, max_length=25)
+    owner: Identifier
+
+
+class IntentPlanCreate(DatasetRequest):
+    customer_ref: Identifier
+    operator: Identifier
+    request_text: str = Field(min_length=1, max_length=16000)
+    goal: Literal["prepare_offer", "reserve", "handover"] = "prepare_offer"
+    lines: list[IntentLine] | None = Field(default=None, max_length=100)
+    reminder: IntentReminder | None = None
+    compare_variants: bool = False
+    comparison_budget_seconds: int = Field(default=5, ge=1, le=30, strict=True)
+    area_concession_mm2: int = Field(default=0, ge=0, strict=True)
+    proposal_ref: Identifier | None = None
+
+
+class IntentPlanAction(DatasetRequest):
+    expected_version: int = Field(ge=0, strict=True)
+    operator: Identifier
+    customer_ref: Identifier
+
+
+class IntentLineUpdate(IntentPlanAction):
+    request: QuoteRequest
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class IntentStep(DTO):
+    step_id: str
+    operation: Literal["clarify", "calculate", "create_basket", "joint_selection", "compare_variants", "choose_variant", "bind", "confirm", "reserve", "warehouse_check", "handover", "draft_reminder"]
+    label_ru: str
+    depends_on: list[str] = Field(default_factory=list)
+    status: Literal["pending", "ready", "waiting", "blocked", "completed", "error"] = "pending"
+    requires_confirmation: bool = True
+    expected_effect_ru: str
+    result: dict[str, object] = Field(default_factory=dict)
+    error_code: str | None = None
+
+
+class IntentStepConfirm(IntentPlanAction):
+    step_id: str
+    human_confirmed: bool = Field(strict=True)
+    expected_basket_version: int | None = Field(default=None, ge=0, strict=True)
+    note: str = Field(default="", max_length=2000)
+    retry_failed: bool = Field(default=False, strict=True)
+    candidate_id: Identifier | None = None
+    expected_scenario_version: int | None = Field(default=None, ge=0, strict=True)
+    expected_remnant_versions: dict[str, int] = Field(default_factory=dict)
+
+
+class IntentPlan(IntentPlanCreate):
+    plan_id: str
+    version: int = Field(ge=0)
+    state: Literal["needs_clarification", "preview", "running", "blocked", "completed", "stale"]
+    kb_version: str
+    lines: list[IntentLine]
+    steps: list[IntentStep]
+    missing_facts: list[str]
+    fact_versions: dict[str, str]
+    basket_id: str | None = None
+    basket_version: int | None = None
+    total_tg: str | None = None
+    known_subtotal_tg: str | None = None
+    created_at: str
+    updated_at: str
+    origin: Literal["deterministic_typed_plan", "model_assisted_typed_plan"] = "deterministic_typed_plan"
+    model_call_count: Literal[0] = 0
+    decision_scenario: DecisionScenario | None = None
+    proposal_origin: Literal["model", "deterministic", "fallback"] | None = None
+    proposal_model_call_count: int = Field(default=0, ge=0)
+    notice_ru: str = "План и черновики не подтверждают наличие, резерв, физический расход или продажу. Каждый эффект применяется отдельно после проверки и подтверждения."
+
+
+class IntentProposalRequest(DatasetRequest):
+    customer_ref: Identifier
+    operator: Identifier
+    request_text: str = Field(min_length=1, max_length=16000)
+    requested_goal: Literal["prepare_offer", "reserve", "handover"] | None = None
+    compare_variants: bool | None = None
+    allow_ai: bool = False
+
+
+class IntentProposalDraft(DTO):
+    goal: Literal["prepare_offer", "reserve", "handover"]
+    compare_variants: bool
+    line_refs: list[Identifier] = Field(min_length=1, max_length=100)
+    missing_line_ids: list[Identifier] = Field(default_factory=list, max_length=100)
+    steps: list[Literal["calculate", "create_basket", "joint_selection", "compare_variants", "choose_variant", "bind", "confirm", "reserve", "warehouse_check", "handover"]] = Field(min_length=1, max_length=12)
+
+
+class IntentProposal(DatasetRequest):
+    proposal_id: Identifier
+    customer_ref: Identifier
+    operator: Identifier
+    request_text: str
+    kb_version: str
+    lines: list[IntentLine]
+    draft: IntentProposalDraft
+    input_hash: str
+    prompt_version: Literal["intent-proposal-v1"] = "intent-proposal-v1"
+    origin: Literal["model", "deterministic", "fallback"]
+    model_call_count: int = Field(ge=0)
+    provider: str | None = None
+    model_id: str | None = None
+    rejection_code: str | None = None
+    created_at: str
+    notice_ru: str = "Модель предлагает только разрешённую структуру. Цены, геометрия, права и каждое действие проверяются приложением; резерв и расход не выполнены."
 
 
 ReviewCategory = Literal["correct_policy", "missing_parameter", "kb_fact", "provider_error", "verifier_reject"]

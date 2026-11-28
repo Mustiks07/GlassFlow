@@ -352,7 +352,16 @@ def build_reports(evidence_path: Path, output_dir: Path, font: Path, *, preview=
         "evidence_sha256": hashlib.sha256(evidence_path.read_bytes()).hexdigest(),
     }
     if only in {"all", "economics"}:
-        result["economics"] = build_economics(evidence, output_dir / "economics.pdf", font, preview=preview)
+        if "economic_projection" in evidence:
+            from glassflow.modules.platform.economic_projections import for_manifest
+            from glassflow.modules.platform.projection_report import build_projection
+            require_evidence(evidence, preview)
+            projection = for_manifest(evidence["economic_projection"], evidence["manifest"])
+            build_projection(projection, output_dir / "economics.pdf", font)
+            result["economics_mode"] = "explicit_assumptions"
+            result["economics"] = projection.results.model_dump(mode="json")
+        else:
+            result["economics"] = build_economics(evidence, output_dir / "economics.pdf", font, preview=preview)
     if only in {"all", "examples"}:
         result["examples"] = build_examples(evidence, output_dir / "examples.pdf", font, preview=preview)
     result["files"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in output_dir.glob("*.pdf")}

@@ -61,13 +61,18 @@ def sources(session, dataset_id, services, data_dir, warnings=None):
     return rows
 
 
-def create(session, body, services, data_dir, correlation):
+def comparable_sources(session, body, services, data_dir):
     choices = {r.reference: r for r in sources(session, body.dataset_id, services, data_dir)}
     first, final = choices.get(body.baseline_ref), choices.get(body.final_ref)
     if not first or not final:
         raise AppError(409, "ECONOMIC_SOURCE_STALE", "Результат изменился или больше не проходит проверку. Обновите список.")
     if first.reference == final.reference or first.comparison_key != final.comparison_key:
         raise AppError(409, "ECONOMIC_INPUTS_NOT_COMPARABLE", "Нужны два разных результата на одинаковых входах, закреплениях и состоянии склада.")
+    return first, final
+
+
+def create(session, body, services, data_dir, correlation):
+    first, final = comparable_sources(session, body, services, data_dir)
     get_object(session, body.dataset_id, "labor_study", body.study_id, body.study_version)
     measured = labor.export(session, body.dataset_id, body.study_id)
     inputs = EconomicInputs(**body.assumptions.model_dump(), measurement_status="supplied_measurements",

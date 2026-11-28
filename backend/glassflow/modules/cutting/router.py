@@ -18,6 +18,7 @@ from sqlalchemy.exc import OperationalError
 
 from glassflow.contracts.common import ApiError
 from glassflow.contracts.cutting import (
+    AreaProofReport,
     AuditEvent,
     Candidates,
     CertificateVerifyRequest,
@@ -298,7 +299,7 @@ def confirm_decision_scenario(request: Request, scenario_id: str, body: Scenario
         lambda: confirm_scenario(s.session, scenario_id, body)), write=True)
 
 
-@router.post("/cutting/certificates/verify")
+@router.post("/cutting/certificates/verify", response_model=AreaProofReport)
 def verify_area_certificate(request: Request, body: CertificateVerifyRequest):
     from .proofs import verify_certificate
 

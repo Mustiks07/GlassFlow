@@ -1,0 +1,72 @@
+{
+  "reviewed_at": "2026-11-28",
+  "reviewer": "Mustiks07 / next-stage C1 public-source review",
+  "method": "Read official company pages for identity, Astana presence and glass/furniture activity. No outreach, no confirmed purchase demand. Four weaker venue leads replaced; inherited records retain their prior review dates and limitations.",
+  "replacements": [
+    {
+      "replaces_name": "Гастро-Площадь Центр",
+      "reason": "Venue directory describes multiple tenant corners; a single independent procurement operator is not established.",
+      "entity_id": "B53",
+      "name": "INGLASS — Glass Industry",
+      "city": "Астана",
+      "category": "другое",
+      "url": "https://inglass.kz/",
+      "source_url": "https://inglass.kz/",
+      "score": 94,
+      "why": "Возможны зеркальные вставки и небольшие стеклянные детали по согласованному проекту; закупка остатков не подтверждена.",
+      "supported_profile": "Собственное производство изделий из стекла и зеркал в Астане; на сайте есть обработка для мебельщиков и зеркальное панно, адрес производства на улице Циолковского.",
+      "applications": ["display_insert", "mirror_interior"],
+      "uncertainties": ["Производитель также может быть конкурентом или поставщиком, а не покупателем остатков.", "Размер, толщина, состояние и готовность принять остаток не подтверждены."]
+    },
+    {
+      "replaces_name": "KHS Hub — IT bar",
+      "reason": "Bar identity is supported, but the directory/event page gives no glass procurement evidence.",
+      "entity_id": "B54",
+      "name": "ТОО «ТоргСервисАстана»",
+      "city": "Астана",
+      "category": "мебельная фабрика",
+      "url": "https://torgservis.kz/",
+      "source_url": "https://torgservis.kz/",
+      "score": 96,
+      "why": "Возможны стеклянные вставки для витрин собственного производства после согласования размеров и безопасности; текущий заказ неизвестен.",
+      "supported_profile": "Производитель торгового и выставочного оборудования в Астане, улица Каратал; официальный каталог описывает стеклянные витрины и изготовление по индивидуальным размерам.",
+      "applications": ["display_insert", "furniture_insert"],
+      "uncertainties": ["Сайт не подтверждает покупку сторонних остатков, толщины и минимальные размеры."]
+    },
+    {
+      "replaces_name": "Ресторан Tamaq",
+      "reason": "Restaurant public profile does not establish an applicable glass processing need or procurement operator.",
+      "entity_id": "B55",
+      "name": "ТОО «Астанастройстекло»",
+      "city": "Астана",
+      "category": "окна и двери",
+      "url": "https://astanastroysteklo.kz/",
+      "source_url": "https://astanastroysteklo.kz/",
+      "score": 89,
+      "why": "Возможны согласованные интерьерные стеклянные и зеркальные детали; применение в стеклопакетах требует отдельной спецификации.",
+      "supported_profile": "Официальный сайт называет Астанастройстекло поставщиком стекла и зеркал, описывает связанную обработку и производство стеклопакетов; адрес группы — Астана, Орлыкол.",
+      "applications": ["display_insert", "mirror_interior"],
+      "uncertainties": ["Астанастройстекло и Национальная стеклопакетная компания учитываются как один профиль группы, не два покупателя.", "Поставщик и переработчик не подтверждал закупку наших остатков; остекление требует проверки проекта."]
+    },
+    {
+      "replaces_name": "Ресторан «Saf»",
+      "reason": "Restaurant listing gives weaker application evidence than an identified furniture manufacturer.",
+      "entity_id": "B56",
+      "name": "ASIA MEBEL — производство мебели",
+      "city": "Астана",
+      "category": "мебельная фабрика",
+      "url": "https://mebelasia.kz/",
+      "source_url": "https://mebelasia.kz/",
+      "score": 93,
+      "why": "Возможны зеркальные вставки для прихожих и стеклянные детали торговой мебели по согласованной спецификации; спрос не подтвержден.",
+      "supported_profile": "Официальный сайт указывает собственные цеха в Астане, Алматы и Шымкенте, мебель для объектов и прихожие с зеркалом; один бренд группы Азия Мебель.",
+      "applications": ["furniture_insert", "mirror_interior"],
+      "uncertainties": ["Три города и бренды одной группы не считаются отдельными покупателями.", "Точные размеры, толщина и готовность покупать небольшие остатки не заявлены."]
+    }
+  ],
+  "not_promoted": [
+    {"name": "Конструктив", "url": "https://constructive.kz/o-kompanii/", "reason": "Official page repeatedly timed out during this review; search snippet alone is insufficient."},
+    {"name": "Retailpro", "url": "https://retailpro.kz/", "reason": "Official page returned 502 in web read; not accepted from search snippet alone."}
+  ],
+  "application_policy": "Material lists, 100×100–2000×1500 mm ranges and uses are explicit engineering screening assumptions, not published product limits or buyer orders. Final dimensions/material/processing/safety and acceptance require confirmation. No tempered safety use inferred from ordinary glass."
+}

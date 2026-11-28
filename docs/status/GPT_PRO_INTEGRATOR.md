@@ -1,3 +1,7 @@
+# Текущая работа: следующий этап, 28 ноября 2026
+
+Пользователь поручил выполнять новый сводный план с субагентами. Актуальный рабочий статус и ограничения — в [NEXT_STAGE_INTEGRATOR.md](NEXT_STAGE_INTEGRATOR.md); единый backlog — в [плане следующего этапа](../strategy/NEXT_STAGE_EXECUTION_PLAN_2026-11-28.md). Исторические checkpoints ниже относятся к своим SHA и не являются приёмкой новых изменений.
+
 # Статус GPT_PRO_INTEGRATOR — окончательный checkpoint
 
 Команда Vtiposhniki,28 ноября2026. Код3f83310a052c58f0bc2d6b0ca8709e8b83768be8. После финального fetch включен новый C38a81dff1c15ee7b0c2bc0990cf561682a821f9fc с сохранением авторской истории; семантически совмещены completeness и строгий C3-F5. Prompt v4 инвалидирует предыдущий cache. Новые23 targeted C3 tests PASS; полный объединенный pytest487 PASS/4 SKIP, включая все предыдущие регрессии. Ruff/foundation14/contracts PASS.

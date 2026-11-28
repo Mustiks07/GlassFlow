@@ -5,6 +5,7 @@ import { AssistantPanel } from './AssistantPanel';
 import { CandidatePanel } from './CandidatePanel';
 import { CrmBlock } from './CrmBlock';
 import { QuotePanel } from './QuotePanel';
+import { IntentPlanPanel } from './IntentPlanPanel';
 import { OrderFlowPanel } from './OrderFlowPanel';
 import { Button, Details, StatusBadge } from '../../ui/kit';
 import { formatMoney, formatDims } from '../../lib/format';
@@ -23,6 +24,7 @@ function Workplace({ dataset }: { dataset: Dataset }) {
       <div className="stack request-content">
         <AssistantPanel dataset={dataset} onQuote={setQuote} />
         <QuotePanel dataset={dataset} quote={quote} onQuote={setQuote} onStaleChange={setQuoteStale} onBusyChange={setQuoteBusy} />
+        {dataset.mode === 'workspace' && <IntentPlanPanel dataset={dataset} />}
         <Details summary="Лист заказа и задание складу"><OrderFlowPanel dataset={dataset} quote={quote} /></Details>
         <CrmBlock dataset={dataset} quote={quote} />
       </div>

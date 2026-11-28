@@ -65,11 +65,24 @@ def assemble(export_dir, report_dir, readme, destination, team, windows_bundle=N
             raise ValueError(f"PDF changed since review: {name}")
     if len(PdfReader(report_dir / "economics.pdf").pages) != 1:
         raise ValueError("Economics must be one page")
+    evidence = json.loads((report_dir / "report-evidence.json").read_text(encoding="utf8"))
+    if "economic_projection" in evidence:
+        from glassflow.modules.platform.economic_projections import for_manifest
+        projection = for_manifest(evidence["economic_projection"], manifest)
+        if (report.get("economics_mode") != "explicit_assumptions"
+                or report.get("economics") != projection.results.model_dump(mode="json")):
+            raise ValueError("Scenario economics must be explicitly labelled and bound to the final plan")
     text = readme.read_text(encoding="utf8")
     if team not in text or any(
         marker in text for marker in ("TEAM_NAME_REQUIRED", "NOT FOR RELEASE", "имя команды неизвестно")
     ):
         raise ValueError("Final reviewed README with team name required")
+    from glassflow.modules.platform.public_facts import check_summary, verify_identity
+    if "public_facts" not in evidence:
+        raise ValueError("Export actual public-facts from the accepted run into report evidence")
+    facts = verify_identity(evidence["public_facts"], manifest)
+    if check_summary(text, facts)[0] != "ready":
+        raise ValueError("README values and material-value meaning must match accepted public facts")
     if destination.exists():
         raise ValueError(
             "Destination already exists; choose a new version, never replace final user artifacts"

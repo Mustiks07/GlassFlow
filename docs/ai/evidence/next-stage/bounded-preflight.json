@@ -1,0 +1,30 @@
+{
+  "checked_at": "2026-11-28T16:43:49.420042+00:00",
+  "endpoint_verified_from_provider_guide": true,
+  "credential_present": true,
+  "credential_stored": false,
+  "calls": [
+    {
+      "model": "gpt-6-luna",
+      "provider": "basisweb",
+      "paid_enabled": false,
+      "status": "ok",
+      "model_returned": "gpt-6-luna",
+      "attempts": 1,
+      "latency_ms": 2406,
+      "actual_model_calls": 1
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "provider": "basisweb",
+      "paid_enabled": false,
+      "status": "ok",
+      "model_returned": "gpt-6.1-terra",
+      "attempts": 1,
+      "latency_ms": 2656,
+      "actual_model_calls": 1
+    }
+  ],
+  "status": "AVAILABLE_FOR_BOUNDED_EXAM",
+  "quality_acceptance": "not_run"
+}
