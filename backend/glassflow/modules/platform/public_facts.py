@@ -91,3 +91,17 @@ def check_summary(text, facts):
     if actual != facts.readme_summary:
         return "mismatch", "Числа, версия или смысл оценки материала отличаются от принятого прогона."
     return "ready", "Публичный блок сверён по исходным CSV, геометрии, числам и смыслу оценки."
+
+
+def verify_identity(data, manifest):
+    """Check an exported copy against the accepted cohort and its canonical rendering."""
+    value = PublicRunFacts.model_validate(data.model_dump(mode="json") if hasattr(data, "model_dump") else data)
+    identity = value.model_dump(include={"run_id", "dataset_id", "input_hash", "source_hashes", "result_refs",
+                                         "solver_config", "cutting"}, mode="json")
+    if (any(getattr(value, k) != manifest.get(k) for k in (
+            "run_id", "dataset_id", "input_hash", "source_hashes", "result_refs"))
+            or value.solver_config != manifest.get("solver", {})
+            or value.facts_hash != canonical_hash(identity)
+            or value.readme_summary != summary(value.run_id, value.cutting)):
+        raise ValueError("Public facts do not match the accepted cohort or their checked rendering")
+    return value
