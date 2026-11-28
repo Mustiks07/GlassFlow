@@ -33,6 +33,11 @@ from glassflow.contracts.intelligence import (
     DimensionNormalizeRequest,
     DimensionNormalizeResult,
     IntelligenceReviewItem,
+    IntentLineUpdate,
+    IntentPlan,
+    IntentPlanAction,
+    IntentPlanCreate,
+    IntentStepConfirm,
     KnowledgeImpactPreview,
     KnowledgeImpactRequest,
     ManagerCorrectionDraft,
@@ -55,6 +60,45 @@ router = APIRouter(
     tags=["intelligence"],
     responses={404: {"model": ApiError}, 409: {"model": ApiError}, 422: {"model": ApiError}},
 )
+
+
+def intent_service(request):
+    from .intent_commands import CanonicalIntentCommands
+    from .intent_plans import IntentPlanService
+    intelligence = service_for(request)
+    return IntentPlanService(intelligence, request.app.state.session_factory,
+                             CanonicalIntentCommands(request.app.state.services, intelligence))
+
+
+@router.post("/assistant/intent-plans", response_model=IntentPlan)
+def create_intent_plan(body: IntentPlanCreate, request: Request, idempotency_key: str | None = Header(None)):
+    return _run(intent_service(request).create, body, idempotency_key, request.state.correlation_id)
+
+
+@router.get("/assistant/intent-plans", response_model=list[IntentPlan])
+def list_intent_plans(dataset_id: str, request: Request):
+    return _run(intent_service(request).list, dataset_id)
+
+
+@router.get("/assistant/intent-plans/{plan_id}", response_model=IntentPlan)
+def get_intent_plan(plan_id: str, dataset_id: str, request: Request):
+    return _run(intent_service(request).get, dataset_id, plan_id)
+
+
+@router.put("/assistant/intent-plans/{plan_id}/lines/{line_id}", response_model=IntentPlan)
+def clarify_intent_line(plan_id: str, line_id: str, body: IntentLineUpdate, request: Request,
+                        idempotency_key: str | None = Header(None)):
+    return _run(intent_service(request).update_line, plan_id, line_id, body, idempotency_key, request.state.correlation_id)
+
+
+@router.post("/assistant/intent-plans/{plan_id}/preview", response_model=IntentPlan)
+def preview_intent_plan(plan_id: str, body: IntentPlanAction, request: Request, idempotency_key: str | None = Header(None)):
+    return _run(intent_service(request).preview, plan_id, body, idempotency_key, request.state.correlation_id)
+
+
+@router.post("/assistant/intent-plans/{plan_id}/confirm", response_model=IntentPlan)
+def confirm_intent_step(plan_id: str, body: IntentStepConfirm, request: Request, idempotency_key: str | None = Header(None)):
+    return _run(intent_service(request).confirm, plan_id, body, idempotency_key, request.state.correlation_id)
 
 
 @router.get("/assistant/review-items", response_model=list[IntelligenceReviewItem])

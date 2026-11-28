@@ -335,6 +335,78 @@ class Conversation(DTO):
     turns: list[ConversationTurnView]
 
 
+class IntentLine(DTO):
+    line_id: Identifier
+    text: str = Field(min_length=1, max_length=4000)
+    request: QuoteRequest | None = None
+    clarification: str | None = None
+    quote: Quote | None = None
+
+
+class IntentReminder(DTO):
+    source_app_ids: list[Identifier] = Field(min_length=1, max_length=25)
+    owner: Identifier
+
+
+class IntentPlanCreate(DatasetRequest):
+    customer_ref: Identifier
+    operator: Identifier
+    request_text: str = Field(min_length=1, max_length=16000)
+    goal: Literal["prepare_offer", "reserve", "handover"] = "prepare_offer"
+    lines: list[IntentLine] | None = Field(default=None, max_length=100)
+    reminder: IntentReminder | None = None
+
+
+class IntentPlanAction(DatasetRequest):
+    expected_version: int = Field(ge=0, strict=True)
+    operator: Identifier
+    customer_ref: Identifier
+
+
+class IntentLineUpdate(IntentPlanAction):
+    request: QuoteRequest
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class IntentStep(DTO):
+    step_id: str
+    operation: Literal["clarify", "calculate", "create_basket", "joint_selection", "bind", "confirm", "reserve", "warehouse_check", "handover", "draft_reminder"]
+    label_ru: str
+    depends_on: list[str] = Field(default_factory=list)
+    status: Literal["pending", "ready", "waiting", "blocked", "completed", "error"] = "pending"
+    requires_confirmation: bool = True
+    expected_effect_ru: str
+    result: dict[str, object] = Field(default_factory=dict)
+    error_code: str | None = None
+
+
+class IntentStepConfirm(IntentPlanAction):
+    step_id: str
+    human_confirmed: bool = Field(strict=True)
+    expected_basket_version: int | None = Field(default=None, ge=0, strict=True)
+    note: str = Field(default="", max_length=2000)
+
+
+class IntentPlan(IntentPlanCreate):
+    plan_id: str
+    version: int = Field(ge=0)
+    state: Literal["needs_clarification", "preview", "running", "blocked", "completed", "stale"]
+    kb_version: str
+    lines: list[IntentLine]
+    steps: list[IntentStep]
+    missing_facts: list[str]
+    fact_versions: dict[str, str]
+    basket_id: str | None = None
+    basket_version: int | None = None
+    total_tg: str | None = None
+    known_subtotal_tg: str | None = None
+    created_at: str
+    updated_at: str
+    origin: Literal["deterministic_typed_plan"] = "deterministic_typed_plan"
+    model_call_count: Literal[0] = 0
+    notice_ru: str = "План и черновики не подтверждают наличие, резерв, физический расход или продажу. Каждый эффект применяется отдельно после проверки и подтверждения."
+
+
 ReviewCategory = Literal["correct_policy", "missing_parameter", "kb_fact", "provider_error", "verifier_reject"]
 
 
