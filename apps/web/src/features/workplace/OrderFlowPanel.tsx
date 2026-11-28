@@ -192,7 +192,7 @@ export function OrderFlowPanel({ dataset, quote }: { dataset: Dataset; quote: Qu
             <Button onClick={() => command('cancel')} busy={busy}>Отменить заказ</Button>
           </div>
         </>}
-        {selected.lifecycle === 'handed_over' && <ActualUse dataset={dataset} subject={selected} kind="order" onDone={async () => {
+        {selected.lifecycle === 'handed_over' && <ActualUse key={`${dataset.dataset_id}:${selected.order_id}`} dataset={dataset} subject={selected} kind="order" onDone={async () => {
           setSelected(await client.get<Sheet>(`/order-sheets/${selected.order_id}`, { query: { dataset_id: dataset.dataset_id } })); await list.refetch();
         }} />}
         <OrderJournal datasetId={dataset.dataset_id} id={selected.order_id} version={selected.version??0} kind="order" />

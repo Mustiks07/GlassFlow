@@ -28,7 +28,10 @@ export function JobPanel({ jobId, title = 'Задание' }: { jobId: string; t
   const queryClient = useQueryClient();
   const job = useJob(jobId);
   const cancel = useMutation({
-    mutationFn: () => api.cancelJob(jobId),
+    mutationFn: () => {
+      if (!job.data?.dataset_id) throw new Error('Не определён набор данных задания. Обновите сведения о задании перед остановкой.');
+      return api.cancelJob(jobId, job.data.dataset_id);
+    },
     onSuccess: data => queryClient.setQueryData(['job', jobId], data),
   });
   if (job.isLoading) return <LoadingState label="Получаем состояние задания…" />;
@@ -57,7 +60,7 @@ export function JobPanel({ jobId, title = 'Задание' }: { jobId: string; t
         ]}
       />
       {data.state === 'interrupted' && (
-        <p className="muted">Задание прервано перезапуском приложения. Подтвержденные данные сохранены; запустите расчет заново.</p>
+        <p className="muted">Задание прервано перезапуском приложения. Подтверждённые данные сохранены. Проверьте последний допустимый результат, если он есть; новый поиск запускается отдельно.</p>
       )}
       {data.error_code && <p className="text-error">{errorAction(data.error_code)}</p>}
       <Details summary="Подробности задания для поддержки"><p>Номер задания: {data.job_id}</p><p>Этап сервера: {data.stage}</p>{data.error_code && <p>Код ошибки: {data.error_code}</p>}{data.last_valid_result_ref && <p>Сохранённый результат: {data.last_valid_result_ref}</p>}</Details>

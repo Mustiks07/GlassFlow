@@ -22,6 +22,7 @@ export function ProductionExecutionPanel({datasetId, reference, parentIds, prepa
   const profile = asProductionProfile(profileForm); const attached = detail.data?.summary.production_recorded ?? false;
   const programs = attached ? detail.data?.programs ?? [] : evidence.map(value => value.program);
   const liveProgress = progress ?? detail.data?.summary.progress ?? null;
+  useEffect(() => {setProgress(null); setCounts({}); setChecked(false);}, [reference?.execution_ref]);
   useEffect(() => {const saved = detail.data?.summary.progress; if (saved) {setProgress(saved); setCounts(Object.fromEntries(Object.entries(saved.completed_operations).map(([id, count]) => [id, String(count)])));}}, [detail.data]);
   useEffect(() => {onProgress(liveProgress?.complete ?? false, Object.values(liveProgress?.completed_operations ?? {}).some(count => count > 0));}, [liveProgress, onProgress]);
   async function generate() {

@@ -350,6 +350,8 @@ test('real production UI: partial cuts survive reload, resume by history and ato
   const {sheet, parent} = await handedOverOrder(page, dataset_id);
   await page.goto(`/#/orders?order_id=${sheet.order_id}`);
   await page.getByRole('button', {name: 'Проверить фактическое исполнение', exact: true}).click();
+  const parallelBody = {dataset_id, subject_type: 'order', subject_id: sheet.order_id, expected_version: sheet.version, execution_ref: 'new', execution_version: 1, operator: 'UI-не начатый черновик', note: 'Синтетическая проверка readonly альтернативной истории при частичных операциях'};
+  const parallelTemplate = await post(page, '/cutting/execution-template', parallelBody); const parallel = await post(page, '/cutting/executions', {...parallelBody, parts: parallelTemplate.parts, placements: parallelTemplate.placements});
   await page.getByLabel('Проверить производственную программу и учитывать выходы исполнения', {exact: true}).check();
   await productionProfile(page);
   const built = page.waitForResponse(response => response.url().endsWith('/cutting/cut-program') && response.request().method() === 'POST');
@@ -373,6 +375,9 @@ test('real production UI: partial cuts survive reload, resume by history and ato
   await page.getByLabel('Складская метка выхода 1', {exact: true}).fill(''); await page.getByLabel('Я проверил метки; размеры, места и выполненные операции не меняются', {exact: true}).check(); await page.getByRole('button', {name: 'Сохранить исправленные метки выходов', exact: true}).click(); await expect(page.getByText('Свободные метки сохранены. Физические операции и геометрия не изменены.', {exact: true})).toBeVisible();
   await page.reload(); await page.getByText('Сохранённые исполнения и фактические операции', {exact: true}).click();
   await expect(page.getByLabel('Выбрать сохранённое исполнение', {exact: true})).toHaveValue(execution.execution_ref);
+  await page.getByLabel('Выбрать сохранённое исполнение', {exact: true}).selectOption(parallel.execution_ref); await page.getByRole('button', {name: 'Открыть или продолжить сохранённое исполнение', exact: true}).click();
+  await expect(page.getByText('Эта запись открыта только для просмотра:', {exact: false})).toBeVisible(); await expect(page.getByLabel(`Выполнено операций куска ${parent.remnant_id}`, {exact: true})).toHaveCount(0);
+  await page.getByLabel('Выбрать сохранённое исполнение', {exact: true}).selectOption(execution.execution_ref);
   await page.getByRole('button', {name: 'Открыть или продолжить сохранённое исполнение', exact: true}).click();
   await expect(page.getByLabel(`Выполнено операций куска ${parent.remnant_id}`, {exact: true})).toHaveValue('1');
   await expect(page.getByLabel('Фактическая длина, мм', {exact: true})).toBeDisabled();
@@ -459,5 +464,25 @@ test('real recovery inspection UI: post-cut observation holds geometry and only 
   await page.reload(); await page.getByText('Зарегистрировать изменение и проверить связанные действия', {exact: true}).click(); await page.getByLabel('Сохранённые изменения', {exact: true}).selectOption(event.event_id);
   await expect(page.getByText('Ложное наблюдение отозвано после осмотра.', {exact: false})).toBeVisible();
   const saved = await (await page.request.get(`/api/v1/cutting/executions/${execution.execution_ref}/production?dataset_id=${dataset_id}`)).json(); expect(saved.progress.completed_operations[parent.remnant_id]).toBe(1); expect(saved.execution_ref).toBe(execution.execution_ref);
+  await page.getByText('Ложное наблюдение отозвано после осмотра.', {exact: false}).scrollIntoViewIfNeeded();
   await page.screenshot({path: path.resolve(__dirname, '../evidence/next-stage/partial-observation-inspected.png')});
+});
+
+test('real decision checkpoint UI: cancel exposes the last valid sealed comparison without reload or typed identifiers', async ({page}) => {
+  const workspace = await setup(page, 'Остановленный поиск и допустимый комплект'); const dataset_id = workspace.dataset_id;
+  await job(page, await post(page, '/cutting/solve', {dataset_id, config: {profile: 'quick', time_limit_seconds: 2, workers: 1}}));
+  await page.getByRole('link', {name: 'Остатки и раскрой', exact: true}).click(); await page.getByText('Сравнить цели и выбрать рабочий вариант', {exact: true}).click();
+  const panel = page.getByText('Сравнить цели и выбрать рабочий вариант', {exact: true}).locator('..'); await panel.getByLabel('Бюджет поиска вариантов, секунд', {exact: true}).fill('30');
+  const started = page.waitForResponse(response => response.url().endsWith('/cutting/scenarios/solve') && response.request().method() === 'POST'); await panel.getByRole('button', {name: 'Рассчитать полные варианты', exact: true}).click(); const pending = await (await started).json();
+  await expect.poll(async () => {const state = await (await page.request.get(`/api/v1/jobs/${pending.job_id}`)).json(); return Boolean(state.last_valid_result?.scenario && state.state === 'running');}, {timeout: 25_000, intervals: [20, 50, 100]}).toBe(true);
+  const cancelling = page.waitForResponse(response => response.url().includes(`/jobs/${pending.job_id}/cancel`) && response.request().method() === 'POST'); await panel.getByRole('button', {name: 'Остановить', exact: true}).click(); const cancelResponse = await cancelling; expect(cancelResponse.ok(), await cancelResponse.text()).toBeTruthy(); expect(new URL(cancelResponse.url()).searchParams.get('dataset_id')).toBe(dataset_id);
+  let stopped: Record<string, any> = {}; await expect.poll(async () => {stopped = await (await page.request.get(`/api/v1/jobs/${pending.job_id}`)).json(); return stopped.state;}, {timeout: 35_000}).toBe('cancelled');
+  const checkpoint = stopped.result?.scenario ?? stopped.last_valid_result?.scenario; expect(checkpoint.scenario_id).toBeTruthy();
+  await expect(panel.getByLabel('Сохранённые сравнения', {exact: true})).toHaveValue(checkpoint.scenario_id);
+  await expect(panel.getByLabel('Сохранённые сравнения', {exact: true}).locator(`option[value="${checkpoint.scenario_id}"]`)).toHaveCount(1);
+  await expect(panel.getByText('Поиск остановлен. Открыт последний сохранённый допустимый комплект;', {exact: false})).toBeVisible(); await expect(panel.getByRole('table')).toBeVisible();
+  const actual = await (await page.request.get(`/api/v1/cutting/scenarios/${checkpoint.scenario_id}?dataset_id=${dataset_id}`)).json(); expect(actual.state).toBe('ready'); expect(actual.alternatives.some((alternative: {plan: unknown}) => Boolean(alternative.plan))).toBe(true);
+  expect((await (await page.request.get(`/api/v1/remnants?dataset_id=${dataset_id}&limit=200`)).json()).some((piece: {status: string}) => piece.status === 'reserved')).toBe(false);
+  await panel.getByRole('table').scrollIntoViewIfNeeded();
+  await page.screenshot({path: path.resolve(__dirname, '../evidence/next-stage/scenario-cancelled-checkpoint.png')});
 });
