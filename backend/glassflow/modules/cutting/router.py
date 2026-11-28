@@ -188,8 +188,26 @@ def release_reservation(request: Request, reservation_id: str, body: ReleaseRequ
 
 
 @router.post("/remnants/{remnant_id}/children", response_model=InventoryChange)
-def add_children(request: Request, remnant_id: str, body: ChildRemnantsRequest):
-    return _run(request, lambda s: s.add_children(remnant_id, body), write=True)
+def add_children(request: Request, remnant_id: str, body: ChildRemnantsRequest,
+                 idempotency_key: IdempotencyKey = None):
+    return _run(request, lambda s: s.idempotent(
+        body.dataset_id, "remnant.children", idempotency_key,
+        {"remnant_id": remnant_id, **body.model_dump(mode="json")},
+        lambda: s.add_children(remnant_id, body)), write=True)
+
+
+@router.get("/cutting/material-balance-audit")
+def material_balance_audit(request: Request, dataset_id: str):
+    return _run(request, lambda s: s.child_balance_audit(dataset_id), write=False)
+
+
+@router.post("/remnants/{remnant_id}/children/verify", response_model=InventoryChange)
+def verify_children(request: Request, remnant_id: str, body: ChildRemnantsRequest,
+                    idempotency_key: IdempotencyKey = None):
+    return _run(request, lambda s: s.idempotent(
+        body.dataset_id, "remnant.children.verify", idempotency_key,
+        {"remnant_id": remnant_id, **body.model_dump(mode="json")},
+        lambda: s.verify_children(remnant_id, body)), write=True)
 
 
 @router.get("/cutting/events", response_model=list[AuditEvent])
