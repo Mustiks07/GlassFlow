@@ -1,7 +1,9 @@
 """Real import/C2 sources/SQLite/PDF. Assumptions are explicit, never human timings."""
 
 import io
+import json
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -50,7 +52,7 @@ def projection_request(client, imported):
             material_use_basis="Сценарное использование прироста"))
 
 
-def test_projection_unknown_labor_real_sources_pdf_and_retry(client, projection_request):
+def test_projection_unknown_labor_real_sources_pdf_and_retry(client, projection_request, tmp_path):
     body = projection_request
     data = post(client, "/economics/projections", body, "projection")
     assert data["evidence_mode"] == "explicit_assumptions"
@@ -71,6 +73,26 @@ def test_projection_unknown_labor_real_sources_pdf_and_retry(client, projection_
     assert "НЕ ИЗМЕРЕННЫЙ ЭФФЕКТ" in text
     assert "Время не включено" in text
     assert data["result_hash"] in text.replace("\n", "")
+    # The contest report pipeline accepts a labelled projection as a separate mode,
+    # while preserving strict measured-study acceptance below.
+    from glassflow.modules.platform.economic_projections import for_manifest
+    from glassflow.modules.platform.reports import build_reports
+    _, selected_dataset, selected_plan, revision = data["final_ref"].split(":")
+    manifest = dict(run_id="report-pipeline-regression", dataset_id=selected_dataset, input_hash="test-input",
+        source_hashes=data["source_hashes"], status="ready",
+        module_provenance=dict(cutting=dict(plan_id=selected_plan, revision=int(revision))))
+    assert for_manifest(data, manifest).results.model_dump() == data["results"]
+    invalid = manifest | dict(module_provenance=dict(cutting=dict(plan_id="wrong-plan", revision=int(revision))))
+    with pytest.raises(ValueError, match="accepted cutting plan"):
+        for_manifest(data, invalid)
+    evidence_path = tmp_path / "projection-evidence.json"
+    evidence_path.write_text(json.dumps(dict(manifest=manifest, economic_projection=data)), encoding="utf-8")
+    font = next(p for p in (Path("C:/Windows/Fonts/arial.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")) if p.is_file())
+    built = build_reports(evidence_path, tmp_path / "reports", font, only="economics")
+    assert built["economics_mode"] == "explicit_assumptions"
+    assert built["economics"] == data["results"] and built["visual_review"] == "not_run"
+    assert len(PdfReader(tmp_path / "reports/economics.pdf").pages) == 1
     # A projection does not bypass the measured wizard's ten-pair guard.
     measured = dict(body, study_id="not-a-study", study_version=0)
     response = client.post("/api/v1/economics/scenarios/wizard", json=measured, headers={"Idempotency-Key": "measured"})

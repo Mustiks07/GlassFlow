@@ -16,7 +16,7 @@ from glassflow.core.errors import AppError
 from glassflow.modules.platform.economics import serialized_result
 
 
-def check_bundle(raw, expected_manifest):
+def check_bundle(raw, expected_manifest, public_facts=None):
     items = []
 
     def item(name, status, message):
@@ -41,6 +41,10 @@ def check_bundle(raw, expected_manifest):
         text = files['README.md'].decode('utf-8-sig', errors='replace')
         valid = 'Vtiposhniki' in text and 'TEAM_NAME_REQUIRED' not in text
         item('README', 'ready' if valid else 'mismatch', 'Инструкция и имя команды найдены.' if valid else 'Проверьте имя команды и незаполненные поля.')
+        if public_facts is not None:
+            from glassflow.modules.platform.public_facts import check_summary
+            status, message = check_summary(text, public_facts)
+            item('Публичные числа и их смысл', status, message)
     code = [n for n in files if n.startswith('code/')]
     secret = any(n.endswith('.env') or '_KEY.' in n or n.endswith(('.db', '.key')) for n in files)
     secret = secret or any(re.search(rb"sk-pl-[a-zA-Z0-9]{24,}|ghp_[a-zA-Z0-9]{24,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----", raw) for raw in files.values())
@@ -72,9 +76,17 @@ def check_bundle(raw, expected_manifest):
             ok = bound and hashlib.sha256(files[name]).hexdigest() == report.get('files', {}).get(name)
             reader = PdfReader(io.BytesIO(files[name]))
             if name == 'economics.pdf':
-                inputs = EconomicInputs.model_validate(evidence['economics'])
-                ok = ok and len(reader.pages) == 1 and inputs.measurement_status == 'supplied_measurements'
-                ok = ok and report.get('economics') == serialized_result(inputs.model_dump(mode='json'))
+                if 'economic_projection' in evidence:
+                    from glassflow.modules.platform.economic_projections import for_manifest
+                    projection = for_manifest(evidence['economic_projection'], expected_manifest, public_facts)
+                    text = reader.pages[0].extract_text().replace('\n', '') if len(reader.pages) == 1 else ''
+                    ok = (ok and len(reader.pages) == 1 and report.get('economics_mode') == 'explicit_assumptions'
+                          and report.get('economics') == projection.results.model_dump(mode='json')
+                          and projection.result_hash in text and 'НЕ ИЗМЕРЕННЫЙ ЭФФЕКТ' in text)
+                else:
+                    inputs = EconomicInputs.model_validate(evidence['economics'])
+                    ok = ok and len(reader.pages) == 1 and inputs.measurement_status == 'supplied_measurements'
+                    ok = ok and report.get('economics') == serialized_result(inputs.model_dump(mode='json'))
             ok = ok and report.get('visual_review') == 'passed' and not evidence.get('synthetic')
             item(title, 'ready' if ok else 'mismatch', 'Хеши, версии и проверка документа согласованы.' if ok else 'Сверьте источники, расчёт, хеш PDF и отметку визуального просмотра.')
     except (KeyError, ValueError, TypeError, PyPdfError):
@@ -83,5 +95,5 @@ def check_bundle(raw, expected_manifest):
                 item(title, 'needs_review' if name in files else 'missing', 'Нужны сам PDF, report-build.json и report-evidence.json с проверяемым происхождением.')
     coherent = all(i.status == 'ready' for i in items)
     item('Закрытый набор и внешняя приёмка', 'needs_review',
-         'Совпадение файлов не доказывает официальный закрытый набор, live ИИ, человеческие измерения и самостоятельный запуск. Эти проверки подтверждаются отдельно.')
+         'Файлы не доказывают официальный закрытый прогон, человеческие измерения и самостоятельный запуск. Сценарная экономика отделена от измеренной. Live ИИ проверяется отдельно; публичный gateway не является обязательным условием локального показа.')
     return ReleaseCheck(run_id=expected_manifest['run_id'], items=items, files_coherent=coherent)

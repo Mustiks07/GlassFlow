@@ -3,11 +3,18 @@
 from sqlalchemy import select
 
 from glassflow.contracts.baskets import Basket
-from glassflow.contracts.cutting import ImpactRequest, MeasurementUpdate, RemnantUpdate, WithdrawRequest
+from glassflow.contracts.cutting import (
+    ImpactRequest,
+    MeasurementUpdate,
+    RemnantUpdate,
+    ScenarioConfirmRequest,
+    WithdrawRequest,
+)
 from glassflow.contracts.orders import OrderSheet
 from glassflow.contracts.recovery import RecoveryDependency, RecoveryEvent
 from glassflow.core.domain_sources import domain_error
 from glassflow.core.errors import AppError
+from glassflow.core.jobs import enqueue, get_job
 from glassflow.core.models import ObjectRow, now, uid
 from glassflow.core.uow import audit, get_object
 from glassflow.modules.crm.service import refresh_reminder
@@ -145,3 +152,90 @@ def resolve_hold(session, event_id, body, services, correlation):
     row.version, row.data = event.version, event.model_dump(mode="json")
     audit(session, body.dataset_id, "recovery.hold_resolved", event_id, correlation, event=row.data)
     return row.data
+
+
+def save_event(session, event, action, correlation):
+    row = get_object(session, event.dataset_id, "recovery_event", event.event_id)
+    event.version += 1
+    row.version, row.data = event.version, event.model_dump(mode="json")
+    audit(session, event.dataset_id, f"recovery.{action}", event.event_id, correlation, event=row.data)
+    return row.data
+
+
+def repair(session, event_id, body, services, correlation):
+    from glassflow.contracts.cutting import MeasurementInterval as CuttingInterval
+    from glassflow.modules.cutting.scenarios import prepare_scenario_job
+
+    event = load(session, body.dataset_id, event_id, body.expected_version)
+    if event.hold_active or event.status == "resolved" or event.selected_candidate_id:
+        raise AppError(409, "RECOVERY_NOT_READY", "Сначала разрешите проверку куска; применённое решение не повторяется.")
+    if event.repair_job_id and get_job(session, event.repair_job_id, body.dataset_id).state in {"queued", "running"}:
+        raise AppError(409, "RECOVERY_ALREADY_RUNNING", "Расчёт уже выполняется; дождитесь результата или отмените его.")
+    if "cutting.scenarios" not in services.job_handlers:
+        raise AppError(503, "SCENARIO_WORKER_UNAVAILABLE", "Общий обработчик альтернатив не подключён.")
+    request = body.scenario.model_copy(deep=True)
+    if request.dataset_id != body.dataset_id:
+        raise AppError(409, "RECOVERY_DATASET_MISMATCH", "Решение должно относиться к тому же набору.")
+    if request.profile == "operator_interval_lower" and event.measurement_interval:
+        interval = event.measurement_interval
+        supplied = {r.remnant_id: r for r in request.measurement_intervals}
+        supplied[event.remnant_id] = CuttingInterval(remnant_id=event.remnant_id, low=interval.low,
+            nominal=event.dimensions, high=interval.high, operator=event.operator, note=interval.operator_basis)
+        request.measurement_intervals = list(supplied.values())
+    payload = domain_error(lambda: prepare_scenario_job(session, request))
+    # Recover the affected portfolio/selection, not an unrelated convenient plan.
+    if event.remnant_id and payload.get("baseline") and event.impact and event.impact.get("affected_part_ids"):
+        baseline_parts = {p["part_id"] for p in payload["baseline"]["placements"]}
+        if not set(event.impact["affected_part_ids"]) <= baseline_parts:
+            raise AppError(409, "RECOVERY_SCOPE_MISMATCH", "Решение не покрывает затронутые детали.")
+    job = enqueue(session, body.dataset_id, "cutting.scenarios", payload)
+    session.flush()
+    event.repair_job_id, event.scenario_id, event.status = job.id, None, "repairing"
+    event.notes.append("Новый расчёт использует актуальный снимок; изменение плана потребует отдельного подтверждения.")
+    return save_event(session, event, "repair_started", correlation)
+
+
+def refresh(session, dataset_id, event_id, correlation):
+    from glassflow.modules.cutting.scenarios import get_scenario
+
+    event = load(session, dataset_id, event_id)
+    if event.status != "repairing" or not event.repair_job_id:
+        return event
+    job = get_job(session, event.repair_job_id, dataset_id)
+    if job.state in {"queued", "running"}:
+        return event
+    result = (job.result or {}).get("scenario", {})
+    if job.state == "completed" and result.get("scenario_id"):
+        event.scenario_id = result["scenario_id"]
+        scenario = get_scenario(session, dataset_id, event.scenario_id)
+        event.status = "proposed" if scenario.state == "ready" else "needs_human"
+        if scenario.state != "ready":
+            event.notes.append("Исходные факты изменились во время расчёта; нужен новый пересчёт.")
+    else:
+        event.status = "needs_human"
+        event.notes.append(f"Расчёт остановлен ({job.state}); прежние обязательства сохранены. Повтор выполняется явно.")
+    save_event(session, event, "repair_finished", correlation)
+    return event
+
+
+def confirm(session, event_id, body, services, correlation):
+    from glassflow.modules.cutting.scenarios import confirm_scenario
+
+    event = load(session, body.dataset_id, event_id)
+    if event.scenario_id != body.scenario_id or event.hold_active:
+        raise AppError(409, "RECOVERY_SCENARIO_CHANGED", "Выберите актуальное решение этого события после проверки куска.")
+    if event.selected_candidate_id:
+        if event.selected_candidate_id == body.candidate_id:
+            return event.model_dump(mode="json")  # Semantic retry, even with a new HTTP key/version.
+        raise AppError(409, "RECOVERY_ALREADY_APPLIED", "Другое решение не заменяет уже применённое молча.")
+    if event.version != body.expected_version or event.status != "proposed":
+        raise AppError(409, "VERSION_CONFLICT", "Событие изменилось; обновите результат восстановления.")
+    domain_error(lambda: confirm_scenario(session, body.scenario_id, ScenarioConfirmRequest(
+        dataset_id=body.dataset_id, expected_version=body.scenario_version, candidate_id=body.candidate_id,
+        expected_remnant_versions=body.expected_remnant_versions, owner_context=body.owner_context)))
+    event.selected_candidate_id = body.candidate_id
+    event.dependencies = dependencies(session, body.dataset_id, services, correlation, event.remnant_id)
+    event.status = "needs_human" if any(d.state_after == "stale" for d in event.dependencies) else "resolved"
+    event.after_inventory_version = inventory(CuttingService(session), body.dataset_id)
+    event.notes.append("План применён canonical-командой; устаревшие предложения и документы требуют явной повторной привязки.")
+    return save_event(session, event, "confirmed", correlation)

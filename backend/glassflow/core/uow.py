@@ -27,7 +27,8 @@ def write_transaction(factory):
             raise
 
 
-def idempotent(session, dataset_id, operation, key, body, action):
+def idempotency_record(session, dataset_id, operation, key, body):
+    """Read replay before checking mutable versions or doing expensive preparation."""
     if not key or len(key) > 128:
         raise AppError(422, "IDEMPOTENCY_KEY_REQUIRED", "Нужен Idempotency-Key длиной до 128 символов.")
     digest = canonical_hash(body)
@@ -35,7 +36,14 @@ def idempotent(session, dataset_id, operation, key, body, action):
     if previous:
         if previous.request_hash != digest:
             raise AppError(409, "IDEMPOTENCY_CONFLICT", "Ключ уже использован с другим запросом.")
+    return previous
+
+
+def idempotent(session, dataset_id, operation, key, body, action):
+    previous = idempotency_record(session, dataset_id, operation, key, body)
+    if previous is not None:
         return previous.result
+    digest = canonical_hash(body)
     result = action()
     session.add(
         IdempotencyRow(

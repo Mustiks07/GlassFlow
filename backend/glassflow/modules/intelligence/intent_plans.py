@@ -8,7 +8,14 @@ from sqlalchemy import select
 from glassflow.contracts.intelligence import IntentLine, IntentPlan, IntentStep
 from glassflow.core.errors import AppError
 from glassflow.core.models import ObjectRow, now, uid
-from glassflow.core.uow import audit, canonical_hash, get_object, idempotent, write_transaction
+from glassflow.core.uow import (
+    audit,
+    canonical_hash,
+    get_object,
+    idempotency_record,
+    idempotent,
+    write_transaction,
+)
 
 
 class ParseProgress:
@@ -127,6 +134,9 @@ class IntentPlanService:
         # Parse/pricing outside the writer; only draft quotes may be persisted here.
         with self.factory() as session:
             self.commands.workspace(session, body.dataset_id)
+            previous = idempotency_record(session, body.dataset_id, "intent.create", key, body.model_dump(mode="json"))
+            if previous is not None:
+                return previous.result
         lines, kb = self.parse(body)
         plan = IntentPlan(**body.model_dump(exclude={"lines"}), plan_id=uid(), version=0,
             state="needs_clarification", kb_version=kb, lines=lines, steps=[], missing_facts=[],
@@ -150,6 +160,11 @@ class IntentPlanService:
     def update_line(self, plan_id, line_id, body, key, correlation):
         plan = self.get(body.dataset_id, plan_id)
         self.owner(plan, body)
+        with self.factory() as session:
+            previous = idempotency_record(session, body.dataset_id, f"intent.line:{plan_id}:{line_id}", key,
+                                          body.model_dump(mode="json"))
+            if previous is not None:
+                return previous.result
         if plan.version != body.expected_version:
             raise AppError(409, "VERSION_CONFLICT", "План изменился; обновите его.")
         if plan.basket_id:

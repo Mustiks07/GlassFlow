@@ -64,11 +64,32 @@ def create(session, body, services, data_dir, correlation):
     return data
 
 
-def load(session, dataset_id, projection_id):
-    value = EconomicProjection.model_validate(get_object(session, dataset_id, "economic_projection", projection_id).data)
+def verified_snapshot(data):
+    value = EconomicProjection.model_validate(data.model_dump(mode="json") if hasattr(data, "model_dump") else data)
     body = value.model_dump(include=set(EconomicProjectionCreate.model_fields), mode="json")
     expected = results(value, value.results.baseline_material_value_tg, value.results.final_material_value_tg)
     if (canonical_hash(body) != value.input_hash or expected != value.results
             or canonical_hash(value.results.model_dump()) != value.result_hash):
         raise AppError(409, "PROJECTION_INTEGRITY", "Сохранённый сценарий не прошёл проверку целостности.")
     return value
+
+
+def for_manifest(data, manifest, public_facts=None):
+    """Scenario release is allowed separately; measured-release guards stay strict."""
+    try:
+        value = verified_snapshot(data)
+    except AppError as exc:
+        raise ValueError("Projection integrity failed") from exc
+    final = manifest.get("module_provenance", {}).get("cutting", {})
+    reference = f"plan:{manifest['dataset_id']}:{final.get('plan_id')}:{final.get('revision')}"
+    if (value.final_ref != reference or any(value.source_hashes.get(k) != manifest["source_hashes"].get(k)
+            for k in ("materials", "orders", "stock"))):
+        raise ValueError("Projection is not bound to the accepted cutting plan and source inputs")
+    if public_facts is not None and Decimal(value.results.final_material_value_tg) != Decimal(
+            public_facts.cutting.replacement_value_tg):
+        raise ValueError("Projection final material value differs from accepted solution")
+    return value
+
+
+def load(session, dataset_id, projection_id):
+    return verified_snapshot(get_object(session, dataset_id, "economic_projection", projection_id).data)

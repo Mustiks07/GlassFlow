@@ -1,6 +1,7 @@
 """Actual order/reservation/U06 graph: report changes without rewriting physical history."""
 
 import importlib.util
+import time
 from pathlib import Path
 
 import pytest
@@ -102,3 +103,36 @@ def test_owner_release_then_resolve_hold_applies_confirmed_defect(runtime):
     assert result["domain_change_applied"] and not result["hold_active"]
     piece = client.get(f"/api/v1/remnants/{rid}", params=dict(dataset_id=d)).json()
     assert piece["defect"] and piece["status"] == "available"
+
+
+def test_recovery_uses_real_scenario_worker_then_canonical_confirm_and_semantic_retry(runtime):
+    client, d, _, sheet = runtime
+    event = rt.post(client, "/recovery/events", dict(dataset_id=d, event_kind="recheck", operator="test",
+        note="Recheck current commitments", human_confirmed=True))
+    request = dict(dataset_id=d, expected_version=event["version"], operator="test", note="Preview full alternatives",
+        human_confirmed=True, scenario=dict(dataset_id=d, strategies=["max_area", "min_changes"],
+            config=dict(profile="quick", time_limit_seconds=2, workers=1, minimum_free_remnants=5)))
+    event = rt.post(client, f"/recovery/events/{event['event_id']}/solve", request, key="repair-start")
+    assert event["status"] == "repairing" and event["repair_job_id"]
+    deadline = time.monotonic() + 40
+    while time.monotonic() < deadline:
+        event = client.get(f"/api/v1/recovery/events/{event['event_id']}", params=dict(dataset_id=d)).json()
+        if event["status"] != "repairing":
+            break
+        time.sleep(.1)
+    assert event["status"] == "proposed", event
+    scenario = client.get(f"/api/v1/cutting/scenarios/{event['scenario_id']}", params=dict(dataset_id=d)).json()
+    candidate = next(c for c in scenario["alternatives"] if c["plan"])
+    used = {p["remnant_id"] for p in candidate["plan"]["placements"] if p["remnant_id"] != "NEW"}
+    body = dict(dataset_id=d, expected_version=event["version"], scenario_id=event["scenario_id"],
+        scenario_version=scenario["version"], candidate_id=candidate["candidate_id"],
+        expected_remnant_versions={rid: scenario["snapshot"]["remnant_versions"][rid] for rid in used},
+        owner_context="test-recovery-portfolio", operator="test", note="Explicit plan choice", human_confirmed=True)
+    result = rt.post(client, f"/recovery/events/{event['event_id']}/confirm", body, key="repair-confirm")
+    assert result["selected_candidate_id"] == candidate["candidate_id"]
+    # The portfolio is repaired, but a quote's alternative availability has changed.
+    # Keep the remaining explicit rebind visible instead of claiming all work complete.
+    assert result["status"] == "needs_human"
+    assert next(r for r in result["dependencies"] if r["subject_id"] == sheet["order_id"])["state_after"] == "stale"
+    assert rt.post(client, f"/recovery/events/{event['event_id']}/confirm", body, key="new-http-key") == result
+    assert scenario["baseline"]["metrics"]["invalid"] == 0

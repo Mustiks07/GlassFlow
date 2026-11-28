@@ -1,7 +1,13 @@
 from fastapi import APIRouter, Header, Request
 from sqlalchemy import select
 
-from glassflow.contracts.recovery import RecoveryEvent, RecoveryEventCreate, RecoveryResolveHold
+from glassflow.contracts.recovery import (
+    RecoveryConfirm,
+    RecoveryEvent,
+    RecoveryEventCreate,
+    RecoveryRepair,
+    RecoveryResolveHold,
+)
 from glassflow.core.models import ObjectRow
 from glassflow.core.uow import idempotent, write_transaction
 from glassflow.modules.platform import recovery
@@ -27,8 +33,8 @@ def events(dataset_id: str, request: Request):
 
 @router.get("/{event_id}", response_model=RecoveryEvent)
 def event(event_id: str, dataset_id: str, request: Request):
-    with request.app.state.session_factory() as session:
-        return recovery.load(session, dataset_id, event_id)
+    with write_transaction(request.app.state.session_factory) as session:
+        return recovery.refresh(session, dataset_id, event_id, request.state.correlation_id)
 
 
 @router.post("/{event_id}/resolve-hold", response_model=RecoveryEvent)
@@ -36,4 +42,20 @@ def resolve(event_id: str, body: RecoveryResolveHold, request: Request, idempote
     with write_transaction(request.app.state.session_factory) as session:
         return idempotent(session, body.dataset_id, f"recovery.resolve-hold:{event_id}", idempotency_key,
             body.model_dump(mode="json"), lambda: recovery.resolve_hold(session, event_id, body,
+                request.app.state.services, request.state.correlation_id))
+
+
+@router.post("/{event_id}/solve", response_model=RecoveryEvent)
+def solve(event_id: str, body: RecoveryRepair, request: Request, idempotency_key: str | None = Header(None)):
+    with write_transaction(request.app.state.session_factory) as session:
+        return idempotent(session, body.dataset_id, f"recovery.solve:{event_id}", idempotency_key,
+            body.model_dump(mode="json"), lambda: recovery.repair(session, event_id, body,
+                request.app.state.services, request.state.correlation_id))
+
+
+@router.post("/{event_id}/confirm", response_model=RecoveryEvent)
+def confirm(event_id: str, body: RecoveryConfirm, request: Request, idempotency_key: str | None = Header(None)):
+    with write_transaction(request.app.state.session_factory) as session:
+        return idempotent(session, body.dataset_id, f"recovery.confirm:{event_id}", idempotency_key,
+            body.model_dump(mode="json"), lambda: recovery.confirm(session, event_id, body,
                 request.app.state.services, request.state.correlation_id))
