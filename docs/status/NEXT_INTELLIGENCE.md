@@ -2,6 +2,8 @@
 
 28 ноября 2026, Asia/Qyzylorda. Ветка codex/next-intelligence, worktree GlassFlow-next-intelligence. База edfbc413e3bfea08e98fd5f485757b15a2303bc4, включает актуальный main e2694e9 и единый план. Main не изменялся, push не выполнялся.
 
+Актуальный backend/runtime wave2:3f44de72dc3898628196d749cafb40eddaebc53c. Подключены D1 варианты и проверяемый model-assisted proposal, отдельный UI компонент. Старые checkpoints ниже описывают свои версии. Полный intelligence451PASS/3SKIP, v10 live завершён:Terra11/12=91,67%,LUNA9/12=75%, обаFAIL при≥95%. Provider requests завершены, новых повторов нет; независимая общая/browser/EXE приёмка отдельная.
+
 ## Первый checkpoint
 
 - Реализован versioned typed IntentPlan через существующий intelligence router, общие ObjectRow/audit/idempotency и canonical basket/C2/CRM adapters.
@@ -34,7 +36,7 @@ Critical LUNA завершён:12 задач,41 реальный model call,0 pr
 
 `uv run pytest tests/intelligence/test_audit_numeric_boundaries.py tests/intelligence/test_verifier_completeness.py tests/intelligence/test_audit_choices.py -q`:58 PASS. Ruff для всех intelligence modules/DTO и новых тестов PASS. Новые проверки не ослабляют C3-F5, negative/quantity/units и предыдущие clarification guards.
 
-## Осталось и следующий шаг
+## Следующий шаг после первого checkpoint (история)
 
 Подключить D1 compare/choose canonical scenarios после C2 API checkpoint и независимого ревью; затем конкретные исправления по hidden workflow. Интеграционные C1 browser/EXE и hidden acceptance ещё not_run. Предложения по улучшению model path перечислены в LIVE_REVIEW; будущие эксперименты не считаются выполненными. Старый disclosed149/149 и независимые baseline30/30+QA8/8 не являются live приёмкой.
 
@@ -49,3 +51,11 @@ Critical LUNA завершён:12 задач,41 реальный model call,0 pr
 v9 comparison завершён: LUNA2/12,TERRA7/12 до timeout breaker, остальныеnot_run; обаFAIL, debit110962. Выявлен недостаток полноты model final, закрытый v10 current-domain-context + required canonical quote + final completeness gate.4 targeted completion/input-binding PASS. Это не расслабление проверок или изменение frozen ожиданий.
 
 По явному разрешению root добавлен изолированный apps/web/src/features/workplace/IntentProposalPanel.tsx и3 UI unit tests. Props переданы C1, его IntentPlanPanel не менялся. Model opt-in defaultfalse; model/deterministic/fallback различаются, изменённый customer/operator/request блокирует adoption, сам компонент не вызывает reserve/consume. Frontend32 unit PASS, typecheckPASS. Присоединение к C1 экрану и настоящийbrowser ещё отдельно.
+
+## Завершение wave2 и передача на независимое ревью
+
+- Backend snapshot3f44de7: `uv run pytest tests/intelligence -o addopts='' -q --junitxml=.qa/intelligence-wave2.xml` →451PASS/3прежнихSKIP за207,65с. Ruff PASS. Полный XML остаётся в локальном .qa, итоговые факты здесь.
+- Последний изолированный UI компонент добавляет явное получение нового предложения с новым idempotency key после смены KB/восстановления модели; обычный транспортный retry использует старый ключ. Это не автоматический новый model call. Parent/C1 подключают компонент к своему экрану.
+- v10 live: LUNA28calls0errors,9/12strict,2fallback;Terra28calls0errors,11/12strict,0fallback. E054 не сообщает явно об отсутствии артикула, rawFAIL сохранён.0unsupportedshown,0cache. Подробный triage в LIVE_REVIEW, JSON привязан к3f44de7.
+- Дополнительный debit upper bound237415≤1млн (comparison counters234796 +proposal≤2619); paid false. Provider sessions закончены. Evidence secret scan без ключей.
+- Следующий шаг root: независимые D4/modelproposal/D1/race/restore проверки, C1 integration/browser/EXE. Дальнейшие AI изменения только по конкретному неполному absent-catalog факту и независимому протоколу;≥95 не объявлять по этой regression.

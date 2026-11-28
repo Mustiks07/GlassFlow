@@ -38,9 +38,9 @@ export function IntentProposalPanel({datasetId, customerRef, operator, requestTe
   const signature = JSON.stringify(body);
   const current = result?.signature === signature;
   const proposal = result?.proposal;
-  async function prepare() {
+  async function prepare(fresh = false) {
     if (!body.customer_ref || !body.operator || !body.request_text) return;
-    if (retry.current?.signature !== signature) retry.current = {signature, key: newIdempotencyKey()};
+    if (fresh || retry.current?.signature !== signature) retry.current = {signature, key: newIdempotencyKey()};
     setBusy(true); setError(null);
     try {
       const value = await client.post<IntentProposalValue>('/assistant/intent-proposals', body,
@@ -64,7 +64,7 @@ export function IntentProposalPanel({datasetId, customerRef, operator, requestTe
     {proposal && <>
       <StatusBadge tone={proposal.origin === 'model' ? 'info' : proposal.origin === 'fallback' ? 'warn' : 'neutral'}>
         {proposal.origin === 'model' ? 'Структура предложена моделью' : proposal.origin === 'fallback' ?
-          'Локальная структура после проверки модели' : 'Локальная структура'}
+          'Показана локальная структура' : 'Локальная структура'}
       </StatusBadge>
       {proposal.origin === 'fallback' && <p>Модель недоступна или её предложение не прошло проверку. Показан безопасный локальный вариант.</p>}
       <p>{proposal.notice_ru}</p>
@@ -74,6 +74,7 @@ export function IntentProposalPanel({datasetId, customerRef, operator, requestTe
       </div>)}
       {!current && <p role="alert">Запрос или ответственный изменились. Получите новое предложение перед использованием.</p>}
       <Button disabled={!current || busy} onClick={() => onAdopt(proposal)}>Использовать структуру для предпросмотра</Button>
+      <Button busy={busy} onClick={() => void prepare(true)}>Получить новое предложение по актуальным данным</Button>
       <Details summary="Данные проверки для поддержки"><p>Источник: {proposal.origin}; вызовов модели: {proposal.model_call_count}.</p>
         <p>Версия прайса: {proposal.kb_version}; модель: {proposal.model_id ?? 'не использовалась'}.</p>
         <p>Причина локального варианта: {proposal.rejection_code ?? 'нет'}.</p>
