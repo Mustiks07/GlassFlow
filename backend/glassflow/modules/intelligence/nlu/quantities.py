@@ -23,7 +23,7 @@ _FORMS = {
 }
 _VALUES = {word: value for value, forms in _FORMS.items() for word in forms.split()}
 _SCALE = {"тысяча", "тысячи", "тысяч", "тысячу"}
-_INEXACT = "полтора полторы половина половину треть четверть четверти несколько пара пару пары пар приблизительно примерно около минимум максимум".split()
+_INEXACT = "полтора полторы дюжина десятка десятков десяток половина половину треть четверть четверти несколько пара пару пары пар приблизительно примерно около минимум максимум".split()
 _PART = "|".join(sorted(_VALUES.keys() | _SCALE | set(_INEXACT), key=len, reverse=True))
 _WORD = rf"(?:{_PART})(?![а-я])"
 _WORDS = rf"{_WORD}(?:\s+{_WORD})*"
@@ -94,6 +94,8 @@ def count_in_text(value: str, product_name: str = "") -> tuple[int | None, str |
             continue
         start = m.start("amount")
         count = quantity_value(raw)
+        if raw.startswith("от ") and re.search(r"\bдо\b", value[m.end():m.end() + 12]):
+            count = Decimal(0)
         if raw in {"пара", "пару"} and re.search(r"\b(?:штук|шт\b|детал|лист|стек|зеркал)", m.group()):
             count = Decimal(2)
         spans[start] = (m.end(), str(m.group()).strip(), count)

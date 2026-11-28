@@ -33,7 +33,7 @@ from .local import MAX_SENTENCES, LocalEngine, LocalOutcome, TurnContext
 from .prompts import PROMPT_VERSION
 from .tools import ASSISTANT_TOOLSET, ToolContext, remember_identity
 
-ENGINE_VERSION = "dialog-engine-v6-complete-count-and-punctuation"
+ENGINE_VERSION = "dialog-engine-v7-order-semantics"
 
 
 class AnswerCache:
@@ -179,6 +179,8 @@ class AssistantEngine:
                 model_attempts=llm.model_attempts if llm else [],
             )
 
+        if local.intent == "basket_quote":
+            return deterministic()
         if local.missing_parameters and any(p in local.missing_parameters for p in ("quantity", "dimensions_invalid")):
             return deterministic()
         if not ai_ready and strategy == "ai_first":

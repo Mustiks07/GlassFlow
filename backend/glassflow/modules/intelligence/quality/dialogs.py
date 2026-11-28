@@ -22,10 +22,12 @@ from decimal import Decimal
 from glassflow.contracts.common import Evidence
 from glassflow.contracts.intelligence import DialogVerdict, PriceMention
 
+from ..catalog.identity import lookup_identity
 from ..catalog.kb import KnowledgeBase, Product
 from ..catalog.matching import UNSUPPORTED_IDENTIFIERS, match_products
 from ..catalog.text import normalize
 from ..nlu.extract import extract
+from ..nlu.lines import order_lines
 from ..nlu.quantities import count_in_text
 from ..pricing import calculate, pricing_input_for
 
@@ -239,6 +241,8 @@ def _candidates_for(mention: _Mention, refs: _Refs, product: Product) -> tuple[l
     """Reference keys a mention may legitimately mean, and the key that defines its correction."""
     if mention.meaning == "total" and product.is_hardware is False and "piece" in refs.values and "за детал" in mention.clause:
         return ["piece"], "piece"
+    if mention.meaning == "retail_unit" and not product.is_hardware and "piece" in refs.values:
+        return ["piece"], "piece"
     if mention.meaning == "unspecified":
         if refs.requested_key is None:
             # Without a stated basis a true catalogue interpretation is admissible,
@@ -337,7 +341,17 @@ def _from_evaluation(dialog_id: str, product: Product, evaluation: _Evaluation, 
 
 def check_dialog(kb: KnowledgeBase, dialog_id: str, client: str, manager: str) -> DialogVerdict:
     digest = hashlib.sha256(f"{client}\x1f{manager}".encode("utf-8")).hexdigest()
-    if extract(f"{client} {manager}").model_codes:
+    lines = order_lines(kb, client)
+    if len(lines) > 1:
+        return _basket_verdict(kb, dialog_id, lines, manager, digest)
+    codes = extract(f"{client} {manager}").model_codes
+    if codes and len(codes) == 1:
+        identity = lookup_identity(kb, codes[0])
+        if identity.status == "present_priced" and len(identity.matched_product_ids) == 1:
+            product = kb.product(identity.matched_product_ids[0])
+            return _from_evaluation(dialog_id, product, _evaluate(kb, product, client, manager),
+                                    "price_matches_kb", digest)
+    if codes:
         return _model_code_verdict(kb, dialog_id, client, manager, digest)
     client_match = match_products(kb, client)
     if client_match.reason_code in UNSUPPORTED_IDENTIFIERS:
@@ -365,6 +379,34 @@ def check_dialog(kb: KnowledgeBase, dialog_id: str, client: str, manager: str) -
                              reason_code="no_price_claim", explanation_ru="В ответе нет цены, проверять нечего.")
     return _needs_review(dialog_id, manager, digest, f"client_{client_match.status}",
                          "Не удалось однозначно определить товар по базе знаний.")
+
+
+def _basket_verdict(kb, dialog_id, lines, manager, digest):
+    mentions = extract_price_mentions(manager, None)
+    if not mentions:
+        return DialogVerdict(id=dialog_id, verdict="OK", evidence=[], mentions=[], input_sha256=digest,
+                             reason_code="no_price_claim", explanation_ru="В ответе нет цены.")
+    evidence = []
+    total = Decimal(0)
+    for line in lines:
+        match = match_products(kb, line)
+        if match.status != "exact":
+            break
+        refs = _references(kb, match.product, line, manager)
+        if refs.values.get("total") is None or refs.requested_key != "total":
+            break
+        total += refs.values["total"]
+        evidence.append(refs.evidence["total"])
+    else:
+        if len(mentions) == 1 and mentions[0].meaning in {"total", "unspecified"}:
+            correct = _close(mentions[0].amount, total)
+            return DialogVerdict(id=dialog_id, verdict="OK" if correct else "ERROR",
+                correct=None if correct else money_string(total), reference_tg=money_string(total),
+                reference_meaning="total", mentions=_views(mentions), evidence=evidence, input_sha256=digest,
+                reason_code="basket_total_matches" if correct else "basket_total_mismatch",
+                explanation_ru=f"Итого по указанным позициям по текущему прайсу: {money_string(total)} ₸.")
+    return _needs_review(dialog_id, manager, digest, "basket_scope_uncertain",
+                         "Уточните состав и цены строк, чтобы проверить итог многопозиционного заказа.", evidence=evidence)
 
 
 def _needs_review(dialog_id: str, manager: str, digest: str, reason: str, explanation: str, **extra) -> DialogVerdict:

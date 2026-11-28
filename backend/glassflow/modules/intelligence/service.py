@@ -739,8 +739,10 @@ class IntelligenceService:
                 if turn.expected_conversation_version is not None and row.version != turn.expected_conversation_version:
                     raise IntelligenceError(409, "CLARIFICATION_STALE", "Диалог изменился. Обновите последнее уточнение.")
                 stored = json.loads(row.context_json)
-                if turn.customer_id and row.customer_id and turn.customer_id != row.customer_id:
+                if turn.customer_id is not None and turn.customer_id != row.customer_id:
                     notes.append("Клиент изменен: прежние параметры и цена не переносятся.")
+                elif stored.get("kb_version") and stored["kb_version"] != catalog.kb.version:
+                    notes.append("База знаний изменилась: заново уточните товар и параметры нового расчёта.")
                 else:
                     context = TurnContext.from_dict(stored.get("context"))
                     quote_id = stored.get("quote_id")
@@ -854,7 +856,7 @@ class IntelligenceService:
             if row is not None and row.version != turn_index:
                 raise IntelligenceError(409, "CONVERSATION_CHANGED", "Диалог изменился во время ответа. Обновите историю.")
             context_payload = json.dumps(
-                {"context": new_context.to_dict(), "quote_id": quote_id, "quote_revision": quote_revision}, ensure_ascii=False
+                {"context": new_context.to_dict(), "quote_id": quote_id, "quote_revision": quote_revision, "kb_version": catalog.kb.version}, ensure_ascii=False
             )
             if row is None:
                 row = ConversationRow(
@@ -863,7 +865,7 @@ class IntelligenceService:
                 )
                 session.add(row)
             if notes:
-                row.customer_id = turn.customer_id
+                row.customer_id = new_context.customer_id
             row.context_json = context_payload
             row.version = turn_index + 1
             row.updated_at = created
@@ -880,7 +882,8 @@ class IntelligenceService:
                 for old in previous:
                     old.status = "superseded"
                 self._store_revision(session, quote_dto, request)
-            elif quote_id is not None and (local.missing_parameters or local.catalog_match_reason in UNSUPPORTED_IDENTIFIERS):
+            elif quote_id is not None and (local.intent == "basket_quote" or local.missing_parameters
+                                           or local.catalog_match_reason in UNSUPPORTED_IDENTIFIERS):
                 for old in session.scalars(select(QuoteRevisionRow).where(
                     QuoteRevisionRow.dataset_id == turn.dataset_id,
                     QuoteRevisionRow.quote_id == quote_id,

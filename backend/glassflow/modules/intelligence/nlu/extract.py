@@ -174,7 +174,7 @@ _UNKNOWN_SERVICES = [
 # A modifier attached by an order operator is commercially significant even when its name
 # has never occurred in the catalogue. Stop at the next operator, question, or sentence.
 _MODIFIER = re.compile(
-    r"(?<!\w)(?P<op>с|со|плюс|а также|дополнительно|добав(?:ить|ьте)|без|исключ(?:ить|ите)|уб(?:ерите|рать))\s+"
+    r"(?<!\w)(?P<op>с|со|плюс|а также|дополнительно|нанесите|включите|добав(?:ить|ьте)|без|исключ(?:ить|ите)|уб(?:ерите|рать))\s+"
     r"(?P<label>[^,;.!?\n]+?)(?=\s+(?:и|плюс|а также|без|сколько|почем|общая стоимость|за все)\b|[,;.!?\n]|$)"
 )
 _KNOWN_MODIFIER = re.compile(
@@ -187,6 +187,10 @@ _KNOWN_MODIFIER = re.compile(
 def _service_scope(value: str, result: Extraction) -> None:
     active, excluded = [], []
     covered = []
+    # A standalone service noun after a conjunction/comma also denotes an order component.
+    verbs = r"(?:нанес\w*|накле\w*|прикле\w*|обкле\w*|ламинир\w*|упаков\w*|декорир\w*)"
+    operations = r"(?:\w+(?:ировк\w*|аци[яиюей]+|ировани\w*|покрыти\w*)|покрыти\w*|роспис\w*|пленк\w*)"
+    tails = re.compile(rf"(?:,\s*|\bи\s+)(?P<label>(?:{verbs}\s+[^,;.?!]+|(?:[а-я]+\s+){{0,2}}{operations}))(?!\w)")
     for match in _MODIFIER.finditer(value):
         label = match["label"].strip(" :-")
         if not label:
@@ -208,6 +212,12 @@ def _service_scope(value: str, result: Extraction) -> None:
         else:
             target.append(label)
         covered.append(match.span("label"))
+    for match in tails.finditer(value):
+        if not any(left < match.end("label") and match.start("label") < right for left, right in covered):
+            label = match["label"].strip()
+            if not re.search(r"\b(?:без|не)\b", label):
+                active.append(label)
+                covered.append(match.span("label"))
     for name, pattern in _UNKNOWN_SERVICES:
         for match in re.finditer(pattern, value):
             if any(left <= match.start() < right for left, right in covered):
@@ -232,6 +242,9 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
     threshold = _THRESHOLD.search(value)
     result.tier_inquiry = bool(threshold)
     result.quantity, result.quantity_source, result.invalid_quantity = count_in_text(value)
+    if result.quantity_source is None and dims and threshold and threshold.group().startswith("от "):
+        # In an actual cut order a lower bound does not choose a quantity.
+        result.quantity_source = result.invalid_quantity = threshold.group()
 
     result.thickness_mm = {int(t) for t in _THICKNESS.findall(re.sub(r"\d+(?:x\d+)+", " ", value))}
 

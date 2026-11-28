@@ -22,7 +22,8 @@ from ..catalog.mapping import MappingDecision
 from ..catalog.matching import COLOR_LEXICON, MatchResult, match_products, query_features
 from ..catalog.text import format_decimal, format_money, normalize, stem, stems_match, words
 from ..nlu.extract import Extraction, extract
-from ..nlu.quantities import count_in_text
+from ..nlu.lines import order_lines
+from ..nlu.quantities import count_in_text, quantity_value
 from ..ports_consumed import InventoryPort, ServiceUnavailable
 from ..pricing import PricingInput, PricingResult, calculate, pricing_input_for, resolve_sides
 from .facts import FactSet
@@ -195,8 +196,55 @@ class LocalEngine:
 
     # ------------------------------------------------------------------ entry point
     def respond(self, text: str, context: TurnContext | None = None, *, inventory_mode: str = "none") -> LocalOutcome:
+        lines = order_lines(self.kb, text)
+        if len(lines) <= 1:
+            return self._single_turn(text, context, inventory_mode=inventory_mode)
+
+        # A single Quote DTO cannot represent distinct product lines. Preserve the line-level
+        # answers; only the versioned basket can confirm all of them as one transaction.
+        owner = TurnContext(customer_id=context.customer_id if context else None)
+        results = [self._single_turn(line, owner, inventory_mode="none") for line in lines]
+        out = LocalOutcome([], "answered", "basket_quote", None, owner, FactSet(), [], [])
+        amounts = []
+        summaries = []
+        complete = True
+        for line, result in zip(lines, results):
+            price = result.pricing
+            if price and price.known_subtotal is not None:
+                amounts.append(price.known_subtotal)
+                summaries.append(f"{price.product.name}, {price.confirmed_parameters.get('quantity', '1')} шт — "
+                                 f"{_m(price.known_subtotal)} ₸")
+            if not price or not price.complete or result.missing_parameters:
+                complete = False
+                message = result.clarification or (price.clarification if price else None) or result.answer
+                if not out.clarification:
+                    out.clarification = f"По позиции «{line}»: {message}"
+            out.evidence.extend(result.evidence)
+            out.tool_calls.extend(result.tool_calls)
+        if summaries:
+            out.sentences.append("; ".join(summaries) + ".")
+            value = sum(amounts, Decimal(0))
+            label = "Итого по всем позициям" if complete else "Известная часть заказа"
+            out.sentences.append(f"{label}: {_m(value)} ₸.")
+            out.facts.add("total" if complete else "line", value, "₸", "pricing:basket_lines")
+        if complete:
+            out.sentences.append("Подтвердите состав заказа в корзине.")
+        else:
+            out.status, out.needs_manager = "clarification", True
+            out.missing_parameters = ["basket_lines"]
+            out.sentences.append("Общий итог пока неизвестен.")
+            out.sentences.append(out.clarification)
+        out.facts.claim(out.answer, "local", f"renderer:local:{self.kb.version}")
+        return out
+
+    def _single_turn(self, text: str, context: TurnContext | None, *, inventory_mode: str) -> LocalOutcome:
         context = replace(context) if context else TurnContext()
         ex = extract(text, format_exclusions=self.formats)
+        if context.invalid_quantity and ex.quantity_source is None:
+            reply = re.sub(r"^(?:(?:беру|нужно|возьмем|пусть будет|точно)\s+)", "", ex.text).strip(" .!")
+            count = quantity_value(reply)
+            if 0 < count <= 2_147_483_647 and count == count.to_integral():
+                ex.quantity, ex.quantity_source = int(count), ex.text
         out = LocalOutcome([], "answered", "unknown", None, context, FactSet(), [], [])
         price_signal = bool(
             PRICE_WORDS.search(ex.text)
