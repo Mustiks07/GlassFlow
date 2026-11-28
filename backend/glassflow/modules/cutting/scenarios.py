@@ -95,7 +95,7 @@ def prepare_scenario_job(session, body: ScenarioSolveRequest):
     reservations = session.scalars(select(CutReservation).where(
         CutReservation.dataset_id == body.dataset_id).order_by(CutReservation.id)).all()
     objects = session.scalars(select(ObjectRow).where(ObjectRow.dataset_id == body.dataset_id,
-        ObjectRow.kind.in_(["order_sheet", "basket", "reminder", "recovery_hold"])).order_by(ObjectRow.kind, ObjectRow.id)).all()
+        ObjectRow.kind.in_(["order_sheet", "basket", "reminder", "recovery_hold", "cut_execution_progress"])).order_by(ObjectRow.kind, ObjectRow.id)).all()
     sources = session.scalars(select(SourceRow).where(SourceRow.dataset_id == body.dataset_id).order_by(SourceRow.kind)).all()
     commitments = {"objects": [{"kind": o.kind, "id": o.id, "version": o.version, "hash": canonical_hash(o.data)} for o in objects],
         "reservations": [{"id": r.id, "version": r.version, "status": r.status, "owner": r.owner_context} for r in reservations]}

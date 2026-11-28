@@ -206,12 +206,22 @@ class BasketSource:
         return self.reservation(session, reservation.dataset_id, reservation.reservation_id)
 
 
+def ensure_execution_continuation(session, scope, execution_ref=None):
+    service = CuttingService(session)
+    for rid in scope.remnant_versions:
+        row = service._remnant_row(scope.dataset_id, rid)
+        if any(p.data.get("execution_ref") != execution_ref for p in service._production_progress(row)):
+            raise AppError(409, "PHYSICAL_EXECUTION_STARTED", "По этому физическому материалу уже начато другое исполнение; новый ID не отменяет резы.")
+
+
 def physical_snapshot(session, scope, parts):
     service = CuttingService(session)
     live = service.load_snapshot(scope.dataset_id)
     remnants = {}
     for rid, version in scope.remnant_versions.items():
         row = service._remnant_row(scope.dataset_id, rid)
+        if not service._child_verified(row):
+            raise AppError(409, "CHILD_LINEAGE_UNVERIFIED", "Происхождение фактического материала требует проверки.")
         if service._has_recovery_hold(row):
             raise AppError(409, "RECOVERY_HOLD", "Нельзя подтвердить исполнение куска с неразрешённым изменением.")
         res = service._active_reservation(row.id)
@@ -229,6 +239,7 @@ class MaterialSource:
         data = row.data
         if data["scope"] != scope.model_dump(mode="json"):
             raise AppError(409, "EXECUTION_SCOPE_CHANGED", "Исполнение относится к другому состоянию заказа.")
+        ensure_execution_continuation(session, scope, execution_ref)
         parts = {p.part_id: PartSpec(p.part_id, scope.subject_id, p.material_id,
                  p.dimensions.length_mm, p.dimensions.width_mm, p.premium) for p in
                  [Part.model_validate(p) for p in data["parts"]]}
@@ -238,10 +249,15 @@ class MaterialSource:
         if not report.valid or any(a.remnant_id == "NEW" for a in assignments):
             raise AppError(409, "ACTUAL_EXECUTION_INVALID", "Фактическое исполнение не прошло независимую проверку.")
         metrics, _ = compute_metrics(snapshot, report)
+        if data.get("production_recorded"):
+            from .execution_production import validate_execution_production
+            validate_execution_production(session, data, final=True)
+        validation = {"actual_plan": data["actual_plan"], "production_programs": data.get("production_programs"),
+                      "output_sets": data.get("output_sets")}
         return MaterialUseAssessment(scope=scope, execution_ref=execution_ref, execution_version=execution_version,
             planned_area_mm2=data["planned_area_mm2"], planned_material_value_tg=data["planned_material_value_tg"],
             actual_area_mm2=metrics.covered_area_mm2, actual_material_value_tg=metrics.replacement_value_tg,
-            validation_ref=canonical_hash(data["actual_plan"]), material_price_version=data["material_price_version"])
+            validation_ref=canonical_hash(validation), material_price_version=data["material_price_version"])
 
     def confirm(self, session, assessment, confirmation_id, operator, note):
         fresh = self.assess(session, assessment.scope, assessment.execution_ref, assessment.execution_version)
@@ -253,12 +269,33 @@ class MaterialSource:
         else:
             reservations = get_object(session, scope.dataset_id, "cut_bundle_history", scope.reservation_id).data["reservations"]
         service = CuttingService(session)
+        data = get_object(session, scope.dataset_id, "cut_execution", assessment.execution_ref, assessment.execution_version).data
+        production_evidence = None
+        if data.get("production_recorded"):
+            from .execution_production import validate_execution_production
+            production_evidence = validate_execution_production(session, data, final=True)
         post = {}
         for rid, ref in reservations.items():
             change = domain_error(lambda: service.consume(rid, ConsumeRequest(dataset_id=scope.dataset_id,
                 expected_version=scope.remnant_versions[rid], reservation_id=ref,
+                execution_ref=assessment.execution_ref,
                 reason=f"Исполнение {assessment.execution_ref}; {operator}: {note}")))
             post[rid] = change.remnant.version
+            if data.get("production_recorded"):
+                from glassflow.contracts.cutting import ChildRemnant
+
+                from .outputs import ConfirmedOutputRecord, recorded_rectangles
+
+                groups = {group["remnant_id"]: group["children"] for group in data.get("output_sets", [])}
+                parent = service._remnant_row(scope.dataset_id, rid)
+                children = [ChildRemnant.model_validate(c) for c in groups.get(rid, [])]
+                output_request = ConfirmedOutputRecord(dataset_id=scope.dataset_id, expected_version=parent.version,
+                    execution_ref=assessment.execution_ref, execution_version=assessment.execution_version,
+                    operator=operator, note=note, children=children)
+                change = domain_error(lambda: service.add_children(rid, output_request,
+                    _confirmed_evidence=(recorded_rectangles(service, parent, data), f"cut-execution:{assessment.execution_ref}"),
+                    _modelled_kerf_area_mm2=production_evidence["programs"].get(rid, {}).get("modelled_kerf_area_mm2", 0)))
+                post[rid] = change.remnant.version
         if scope.subject_type == "basket":
             history = get_object(session, scope.dataset_id, "cut_bundle_history", scope.reservation_id)
             history.data = {**history.data, "state": "consumed", "remnant_versions": post}
