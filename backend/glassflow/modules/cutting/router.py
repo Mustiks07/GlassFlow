@@ -18,6 +18,7 @@ from sqlalchemy.exc import OperationalError
 
 from glassflow.contracts.common import ApiError
 from glassflow.contracts.cutting import (
+    AreaProofReport,
     AuditEvent,
     Candidates,
     CertificateVerifyRequest,
@@ -27,6 +28,7 @@ from glassflow.contracts.cutting import (
     CompareRequest,
     ConsumeRequest,
     CutPlan,
+    DecisionScenario,
     DraftRequest,
     DraftResult,
     FindRequest,
@@ -41,6 +43,7 @@ from glassflow.contracts.cutting import (
     PlanLayout,
     PlanMargins,
     PlanSummary,
+    QualityCertificateEvidence,
     ReleaseRequest,
     Remnant,
     RemnantPage,
@@ -48,6 +51,8 @@ from glassflow.contracts.cutting import (
     ReserveRequest,
     ScarcityRequest,
     ScarcityResult,
+    ScenarioConfirmRequest,
+    ScenarioSolveRequest,
     SolutionExport,
     SolveInput,
     SolveRequest,
@@ -255,7 +260,39 @@ def impact(request: Request, body: ImpactRequest):
     return _run(request, lambda s: s.impact(body), write=False)
 
 
-@router.post("/cutting/certificates/verify")
+@router.post("/cutting/scenarios/solve")
+def create_scenario_job(request: Request, body: ScenarioSolveRequest, idempotency_key: IdempotencyKey = None):
+    from glassflow.core.jobs import enqueue, job_dto
+
+    from .scenarios import prepare_scenario_job
+
+    def action(service):
+        def submit():
+            payload = prepare_scenario_job(service.session, body)
+            job = enqueue(service.session, body.dataset_id, "cutting.scenarios", payload)
+            service.session.flush()
+            return job_dto(job).model_dump(mode="json")
+        return service.idempotent(body.dataset_id, "scenarios.solve", idempotency_key, body.model_dump(mode="json"), submit)
+    value = _run(request, action, write=True)
+    return value if isinstance(value, JSONResponse) else JSONResponse(value, status_code=202)
+
+
+@router.get("/cutting/scenarios/{scenario_id}", response_model=DecisionScenario)
+def decision_scenario(request: Request, scenario_id: str, dataset_id: str):
+    from .scenarios import get_scenario
+    return _run(request, lambda service: get_scenario(service.session, dataset_id, scenario_id), write=False)
+
+
+@router.post("/cutting/scenarios/{scenario_id}/confirm", response_model=DecisionScenario)
+def confirm_decision_scenario(request: Request, scenario_id: str, body: ScenarioConfirmRequest,
+                              idempotency_key: IdempotencyKey = None):
+    from .scenarios import confirm_scenario
+    return _run(request, lambda s: s.idempotent(body.dataset_id, "scenarios.confirm", idempotency_key,
+        {"scenario_id": scenario_id, **body.model_dump(mode="json")},
+        lambda: confirm_scenario(s.session, scenario_id, body)), write=True)
+
+
+@router.post("/cutting/certificates/verify", response_model=AreaProofReport)
 def verify_area_certificate(request: Request, body: CertificateVerifyRequest):
     from .proofs import verify_certificate
 
@@ -269,7 +306,7 @@ def verify_area_certificate(request: Request, body: CertificateVerifyRequest):
         return _error(CuttingError(422, "INVALID_CERTIFICATE", str(exc)), str(uuid.uuid4()))
 
 
-@router.get("/plans/{plan_id}/quality-certificate")
+@router.get("/plans/{plan_id}/quality-certificate", response_model=QualityCertificateEvidence)
 def plan_quality_certificate(request: Request, plan_id: str, dataset_id: str,
                              revision: Annotated[int | None, Query(ge=0)] = None):
     from .proofs import create_certificate, verify_certificate

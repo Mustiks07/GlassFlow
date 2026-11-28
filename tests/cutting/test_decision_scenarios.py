@@ -1,0 +1,149 @@
+"""New synthetic input + real durable worker/SQLite/HTTP decision workflow."""
+
+import importlib.util
+import time
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from glassflow.core.composition import domain_services
+from glassflow.core.jobs import Handler
+from glassflow.core.models import DatasetRow
+from glassflow.main import create_app
+from glassflow.modules.cutting.scenarios import solve_scenarios, store_scenarios, validate_scenarios
+from glassflow.modules.cutting.uow import write_transaction
+
+from .conftest import make_snapshot, register
+
+
+@pytest.fixture()
+def scenario_runtime(tmp_path):
+    services = domain_services()
+    services.job_handlers["cutting.scenarios"] = Handler(solve_scenarios, validate=validate_scenarios)
+    services.result_hooks["cutting.scenarios"] = store_scenarios
+    app = create_app(tmp_path, services=services, testing=True)
+    with TestClient(app) as client:
+        client.get("/api/v1/health")
+        with write_transaction(app.state.session_factory) as session:
+            session.add(DatasetRow(id="decision-new", name="Synthetic new decision", mode="workspace",
+                                  fingerprint="new-data", source_hashes={}, row_counts={}))
+        register(app, "decision-new", make_snapshot(
+            [("piece-α", "clear-4", 60, 40, False), ("piece-β", "clear-4", 60, 40, False)],
+            [("part-renamed", "known-order", "clear-4", 20, 20, False)]))
+        yield app, client
+
+
+def solve(client, **changes):
+    body = {"dataset_id": "decision-new", "strategies": ["max_area", "whole_orders", "min_changes"],
+            "config": {"profile": "quick", "time_limit_seconds": 3, "minimum_free_remnants": 0}, **changes}
+    response = client.post("/api/v1/cutting/scenarios/solve", json=body, headers={"Idempotency-Key": str(time.time_ns())})
+    assert response.status_code == 202, response.text
+    job = response.json()
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        value = client.get(f"/api/v1/jobs/{job['job_id']}").json()
+        if value["state"] not in {"queued", "running"}:
+            assert value["state"] == "completed", value
+            scenario_id = value["result"]["scenario"]["scenario_id"]
+            response = client.get(f"/api/v1/cutting/scenarios/{scenario_id}", params={"dataset_id": "decision-new"})
+            assert response.status_code == 200, response.text
+            return response.json()
+        time.sleep(.05)
+    pytest.fail("Scenario worker exceeded its bounded test deadline")
+
+
+def confirm(client, scenario, candidate, key="decision-confirm"):
+    used = {p["remnant_id"] for p in candidate["plan"]["placements"] if p["remnant_id"] != "NEW"}
+    body = {"dataset_id": scenario["dataset_id"], "expected_version": scenario["version"],
+        "candidate_id": candidate["candidate_id"], "owner_context": "new-manager",
+        "expected_remnant_versions": {rid: scenario["snapshot"]["remnant_versions"][rid] for rid in used}}
+    return client.post(f"/api/v1/cutting/scenarios/{scenario['scenario_id']}/confirm", json=body,
+                       headers={"Idempotency-Key": key})
+
+
+def test_complete_alternatives_preview_no_reserve_then_canonical_confirm(scenario_runtime):
+    _, client = scenario_runtime
+    scenario = solve(client)
+    assert scenario["state"] == "ready"
+    assert len(scenario["alternatives"]) == 3
+    assert all(a["plan"] is None or len(a["plan"]["placements"]) == 1 for a in scenario["alternatives"])
+    assert all(r["status"] == "available" for r in client.get("/api/v1/remnants", params={"dataset_id": "decision-new"}).json())
+    candidate = scenario["alternatives"][0]
+    assert candidate["proof"]["certificate_verified"]
+    first = confirm(client, scenario, candidate)
+    assert first.status_code == 200, first.text
+    assert first.json()["state"] == "confirmed"
+    assert confirm(client, scenario, candidate).json() == first.json()
+    assert confirm(client, scenario, candidate, "new-key").status_code == 409
+    assert len([r for r in client.get("/api/v1/remnants", params={"dataset_id": "decision-new"}).json()
+                if r["status"] == "reserved"]) == 1
+
+
+def test_stock_change_makes_all_alternatives_stale(scenario_runtime):
+    _, client = scenario_runtime
+    scenario = solve(client, strategies=["max_area"])
+    changed = client.patch("/api/v1/remnants/piece-β/measurement", json={"dataset_id": "decision-new",
+        "expected_version": 0, "dimensions": {"length_mm": 61, "width_mm": 40}, "reason": "Actual operator remeasurement"})
+    assert changed.status_code == 200
+    assert confirm(client, scenario, scenario["alternatives"][0]).status_code == 409
+    current = client.get(f"/api/v1/cutting/scenarios/{scenario['scenario_id']}", params={"dataset_id": "decision-new"}).json()
+    assert current["state"] == "stale"
+
+
+def test_free_original_is_full_valid_alternative_on_same_snapshot(scenario_runtime):
+    _, client = scenario_runtime
+    scenario = solve(client, strategies=["max_area", "free_original"], free_remnant_ids=["piece-α"])
+    alternative = scenario["alternatives"][1]
+    assert alternative["plan"] is not None and "piece-α" not in {
+        p["remnant_id"] for p in alternative["plan"]["placements"]}
+    assert "piece-α" in alternative["free_original_remnant_ids"]
+    assert alternative["delta_covered_area_mm2"] == 0
+
+
+def test_operator_interval_profile_keeps_actual_stock_and_checks_nominal(scenario_runtime):
+    _, client = scenario_runtime
+    scenario = solve(client, strategies=["max_area"], profile="operator_interval_lower",
+        measurement_intervals=[{"remnant_id": "piece-α", "operator": "actual-person", "note": "Synthetic bounds",
+            "low": {"length_mm": 50, "width_mm": 35}, "nominal": {"length_mm": 60, "width_mm": 40},
+            "high": {"length_mm": 65, "width_mm": 45}}])
+    assert scenario["snapshot"]["profile"] == "operator_interval_lower"
+    assert scenario["alternatives"][0]["plan"] is not None
+    current = client.get("/api/v1/remnants/piece-α", params={"dataset_id": "decision-new"}).json()
+    assert current["dimensions"] == {"length_mm": 60, "width_mm": 40}
+
+
+def test_real_multiline_basket_choice_returns_canonical_selection_without_reserving(scenario_runtime):
+    _, client = scenario_runtime
+    specification = importlib.util.spec_from_file_location("scenario_actual_runtime_helpers",
+        Path(__file__).resolve().parents[1] / "integration" / "test_runtime.py")
+    helpers = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(helpers)
+    source = helpers.post(client, "/datasets/demo")
+    workspace = helpers.post(client, f"/datasets/{source['dataset_id']}/working-copy", {})
+    d = workspace["dataset_id"]
+    quotes = [helpers.quote(client, d, inventory_mode="none", dimensions=dict(length_mm=200, width_mm=100), quantity=2),
+              helpers.quote(client, d, inventory_mode="none", dimensions=dict(length_mm=220, width_mm=120), quantity=1)]
+    lines = [dict(line_id=f"line-{i}", text=f"Позиция {i}", request=r) for i, (_, r) in enumerate(quotes)]
+    basket = helpers.post(client, "/baskets", dict(dataset_id=d, customer_ref="C-runtime", request_text="Две позиции", lines=lines))
+    binding = dict(dataset_id=d, expected_version=basket["version"], operator="manager",
+        lines=[dict(line_id=f"line-{i}", quote_id=q["quote_id"], quote_revision=q["revision"]) for i, (q, _) in enumerate(quotes)])
+    selected = helpers.wait_job(client, helpers.post(client, f"/baskets/{basket['basket_id']}/selection", binding))
+    job = helpers.post(client, "/cutting/scenarios/solve", dict(dataset_id=d, selection_ref=selected["selection_ref"],
+        strategies=["max_area", "min_changes"], config={"profile": "quick", "time_limit_seconds": 3, "minimum_free_remnants": 0}))
+    result = helpers.wait_job(client, job)
+    scenario = client.get(f"/api/v1/cutting/scenarios/{result['scenario']['scenario_id']}",
+        params={"dataset_id": d}).json()
+    assert len(scenario["alternatives"]) == 2
+    assert all(len(a["plan"]["placements"]) == 3 for a in scenario["alternatives"])
+    chosen = scenario["alternatives"][0]
+    confirmed = confirm(client, scenario, chosen)
+    assert confirmed.status_code == 200, confirmed.text
+    next_ref = confirmed.json()["selected_selection_ref"]
+    assert next_ref and next_ref != selected["selection_ref"]
+    basket = helpers.post(client, f"/baskets/{basket['basket_id']}/bind", binding | {
+        "selection_ref": next_ref, "selection_version": 1})
+    assert basket["state"] == "ready" and basket["reservation"] is None
+    basket = helpers.action(client, basket, "confirm", kind="baskets")
+    basket = helpers.action(client, basket, "reserve", kind="baskets")
+    assert basket["reservation"]["state"] == "active"

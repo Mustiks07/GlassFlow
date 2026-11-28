@@ -44,6 +44,18 @@ PASS
 
 Семь D5 проверок: tiny exhaustive integer-grid oracle, три семейства новых размеров; tempered tolerance; полнота колонок, подмена dual/итога/правил/версии; zero-eligible без ложного optimal; настоящий HTTP download/verify/tamper. Пройдено `python -m pytest tests/cutting/test_quality_certificates.py -x`. Применён Ruff import fix. Общая интеграционная приёмка и сравнительный поиск ещё не выполнены; historical62,511% автоматически не переносится.
 
+## D1: полные версионные сценарии
+
+`scenarios.py` содержит prepare_scenario_job/solve_scenarios/validate_scenarios/store_scenarios/get_scenario/confirm_scenario. Общий DecisionSnapshot фиксирует geometry/rules/source hashes, inventory+reservation versions и commitments hash. Поддерживаются dataset portfolio (`base_plan_id`) и canonical multi-line basket (`selection_ref`). Стратегии max_area, whole_orders с явной уступкой площади, min_changes, free_original, preserve_known_orders; одинаковый результат явно same_as_baseline, отсутствие результата not_found без заявления невозможности. Whole-order поиск использует существующий pattern pool/MILP secondary-floor, не второй solver. Метрики каждого полного плана пересчитываются на одном общем снимке; кандидат/дельта/сертификат перепроверяются coordinator.
+
+Профиль operator_interval_lower использует low размеры только в worker snapshot, без изменения настоящего склада; nominal сверяется с текущим, low≤nominal≤high, оператор обязателен. Для robust кандидата отдельно валидируется high endpoint, что существенно для закалённого стекла с ±2. Никаких вероятностей дефекта из интервала.
+
+API: POST `/cutting/scenarios/solve` → durable cutting.scenarios job; GET `/cutting/scenarios/{id}`; POST `/{id}/confirm`. Выбор global portfolio использует canonical store_solver_plan/commit с expected versions и owner guard; выбор basket создаёт новый canonical cut_selection и возвращает selected_selection_ref/version для обычных bind/confirm/reserve. Сам выбор basket не резервирует материал. Изменение склада/KB/обязательств делает сценарий stale; попытка снять действующий hard lock через новый request запрещена.
+
+Root registration needed: Handler(solve_scenarios,validate=validate_scenarios) и store_scenarios result hook в production composition. Новая таблица не нужна, DecisionScenario хранится в существующем ObjectRow. OpenAPI/UI/EXE интегрирует Pro/C1.
+
+`pytest tests/cutting/test_decision_scenarios.py -x`:5 PASS20.98с, включая настоящие durable spawned workers/SQLite/HTTP для новых ID/размеров, preview без резервов→confirm/replay→один reserve, stale, full free-piece alternative, robust не изменяет actual stock, а также импорт KB→две строки/три детали→совместный basket selection→два полных сценария→новый canonical selection→обычный reserve. Все synthetic данные явно тестовые; это не закрытая конкурсная приёмка.
+
 Независимое ревью Pro добавило две F0-регрессии: рекурсивная проверка всей цепочки предков (локальная геометрия внука не «отмывает» непроверенного consumed родителя) и фильтрация/pagination по effective availability. Исправлены; `test_physical_outputs.py`: 11 PASS,7.65с; Ruff PASS. Доказательство actual execution также проверяет происхождение родителя до replay.
 
 1. Передать F0 SHA Pro и независимому проверяющему.

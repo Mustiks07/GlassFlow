@@ -4,6 +4,8 @@ Foundation fields are kept with their meaning; everything else is additive with 
 Geometry is integer millimetres; money is a decimal string. Codes are stable API values.
 """
 
+from __future__ import annotations
+
 from typing import Literal
 
 from pydantic import Field
@@ -169,6 +171,80 @@ class AreaProofReport(DTO):
 class CertificateVerifyRequest(DatasetRequest):
     certificate: AreaCertificate
     base_plan_id: str | None = None
+
+
+class MeasurementInterval(DTO):
+    remnant_id: Identifier
+    low: Dimensions
+    nominal: Dimensions
+    high: Dimensions
+    operator: str = Field(min_length=1)
+    note: str = ""
+
+
+ScenarioStrategy = Literal["max_area", "whole_orders", "min_changes", "free_original", "preserve_known_orders"]
+
+
+class ScenarioSolveRequest(DatasetRequest):
+    base_plan_id: str | None = None
+    selection_ref: Identifier | None = None
+    strategies: list[ScenarioStrategy] = Field(default_factory=lambda: ["max_area", "whole_orders", "min_changes"],
+                                                min_length=1, max_length=5)
+    area_concession_mm2: NonnegativeInt = 0
+    free_remnant_ids: list[Identifier] = Field(default_factory=list)
+    protected_order_ids: list[Identifier] = Field(default_factory=list)
+    measurement_intervals: list[MeasurementInterval] = Field(default_factory=list)
+    profile: Literal["actual", "operator_interval_lower"] = "actual"
+    locks: list[Placement] = Field(default_factory=list)
+    config: SolverConfig = Field(default_factory=lambda: SolverConfig(profile="quick", time_limit_seconds=10))
+
+
+class DecisionSnapshot(DTO):
+    snapshot_sha256: str
+    geometry_sha256: str
+    rules_sha256: str
+    inventory_version: str
+    remnant_versions: dict[str, NonnegativeInt]
+    reservation_versions: dict[str, NonnegativeInt]
+    commitments_sha256: str
+    source_sha256: dict[str, str]
+    profile: Literal["actual", "operator_interval_lower"]
+
+
+class ScenarioAlternative(DTO):
+    candidate_id: str
+    strategy: ScenarioStrategy
+    status: Literal["available", "same_as_baseline", "not_found"]
+    plan: CutPlan | None = None
+    explanation_ru: str
+    delta_covered_area_mm2: int = 0
+    delta_fully_covered_orders: int = 0
+    changed_part_ids: list[str] = Field(default_factory=list)
+    new_part_ids: list[str] = Field(default_factory=list)
+    free_original_remnant_ids: list[str] = Field(default_factory=list)
+    proof: AreaProofReport | None = None
+
+
+class DecisionScenario(DatasetRequest):
+    scenario_id: str
+    version: NonnegativeInt
+    state: Literal["ready", "stale", "confirmed"]
+    snapshot: DecisionSnapshot
+    baseline: CutPlan
+    alternatives: list[ScenarioAlternative]
+    request: ScenarioSolveRequest
+    selected_candidate_id: str | None = None
+    selected_selection_ref: str | None = None
+    selected_selection_version: NonnegativeInt | None = None
+    stop_reason: str
+    created_at: str
+
+
+class ScenarioConfirmRequest(DatasetRequest):
+    expected_version: NonnegativeInt
+    candidate_id: Identifier
+    expected_remnant_versions: dict[str, NonnegativeInt]
+    owner_context: str = Field(min_length=1)
 
 
 class Part(DTO):
@@ -655,3 +731,8 @@ class ScarcityResult(DatasetRequest):
     plan_revision: int | None = None
     baseline_order_preserved: bool = True
     pending_basis: str = 'uncovered_parts_of_selected_plan_or_imported_orders_without_plan'
+
+
+class QualityCertificateEvidence(DTO):
+    certificate: AreaCertificate
+    report: AreaProofReport

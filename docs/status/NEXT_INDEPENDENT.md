@@ -9,3 +9,7 @@
 - Первый запуск runner требовал добавить обязательный Idempotency-Key при working-copy; после поправки harness полный прогон прошёл до отчёта. Требования к продукту не ослаблялись.
 - Доказательства и ограничения: `docs/release/next-stage/independent/README.md`, `baseline-http.json`; это не browser/EXE/live/human acceptance.
 - Следующий шаг: независимая проверка F0 на commit C2 по поручению интегратора; затем незнакомые API-сценарии восстановления/исполнения/сертификатов.
+
+## Checkpoint 2 — 411eac0
+
+Принят интеграционный `411eac00d6b4fc4caeed62cc470e8d3fb882bc1f`. Новые независимые HTTP/SQLite и математические проверки: **7 PASS / 1 FAIL**, Ruff PASS. Обнаружен D4 transport retry: идентичный PUT уточнения с тем же ключом после успеха отвечает VERSION_CONFLICT вместо replay. Ошибка сразу передана интегратору; приложение не исправлялось. Два поколения выходов, concurrency/restart, held handed-over consumption, NEW inspection/semantic receipt и три tiny exact oracle проходят. Полное основание и ограничения: `docs/release/next-stage/independent/WORKFLOW_REVIEW_411eac0.md`, `workflows-411eac0.xml`. Следующий шаг — дополнительные независимые HTTP certificates/intent retry и повтор после исправлений.
