@@ -8,9 +8,10 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, JsonValue
 
 from .common import DTO, DatasetRequest, Dimensions, Identifier, MoneyString, NonnegativeInt
+from .material_use import MaterialUseScope
 
 RemnantStatus = Literal["available", "reserved", "consumed", "withdrawn"]
 LockKind = Literal["none", "assignment", "placement"]
@@ -320,6 +321,113 @@ class ExecutionProgressRequest(DatasetRequest):
     completed_operations: dict[str, NonnegativeInt]
     operator: str = Field(min_length=1)
     note: str = Field(min_length=1)
+
+
+class PhysicalRectangle(DTO):
+    x_mm: NonnegativeInt
+    y_mm: NonnegativeInt
+    length_mm: NonnegativeInt = Field(gt=0)
+    width_mm: NonnegativeInt = Field(gt=0)
+
+
+class ProductionReplayEvidence(DTO):
+    sequence_verified: bool
+    part_leaf_ids: dict[str, str]
+    offcuts: dict[str, PhysicalRectangle]
+    parent_area_mm2: NonnegativeInt
+    manufactured_physical_area_mm2: NonnegativeInt
+    planned_offcut_area_mm2: NonnegativeInt
+    modelled_kerf_area_mm2: NonnegativeInt
+    physical_execution_confirmed: bool = False
+
+
+class ProductionProgramEvidence(DTO):
+    program: ProductionProgram
+    replay: ProductionReplayEvidence | None
+    physical_execution_confirmed: bool = False
+    alternative: ProductionLayoutAlternative | None = None
+
+
+class ProductionLayoutAlternative(DTO):
+    placements: list[Placement]
+    program: ProductionProgram
+    changed_part_ids: list[str]
+    delta_covered_area_mm2: int = 0
+    delta_fully_covered_orders: int = 0
+    delta_used_remnants: int = 0
+    delta_material_value_tg: str = "0.00"
+    explanation_ru: str
+
+
+class PhysicalMaterialBalance(DTO):
+    parent_area_mm2: NonnegativeInt
+    manufactured_area_mm2: NonnegativeInt
+    children_area_mm2: NonnegativeInt
+    unclassified_remainder_mm2: NonnegativeInt
+    modelled_kerf_area_mm2: NonnegativeInt = 0
+    unclassified_scrap_area_mm2: NonnegativeInt | None = None
+
+
+class ExecutionProductionEvidence(DTO):
+    sequence_verified: bool
+    programs: dict[str, ProductionReplayEvidence]
+    balances: dict[str, PhysicalMaterialBalance]
+    physical_execution_confirmed: bool = False
+
+
+class ProductionAttachmentEvidence(DTO):
+    execution_ref: str
+    execution_version: NonnegativeInt
+    evidence: ExecutionProductionEvidence
+
+
+class ExecutionProgress(DTO):
+    version: NonnegativeInt
+    execution_ref: str
+    execution_version: NonnegativeInt
+    parent_remnant_ids: list[str]
+    completed_operations: dict[str, NonnegativeInt]
+    complete: bool
+    operator: str
+    note: str
+
+
+class ExecutionProductionHistory(DTO):
+    execution_ref: str
+    execution_version: NonnegativeInt
+    programs: list[ProductionProgram]
+    output_sets: list[ExecutionParentOutputs]
+    progress: ExecutionProgress | None
+    operator_recorded: bool
+    sensor_verified: bool
+
+
+class ExecutionSummary(DatasetRequest):
+    execution_ref: str
+    execution_version: NonnegativeInt
+    subject_type: Literal["order", "basket"]
+    subject_id: str
+    subject_revision: NonnegativeInt
+    parent_remnant_ids: list[str]
+    production_recorded: bool
+    source_execution_ref: str | None = None
+    superseded_by_production_ref: str | None = None
+    progress: ExecutionProgress | None = None
+    material_use_id: str | None = None
+    state: Literal["recorded", "prepared", "in_progress", "ready_for_confirmation", "consumed", "stale", "source_history"]
+    operator: str
+    note: str
+    created_at: str
+
+
+class ExecutionDetail(DTO):
+    summary: ExecutionSummary
+    scope: MaterialUseScope
+    parts: list[Part]
+    actual_plan: CutPlan
+    remnants: list[Remnant]
+    programs: list[ProductionProgram]
+    output_sets: list[ExecutionParentOutputs]
 
 
 class Part(DTO):
@@ -713,7 +821,7 @@ class AuditEvent(DTO):
     actor: str
     correlation_id: str
     created_at: str
-    details: dict[str, str | int | float | bool | None | list[str]] = Field(default_factory=dict)
+    details: dict[str, JsonValue] = Field(default_factory=dict)
 
 
 class NewRequirement(DTO):
