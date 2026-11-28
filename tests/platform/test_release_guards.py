@@ -38,7 +38,10 @@ def test_only_exact_pinned_public_certifi_bundle_is_approved(tmp_path):
     assert scan(tmp_path) == []
     bundle.write_bytes(bundle.read_bytes() + b'changed')
     assert 'Unapproved runtime artifact' in scan(tmp_path)[0]
-    bundle.write_bytes(b'-----BEGIN PRIVATE KEY-----\nsynthetic\n')
+    # Construct the synthetic marker so the distributed test source itself
+    # contains no private-key header. The temporary file still contains the
+    # exact header and must trigger both scanner violations.
+    bundle.write_bytes(b'-----BEGIN ' + b'PRIVATE KEY-----\nsynthetic\n')
     assert len(scan(tmp_path)) == 2
 
 

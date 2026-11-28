@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "directory": "C:\\Users\\User\\Documents\\ChatGPT\\Genezis\\output\\GlassFlow-open-kit-92beb00-r4",
+  "run_id": "551656e5-87eb-44b0-8bc7-8bcc1b707203",
+  "verified_files": 3289,
+  "official_submission": "not_run",
+  "scope": "open_rehearsal",
+  "economics_mode": "explicit_assumptions",
+  "checks": [
+    "all release manifest file hashes",
+    "same-run five CSV schemas and official validator",
+    "actual EXE runtime source and frontend assets parity",
+    "PDF exact hashes and page counts after 7-page visual review",
+    "public-facts canonical README and team",
+    "entire package credential scan",
+    "beginner guide UTF8 BOM"
+  ],
+  "user_final_materials": "not replaced"
+}

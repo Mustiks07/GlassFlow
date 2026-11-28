@@ -1,0 +1,17 @@
+{
+  "commit": "4d7909758536a7214421788ec865c9b330bcadd6",
+  "status": "passed",
+  "method": "downloaded actual public GitHub raw artifacts, compared every byte to committed blob",
+  "sha256": {
+    "docs/release/next-stage/runtime-92beb00/final-series/reports/economics.pdf": "597b33dd5b3aa152ff43b32252ffbb5b2e70be88cca24bcce0dd6d4b876fd438",
+    "docs/release/next-stage/runtime-92beb00/final-series/reports/examples.pdf": "e034114b4c1c68b36ad6de9c93959de9139c99b9322ab1371d1f765fca0cca76",
+    "docs/release/next-stage/runtime-92beb00/final-series/selected/downloaded/answers.csv": "e5d29879aa17c029ac8e02c6b23a3c6c4ce322b5dfb14be07fbcfdfdee799945",
+    "docs/release/next-stage/runtime-92beb00/final-series/selected/downloaded/picks.csv": "b01cd1035793666d1c7d25db66e087d77c7b59a4c752606148bec311dcd02482",
+    "docs/release/next-stage/runtime-92beb00/final-series/selected/downloaded/sale_cards.csv": "2f6ec1b7e031c4ffa63b8af6cf953dfdc2f4e046a1ad315303dbe21b989ed598",
+    "docs/release/next-stage/runtime-92beb00/final-series/selected/downloaded/solution.csv": "f3b39dce83245018186398ec1379b1cc582110837a138b64f6bb4764b7811a39",
+    "docs/release/next-stage/runtime-92beb00/final-series/selected/downloaded/verdicts.csv": "db946f3f29b9cb661d81281dc46c475e833504d2cbe4032d658c4daa3dac9f1b",
+    "README.md": "262dcb720add84d2178b60174bb2dccc7d23c08ce47352dee9cfde1769bb0b09"
+  },
+  "pdf_visual_review": "same PDF hashes previously reviewed all 7 rendered pages",
+  "readme_browser_review": "published branch opened and text/links inspected in browser"
+}

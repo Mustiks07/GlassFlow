@@ -240,7 +240,7 @@ Ruff/foundation, генерация контрактов, typecheck,25 frontend 
 [статусе интегратора](docs/status/GPT_PRO_INTEGRATOR.md), [матрице N01–N19](docs/status/POST_INTEGRATION_ACCEPTANCE.json)
 и [исторической матрице v4](docs/release/integration/acceptance.json).
 Исходные case/spec и финальные пользовательские материалы сохранены. Существующая презентация C1
-остается черновиком с placeholders; финальная экономика и человеческие трудозамеры ещё не готовы. Примеры выпускаются отдельно из настоящих результатов.
+остается черновиком с placeholders; измеренная экономика и человеческие трудозамеры ещё не готовы. Примеры выпускаются отдельно из настоящих результатов.
 
 ```powershell
 uv run ruff check backend tests scripts
