@@ -9203,6 +9203,304 @@
         }
       }
     },
+    "/api/v1/plans/{plan_id}/quality-certificate/jobs": {
+      "post": {
+        "tags": [
+          "cutting"
+        ],
+        "summary": "Tighten Plan Quality Certificate",
+        "operationId": "tighten_plan_quality_certificate_api_v1_plans__plan_id__quality_certificate_jobs_post",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AreaProofJobRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/cutting/scenarios/{scenario_id}/quality-certificate/jobs": {
+      "post": {
+        "tags": [
+          "cutting"
+        ],
+        "summary": "Tighten Scenario Certificate",
+        "operationId": "tighten_scenario_certificate_api_v1_cutting_scenarios__scenario_id__quality_certificate_jobs_post",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AreaProofJobRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/v1/plans/{plan_id}/quality-certificate": {
       "get": {
         "tags": [
@@ -18011,6 +18309,253 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/subject-rank": {
+      "post": {
+        "tags": [
+          "crm"
+        ],
+        "summary": "Rank Subject",
+        "operationId": "rank_subject_api_v1_crm_subject_rank_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubjectRankRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectRanking"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/crm/subject-quotes": {
+      "get": {
+        "tags": [
+          "crm"
+        ],
+        "summary": "Subject Quotes",
+        "operationId": "subject_quotes_api_v1_crm_subject_quotes_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Quote"
+                  },
+                  "title": "Response Subject Quotes Api V1 Crm Subject Quotes Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         }
       }
@@ -28176,6 +28721,248 @@
           }
         }
       }
+    },
+    "/api/v1/runs/{run_id}/accepted-result": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "summary": "Accepted Result",
+        "operationId": "accepted_result_api_v1_runs__run_id__accepted_result_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedDelivery"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/accepted-result/archive.zip": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "summary": "Accepted Archive",
+        "operationId": "accepted_archive_api_v1_runs__run_id__accepted_result_archive_zip_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -28446,6 +29233,77 @@
         "additionalProperties": false,
         "type": "object",
         "title": "AISettings"
+      },
+      "AcceptedDelivery": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "export_id": {
+            "type": "string",
+            "title": "Export Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "ready",
+            "title": "Status",
+            "default": "ready"
+          },
+          "files": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Files"
+          },
+          "archive_url": {
+            "type": "string",
+            "title": "Archive Url"
+          },
+          "registry_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registry Url"
+          },
+          "manifest_url": {
+            "type": "string",
+            "title": "Manifest Url"
+          },
+          "actual_solver": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Actual Solver"
+          },
+          "requested_solver": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Requested Solver"
+          },
+          "caveat_ru": {
+            "type": "string",
+            "title": "Caveat Ru",
+            "default": "Скачиваются сохранённые принятые байты. Реестр и паспорт отделены от пяти результатов."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id",
+          "export_id",
+          "files",
+          "archive_url",
+          "manifest_url",
+          "actual_solver",
+          "requested_solver"
+        ],
+        "title": "AcceptedDelivery"
       },
       "AnalyticsAnswer": {
         "properties": {
@@ -28828,6 +29686,41 @@
           "upper_bound_numerator_mm2"
         ],
         "title": "AreaCertificate"
+      },
+      "AreaProofJobRequest": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "budget_seconds": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Budget Seconds",
+            "default": 5
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id"
+        ],
+        "title": "AreaProofJobRequest"
       },
       "AreaProofReport": {
         "properties": {
@@ -31007,6 +31900,18 @@
             "minLength": 1,
             "title": "Dataset Id"
           },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
           "certificate": {
             "$ref": "#/components/schemas/AreaCertificate"
           },
@@ -32904,7 +33809,9 @@
               "part",
               "expanded_area",
               "tempered_piece",
-              "clique"
+              "clique",
+              "strip_x",
+              "strip_y"
             ],
             "title": "Kind"
           },
@@ -38728,6 +39635,57 @@
         ],
         "title": "NewRequirements"
       },
+      "OfficialInputReceipt": {
+        "properties": {
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Published At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "source_url": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Source Url"
+          },
+          "operator": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Operator"
+          },
+          "source_hashes": {
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "type": "object",
+            "title": "Source Hashes"
+          },
+          "operator_confirmed": {
+            "type": "boolean",
+            "const": true,
+            "title": "Operator Confirmed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "published_at",
+          "received_at",
+          "source_url",
+          "operator",
+          "source_hashes",
+          "operator_confirmed"
+        ],
+        "title": "OfficialInputReceipt",
+        "description": "An operator's provenance declaration, never a claim of portal submission."
+      },
       "OrderAction": {
         "properties": {
           "dataset_id": {
@@ -40325,6 +41283,13 @@
       },
       "Processing": {
         "properties": {
+          "unpriced_services": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unpriced Services"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -42951,6 +43916,23 @@
             "const": false,
             "title": "Contest Accepted",
             "default": false
+          },
+          "descriptor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReleaseDescriptor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ReleaseSourceCheck"
+            },
+            "type": "array",
+            "title": "Sources"
           }
         },
         "additionalProperties": false,
@@ -42992,6 +43974,70 @@
         ],
         "title": "ReleaseCheckItem"
       },
+      "ReleaseDescriptor": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "glassflow-release-v1",
+            "title": "Schema Version",
+            "default": "glassflow-release-v1"
+          },
+          "release_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Release Id"
+          },
+          "runtime_source_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Runtime Source Digest"
+          },
+          "buyer_registry_version": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Buyer Registry Version"
+          },
+          "open_source": {
+            "$ref": "#/components/schemas/ReleaseSource"
+          },
+          "contest_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReleaseSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "economics_source": {
+            "type": "string",
+            "const": "open",
+            "title": "Economics Source",
+            "default": "open"
+          },
+          "examples_source": {
+            "type": "string",
+            "enum": [
+              "open",
+              "contest"
+            ],
+            "title": "Examples Source",
+            "default": "open"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "release_id",
+          "runtime_source_digest",
+          "buyer_registry_version",
+          "open_source"
+        ],
+        "title": "ReleaseDescriptor"
+      },
       "ReleaseRequest": {
         "properties": {
           "dataset_id": {
@@ -43018,6 +44064,104 @@
           "expected_version"
         ],
         "title": "ReleaseRequest"
+      },
+      "ReleaseSource": {
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "open",
+              "rehearsal",
+              "official_closed"
+            ],
+            "title": "Scope"
+          },
+          "run_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Run Id"
+          },
+          "export_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Export Id"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Manifest Sha256"
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfficialInputReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scope",
+          "run_id",
+          "export_id",
+          "manifest_sha256"
+        ],
+        "title": "ReleaseSource"
+      },
+      "ReleaseSourceCheck": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "open",
+              "contest"
+            ],
+            "title": "Role"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "open",
+              "rehearsal",
+              "official_closed"
+            ],
+            "title": "Scope"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "export_id": {
+            "type": "string",
+            "title": "Export Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "missing",
+              "mismatch",
+              "needs_review"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "scope",
+          "run_id",
+          "export_id",
+          "status"
+        ],
+        "title": "ReleaseSourceCheck"
       },
       "Reminder": {
         "properties": {
@@ -45371,6 +46515,11 @@
             "minLength": 1,
             "title": "Dataset Id"
           },
+          "reservation_state_sha256": {
+            "type": "string",
+            "title": "Reservation State Sha256",
+            "default": ""
+          },
           "materials": {
             "items": {
               "$ref": "#/components/schemas/Material"
@@ -45560,6 +46709,180 @@
         "additionalProperties": false,
         "type": "object",
         "title": "SolverConfig"
+      },
+      "SubjectApplication": {
+        "properties": {
+          "app_id": {
+            "type": "string",
+            "title": "App Id"
+          },
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "priority": {
+            "type": "number",
+            "title": "Priority"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "source_app_id": {
+            "type": "string",
+            "title": "Source App Id"
+          },
+          "product_group": {
+            "type": "string",
+            "title": "Product Group"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "app_id",
+          "client_id",
+          "priority",
+          "reasons",
+          "source_app_id",
+          "product_group"
+        ],
+        "title": "SubjectApplication"
+      },
+      "SubjectRankRequest": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "quote_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Quote Id"
+          },
+          "quote_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Quote Revision"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 25.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 25
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "quote_id",
+          "quote_revision"
+        ],
+        "title": "SubjectRankRequest"
+      },
+      "SubjectRanking": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectApplication"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "unique_client_count": {
+            "type": "integer",
+            "title": "Unique Client Count"
+          },
+          "policy": {
+            "type": "string",
+            "title": "Policy"
+          },
+          "observed_precision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Precision"
+          },
+          "policy_version": {
+            "type": "string",
+            "title": "Policy Version",
+            "default": "reference-v1"
+          },
+          "grouped_clients": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Grouped Clients"
+          },
+          "target_definition": {
+            "type": "string",
+            "title": "Target Definition",
+            "default": "Новое обращение в течение 60 дней; не покупка и не выручка"
+          },
+          "quote_id": {
+            "type": "string",
+            "title": "Quote Id"
+          },
+          "quote_revision": {
+            "type": "integer",
+            "title": "Quote Revision"
+          },
+          "product_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Group"
+          },
+          "group_basis": {
+            "type": "string",
+            "title": "Group Basis"
+          },
+          "no_evidence_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Evidence Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rows",
+          "unique_client_count",
+          "policy",
+          "quote_id",
+          "quote_revision",
+          "product_group",
+          "group_basis"
+        ],
+        "title": "SubjectRanking"
       },
       "ToolCallRecord": {
         "properties": {

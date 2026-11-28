@@ -75,13 +75,18 @@ def from_files(manifest, sources, solution):
 def accepted(session, data_dir, run_id):
     run = find_run(session, run_id)
     value = passport(session, data_dir, run_id, run.dataset_id, "accepted")
+    return from_passport(session, data_dir, value)
+
+
+def from_passport(session, data_dir, value):
+    """Recompute facts for one already captured, verified accepted cohort."""
     inputs = {}
     for kind in ("materials", "orders", "stock"):
-        source = session.scalar(select(SourceRow).where(SourceRow.dataset_id == run.dataset_id, SourceRow.kind == kind))
+        source = session.scalar(select(SourceRow).where(SourceRow.dataset_id == value.dataset_id, SourceRow.kind == kind))
         if source is None:
             raise AppError(409, "PUBLIC_FACTS_SOURCE_MISSING", "Нет исходных байтов для проверки публичных чисел.")
         inputs[kind] = source.content
-    directory = Path(data_dir) / "exports" / run_id / value.export_id
+    directory = Path(data_dir) / "exports" / value.run_id / value.export_id
     try:
         return from_files(value.manifest, inputs, (directory / "solution.csv").read_bytes())
     except (ValueError, KeyError, OSError):

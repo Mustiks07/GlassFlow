@@ -219,9 +219,27 @@ def prepare_export(session, run_id, services, correlation):
             errors.append(f"buyers: {exc.code}")
     else:
         errors.append("buyers: реестр не закреплен")
+    # Describe the selected immutable result, independently of requested search
+    # settings. In particular, an accepted quick checkpoint is not extended25s.
+    captured_run = deepcopy(run.data)
+    captured_run["requested_solver"] = deepcopy(run.data.get("solver", {}))
+    actual_config, config_source = {}, "not_recorded"
+    if cut and cut.state == "completed" and cut.result:
+        selected_provenance = cut.result.get("provenance") or {}
+        choices = ((selected_provenance.get("config"), "selected_result_provenance"),
+                   (cut.result.get("config"), "selected_plan"),
+                   ((cut.input or {}).get("solver_config"), "selected_job_input"))
+        for config, origin in choices:
+            if isinstance(config, dict) and config:
+                actual_config, config_source = deepcopy(config), origin
+                break
+        evidence = selected_provenance.get("evidence") or {}
+        captured_run["cutting_timing"] = {key: evidence[key] for key in
+                                          ("elapsed_seconds", "wall_seconds", "stop_reason") if key in evidence}
+    captured_run.update(solver=actual_config, solver_config_source=config_source)
     return (
         run.dataset_id,
-        deepcopy(run.data),
+        captured_run,
         sources,
         prepared,
         errors,

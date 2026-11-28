@@ -58,3 +58,26 @@ checkpoint b8aa5db, возвращается для live/приёмочных и
 additive area-proof/accepted delivery, реализовать двухисточниковую проверку,
 перегенерировать DTO-схемы и подготовить ранний проверяемый EXE. Исследовательские
 benchmark ещё не запускались, строгий CPU pilot требует отдельного тихого окна.
+
+## Интегрированные correctness checkpoints
+
+C2 до74021da: ownership409 до мутации; D1 сохранённый witness; H04 bound и
+feasible witness разделены, cache привязан к снимку. Research opt-in, NO_PROMOTION.
+C3 b8aa5db: количество/единицы/товарная цена, неизвестные услуги total=null,
+предметные QA; live не принят. Product af78519: scoped reminders, реальное
+совместимое стекло, rebind, независимый cutting improvement и pinned download.
+
+Root BUG08: отдельный ReleaseDescriptor, OPEN/CONTEST manifests, экономика только
+OPEN, разные orders/registry разрешены с их собственными bytes; common runtime,
+materials/KB обязательны. API проверяет OPEN по доверенному accepted passport в БД,
+не по утверждению архива. Нормальный 404/409 даёт mismatch; 5xx не маскируется.
+14 targeted dual-source regressions PASS; вместе с legacy release/public facts
+16 PASS до добавления трёх resolver error tests (они включены в14).
+Ruff PASS, foundation PASS (14 immutable inputs,66R/67T); DTO OpenAPI/TS regenerated.
+Полный pytest ещё running; эти тесты не означают EXE/конкурсную приёмку.
+
+Презентация: Astra concept NIGHT_IMAGE_DECK_DESIGN_RU.md; первая обложка создана
+целиком встроенным imagegen (включая текст), просмотрена, PNG сохранён отдельно
+output/night-presentation-v3/slide-01.png. Пользовательские финальные deck не изменены.
+Следующий шаг: полный тестовый результат, shipping dual assembler/T59, ранний EXE,
+независимые проверки точной новой версии. Официальный CLOSED/трудозамеры not_run.

@@ -292,8 +292,17 @@ async def check_release(run_id: str, request: Request, file: UploadFile = File(.
     with request.app.state.session_factory() as session:
         run = find_run(session, run_id)
         accepted = passport(session, request.app.state.data_dir, run_id, run.dataset_id, "accepted")
-        from glassflow.modules.platform.public_facts import accepted as public_facts
-        return check_bundle(raw, accepted.manifest, public_facts(session, request.app.state.data_dir, run_id))
+        from glassflow.modules.platform.public_facts import from_passport
+
+        def resolve_open(open_run_id):
+            opened_run = find_run(session, open_run_id)
+            opened = passport(session, request.app.state.data_dir, open_run_id,
+                              opened_run.dataset_id, "accepted")
+            return opened.manifest, from_passport(session, request.app.state.data_dir, opened)
+
+        return check_bundle(raw, accepted.manifest,
+                            from_passport(session, request.app.state.data_dir, accepted),
+                            open_resolver=resolve_open)
 
 
 @router.get("/runs/{run_id}/public-facts", response_model=PublicRunFacts)
