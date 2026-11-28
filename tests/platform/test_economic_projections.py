@@ -35,7 +35,9 @@ def projection_request(client, imported):
         if value["state"] in {"completed", "failed"}:
             break
         time.sleep(.1)
-    assert value["state"] == "completed", value
+    assert value["state"] == "completed", {"job": value,
+        "coordinator_healthy": client.app.state.coordinator.healthy,
+        "coordinator_failure": client.app.state.coordinator.last_failure}
     plan = value["result"]
     placed = next(p for p in plan["placements"] if p["remnant_id"] != "NEW")
     draft = post(client, f"/plans/{plan['plan_id']}/draft", dict(dataset_id=d, base_revision=plan["revision"],

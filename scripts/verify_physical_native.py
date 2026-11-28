@@ -5,13 +5,30 @@ No TestClient, DB mutation, provider calls or human-labor claim is used by this 
 """
 
 import argparse
+import hashlib
 import importlib.util
 import json
+import os
+import subprocess
 from pathlib import Path
 
 import httpx
 from audit_final_series import Frozen
 from post_acceptance import ROOT, write_json
+
+
+def crash_owned_process_tree(service):
+    """Terminate only the child tree this harness created, without a shutdown API."""
+    if service.process is None or service.process.poll() is not None:
+        raise RuntimeError('The owned test process is not running')
+    if os.name == 'nt':
+        subprocess.run(['taskkill', '/PID', str(service.process.pid), '/T', '/F'],
+            capture_output=True, check=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
+    else:
+        service.process.kill()
+    service.process.wait(timeout=15)
+    service.log.close()
+    service.process = None
 
 
 def main():
@@ -31,8 +48,10 @@ def main():
     post = protocol.post
     report = dict(status='running', transport='actual_frozen_windows_tcp',
         runtime=json.loads((args.exe.parent / '_internal/glassflow/build-info.json').read_text('utf-8')),
+        executable_sha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(),
         scope='disclosed_regression_new_process_not_blind_exam', provider_calls=0, human_measurements='not_run',
         clean_machine='not_run_developer_windows', physical_fabrication='not_run_synthetic_operator_acknowledgements',
+        power_loss='not_run',
         checks=[])
     service = Frozen(args.data, args.port, args.exe)
     service.start()
@@ -53,15 +72,17 @@ def main():
             operator='native-test-warehouse', note='Synthetic protocol: first operation physically acknowledged'))
         assert not progress['complete']
         before = client.get('/api/v1' + f"/cutting/executions/{usage['execution_ref']}/production", params={'dataset_id': d}).json()
+        report['partial_before'] = before
         backup = post(client, '/system/backup')
         assert backup['integrity'] == 'ok'
-        service.stop(client)
+        crash_owned_process_tree(service)
         client.close()
         service.start()
         client = connect()
         after = client.get('/api/v1' + f"/cutting/executions/{usage['execution_ref']}/production", params={'dataset_id': d}).json()
         assert after == before
-        report['checks'].append('partial_program_and_identity_survive_real_process_restart')
+        report['after_forced_restart'] = after
+        report['checks'].append('partial_program_and_identity_survive_forced_owned_process_tree_termination')
         restored = post(client, '/system/restore', {'backup_id': backup['backup_id'], 'confirm_replace': True})
         assert restored['status'] == 'pending_restart'
         service.stop(client)
@@ -70,6 +91,7 @@ def main():
         client = connect()
         after = client.get('/api/v1' + f"/cutting/executions/{usage['execution_ref']}/production", params={'dataset_id': d}).json()
         assert after == before
+        report['after_backup_restore'] = after
         report['checks'].append('partial_program_and_identity_survive_canonical_backup_restore')
         complete_body = dict(dataset_id=d, expected_version=progress['version'],
             completed_operations={'NX-R73': len(built['program']['operations'])}, operator='native-test-warehouse',
@@ -91,9 +113,13 @@ def main():
             dims['length_mm'] - 50, dims['width_mm'] - 50, 40, 40)
         grandchild = post(client, f"/remnants/{child['remnant_id']}/children", output)['children'][0]
         assert grandchild['status'] == 'available' and not grandchild['original']
+        receipts = client.get('/api/v1/material-use', params={'dataset_id': d}).json()
+        summary = client.get('/api/v1/material-use/summary', params={'dataset_id': d}).json()
+        assert len(receipts) == summary['confirmation_count'] == 2
         report['checks'].append('verified_child_used_in_next_order_and_second_generation_created_once')
         report.update(status='passed', dataset_id=d, execution_ref=usage['execution_ref'],
-            usage_id=receipt['usage_id'], backup=backup)
+            usage_id=receipt['usage_id'], backup=backup, material_use_records=receipts,
+            material_use_summary=summary, first_generation_child=child, second_generation_child=grandchild)
     except Exception as exc:
         report.update(status='failed', failure=f'{type(exc).__name__}: {exc}')
         raise
