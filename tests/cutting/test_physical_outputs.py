@@ -117,6 +117,35 @@ def test_legacy_children_are_not_available_or_silently_deleted(app_client):
     with app.state.session_factory() as session:
         legacy = session.scalar(select(CutRemnant).where(CutRemnant.id == "legacy-id"))
         assert legacy.status == "available"  # Read-only availability quarantine preserves the historical row.
+    assert client.get(f"{API}/datasets/physical/remnants", params={"status": "available"}).json()["total"] == 0
+    withdrawn = client.get(f"{API}/datasets/physical/remnants", params={"status": "withdrawn", "limit": 1}).json()
+    assert withdrawn["total"] == 1 and withdrawn["items"][0]["remnant_id"] == "legacy"
+
+
+def test_legacy_ancestor_cannot_launder_grandchild_geometry(app_client):
+    app, client = app_client
+    consume_parent(app, client)
+    from glassflow.modules.cutting.service import CuttingService
+    from glassflow.modules.cutting.uow import write_transaction
+
+    with write_transaction(app.state.session_factory) as session:
+        service = CuttingService(session)
+        parent = service._remnant_row("physical", "parent")
+        for rid, pid, state in (("bad-ancestor", parent.id, "consumed"), ("grandchild", "bad-ancestor", "available")):
+            session.add(CutRemnant(id=rid, dataset_id="physical", remnant_id=rid,
+                material_id="clear-4", length_mm=100, width_mm=80, age_days=10, defect=False,
+                location_raw="Legacy", status=state, version=0, origin="child", original=False,
+                parent_id=pid, created_at=parent.created_at, updated_at=parent.updated_at))
+            session.flush()
+        # Even a locally verified child's output evidence cannot repair the
+        # missing physical evidence of the consumed ancestor.
+        service._audit("physical", "remnant.children_recorded", "remnant", "bad-ancestor", 0, 1,
+            {"geometry_verified": True, "outputs": [{"internal_id": "grandchild", "length_mm": 100, "width_mm": 80}]})
+    grandchild = client.get(f"{API}/remnants/grandchild", params={"dataset_id": "physical"}).json()
+    assert grandchild["status"] == "withdrawn"
+    response = client.post(f"{API}/remnants/bad-ancestor/children", json={"dataset_id": "physical",
+        "expected_version": 0, "children": [child("new-grandchild")], "execution_ref": "historical"})
+    assert response.status_code == 409 and response.json()["code"] == "CHILD_LINEAGE_UNVERIFIED"
 
 
 @pytest.mark.parametrize("draft_first", [False, True])
