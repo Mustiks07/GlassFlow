@@ -1,0 +1,16 @@
+{
+  "schema": "glassflow-independent-freeze-v1",
+  "frozen_at_utc": "2026-11-28T16:26:28.555325+00:00",
+  "baseline_commit": "ef2c24a001d5af1ae022ab32002e0e427b5a93e7",
+  "case_counts": {
+    "assistant": 30,
+    "dialogs": 8,
+    "physical_and_workflow": 12,
+    "small_oracle": 1
+  },
+  "oracle": "Examiner-defined expected facts; Decimal arithmetic; no runtime answers used to generate cases",
+  "files": {
+    "changed_kb.json": "77a41a0f6b1e007be8b400e8ab97d77eb7f9991da01a0365ec1846b681c54b77",
+    "exam.json": "e53f364f64a065212de3cb88c5f2657ee0f197746d2159c2be04bf35729c75ea"
+  }
+}
