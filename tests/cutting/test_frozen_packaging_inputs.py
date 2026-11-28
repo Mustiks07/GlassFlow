@@ -123,3 +123,27 @@ def test_unknown_or_signed_or_executable_input_fails_closed(tmp_path, native):
     with pytest.raises(ValueError, match="Unreviewed diagnostic result"):
         nd.public_binaries([("_asyncio.pyd", str(source), "EXTENSION")], tmp_path, {"_asyncio.pyd": bad}, ntpath.splitroot.__doc__)
     assert not (tmp_path / "native/_asyncio.pyd").exists()
+
+def test_source_and_signing_status_are_required_before_creating_a_derivative(tmp_path, native, monkeypatch):
+    import subprocess
+
+    nd, source, catalog = native
+    wrong_hash = dict(catalog["_asyncio.pyd"], input_sha256="0" * 64)
+    with pytest.raises(ValueError, match="Unreviewed native input"):
+        nd.public_binaries([("_asyncio.pyd", str(source), "EXTENSION")], tmp_path,
+                           {"_asyncio.pyd": wrong_hash}, ntpath.splitroot.__doc__)
+    monkeypatch.setattr(nd.subprocess, "run", lambda *args, **kw: subprocess.CompletedProcess([], 0, "Valid\n", ""))
+    with pytest.raises(ValueError, match="did not confirm"):
+        nd.public_binaries([("_asyncio.pyd", str(source), "EXTENSION")], tmp_path, catalog, ntpath.splitroot.__doc__)
+    assert not (tmp_path / "native").exists()
+
+
+def test_relative_filename_audit_checks_nested_functions(helpers):
+    pytest.importorskip("PyInstaller")
+    from check_code_filenames import inspect_code
+
+    code = compile("def f(): return 1", "module.py", "exec")
+    nested = code.co_consts[0].replace(co_filename="../source/hidden.py")
+    counts = {"code_objects": 0, "nonrelative": 0}
+    inspect_code(code.replace(co_consts=(nested, None)), counts)
+    assert counts == {"code_objects": 2, "nonrelative": 1}
