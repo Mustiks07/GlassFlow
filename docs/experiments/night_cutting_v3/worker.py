@@ -55,7 +55,6 @@ def peak_mib():
 
 CORE = pin_one_core()
 from instances import geometry_digest, instance  # noqa: E402
-from operators import Study  # noqa: E402
 
 from glassflow.modules.cutting.engine import CuttingEngine  # noqa: E402
 from glassflow.modules.cutting.scenarios import canonical_candidate  # noqa: E402
@@ -90,6 +89,10 @@ def trial(config, output, started):
     search_end = deadline - (min(.4, total * .05) if config["mode"] == "strict" else 0)
     arm = config["arm"]
     active = {"study": None, "stage": "baseline", "end": search_end}
+    study_class = None
+    if arm not in {"baseline", "best_of_k"}:
+        from operators import Study
+        study_class = Study
     record = {**config, "geometry_sha256": geometry_digest(data), "stock": len(data.remnants), "parts": len(data.parts),
         "one_core": CORE, "startup_seconds": round(time.monotonic() - started, 6), "trajectory": [],
         "official_validator_sha256": hashlib.sha256(VALIDATOR.read_bytes()).hexdigest()}
@@ -112,7 +115,8 @@ def trial(config, output, started):
                       area_mm2=key[0], orders=key[1], value_tg=metric.replacement_value_tg,
                       total_mm2=metric.total_area_mm2, coverage_percent=metric.coverage_percent,
                       placements=[p.model_dump(mode="json") for p in checked.placements],
-                      time_to_first_valid=record["trajectory"][0][0], stop="checkpoint")
+                      time_to_first_valid=record["trajectory"][0][0], stop="checkpoint",
+                      last_valid_cpu_s=round(time.process_time()-cpu_start, 6), last_valid_peak_mib=round(peak_mib(), 3))
         save()
 
     class Callback:
@@ -124,11 +128,12 @@ def trial(config, output, started):
             checked = canonical_candidate(data, plan)
             if checked is None:
                 return
-            if active["study"] is None:
-                active["study"] = Study(data, checked)
-                active["study"].on_improvement = publish
-            else:
-                active["study"].observe(checked, active["stage"])
+            if study_class is not None:
+                if active["study"] is None:
+                    active["study"] = study_class(data, checked)
+                    active["study"].on_improvement = publish
+                else:
+                    active["study"].observe(checked, active["stage"])
             publish(checked, active["stage"])
 
     callback = Callback()
@@ -176,7 +181,7 @@ def trial(config, output, started):
         publish(study.best, arm)
         record.update(operator_counts=dict(study.stats), patterns=sum(map(len, study.pool.values())))
     record.update(wall_seconds=round(time.monotonic() - started, 6), cpu_process_seconds=round(time.process_time() - cpu_start, 6),
-                  peak_mib=round(peak_mib(), 3), stop="completed" if study is not None else "no_valid_incumbent")
+                  peak_mib=round(peak_mib(), 3), stop="completed" if record["trajectory"] else "no_valid_incumbent")
     save()
     return record
 

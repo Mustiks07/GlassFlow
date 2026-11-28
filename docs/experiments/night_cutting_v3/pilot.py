@@ -19,6 +19,31 @@ FAMILIES = ("dense", "blockers", "premium", "tempered", "quota")
 GEOMETRIES = (1709, 1987, 2683, 3121)
 
 
+def native_usage(proc):
+    """Read CPU and peak working set from the child process handle, even at a watchdog cutoff."""
+    if os.name != "nt":
+        return {}
+    import ctypes
+    from ctypes import wintypes
+
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+    times = [wintypes.FILETIME() for _ in range(4)]
+    out = {}
+    if k.GetProcessTimes(int(proc._handle), *(ctypes.byref(x) for x in times)):
+        out["observed_process_cpu_s"] = sum((t.dwHighDateTime << 32) | t.dwLowDateTime for t in times[2:]) / 1e7
+    class Memory(ctypes.Structure):
+        _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD), ("peak", ctypes.c_size_t),
+                    ("rest", ctypes.c_size_t * 7)]
+    value = Memory()
+    value.cb = ctypes.sizeof(value)
+    read = ctypes.WinDLL("psapi", use_last_error=True).GetProcessMemoryInfo
+    read.argtypes = [wintypes.HANDLE, ctypes.POINTER(Memory), wintypes.DWORD]
+    if read(int(proc._handle), ctypes.byref(value), value.cb):
+        out["observed_peak_mib"] = value.peak / 2**20
+    return out
+
+
 def summarize(rows):
     groups = defaultdict(dict)
     for row in rows:
@@ -82,14 +107,24 @@ def main():
             else:
                 proc = subprocess.Popen([sys.executable, "-X", "utf8", str(HERE / "worker.py"), json.dumps(case),
                                          str(path.resolve()), str(started)], cwd=ROOT)
-                try:
-                    proc.wait(timeout=max(.01, started + args.seconds - time.monotonic()))
-                    reason = "finished" if proc.returncode == 0 else "process_failed"
-                except subprocess.TimeoutExpired:
+                usage = {}
+                while proc.poll() is None and time.monotonic() < started + args.seconds:
+                    for key, value in native_usage(proc).items():
+                        usage[key] = max(usage.get(key, 0), value)
+                    try:
+                        proc.wait(timeout=max(.001, min(.20, started + args.seconds - time.monotonic())))
+                    except subprocess.TimeoutExpired:
+                        pass
+                if proc.poll() is None:
                     proc.kill()
                     proc.wait()
                     reason = "watchdog_deadline"
+                else:
+                    reason = "finished" if proc.returncode == 0 else "process_failed"
+                for key, value in native_usage(proc).items():
+                    usage[key] = max(usage.get(key, 0), value)
                 row = json.loads(path.read_text("utf8")) if path.exists() else case | {"stop": "no_saved_checkpoint"}
+                row.update(usage)
                 row.update(supervisor_stop=reason, exit_code=proc.returncode, end_to_end_s=round(time.monotonic()-started, 6))
                 path.write_text(json.dumps(row, ensure_ascii=False), "utf8")
             print(f"{family}/{geometry_seed}/{solver_seed} {arm} {row.get('area_mm2')} {row.get('stop')}", flush=True)
