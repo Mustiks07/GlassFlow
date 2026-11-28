@@ -128,7 +128,7 @@ def parse_location(raw: str) -> tuple[str | None, str | None]:
     return (match.group(1), match.group(2)) if match else (None, None)
 
 
-def _request_hash(payload: dict) -> str:
+def _request_hash(payload: dict | list) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -436,6 +436,10 @@ class CuttingService:
     def update_remnant(self, remnant_id: str, request: RemnantUpdate) -> Remnant:
         self._require_mutable(request.dataset_id)
         row = self._remnant_row(request.dataset_id, remnant_id)
+        if row.status == "reserved" and self._production_progress(row):
+            raise CuttingError(409, "PHYSICAL_EXECUTION_STARTED",
+                "После начала резов карточка исходного остатка привязана к исполнению. Завершите программу резов.",
+                conflict_objects=[remnant_id])
         values: dict = {}
         if request.location_raw is not None:
             values["location_raw"] = request.location_raw
@@ -976,7 +980,7 @@ class CuttingService:
         # The worker's own status is never trusted: the task's requested locks are re-applied here (C2-F1).
         requested = [Assignment(p.part_id, p.remnant_id, p.x_mm, p.y_mm, p.rot, p.lock_kind)
                      for p in plan.requested_locks]
-        solver_conflicts = [i for i in plan.issues if i.code == "LOCK_CONFLICT"]
+        solver_conflicts = [i for i in plan.issues if i.code in {"LOCK_CONFLICT", "LOCK_SEARCH_INCOMPLETE"}]
         row, report = self._store_revision(
             dataset_id, plan_id, assignments, source="solver", status_if_valid="validated",
             search_status=plan.search_status, stop_reason=plan.stop_reason, config=plan.config, parent=parent,
@@ -1227,10 +1231,30 @@ class CuttingService:
         for lk in locks:
             if lk.part_id not in snapshot.parts:
                 raise CuttingError(422, "UNKNOWN_PART", f"Закрепление для неизвестной детали {lk.part_id}.")
+        reservations = self.session.execute(select(CutReservation.id, CutReservation.remnant_row_id,
+            CutReservation.owner_context, CutReservation.version, CutReservation.plan_row_id).where(
+                CutReservation.dataset_id == request.dataset_id, CutReservation.status == "active"
+            ).order_by(CutReservation.id)).all()
         return input_from_snapshot(
-            snapshot, locks=locks, config=request.config, unavailable_remnant_ids=sorted(unavailable),
+            snapshot, reservation_state_sha256=_request_hash([tuple(record) for record in reservations]),
+            locks=locks, config=request.config, unavailable_remnant_ids=sorted(unavailable),
             occupied_remnant_ids=occupied, previous_placements=previous,
             base_plan_id=base.plan_id if base else None, base_revision=base.revision if base else None)
+
+    def quality_snapshot(self, dataset_id, plan_id=None, revision=None):
+        """Recapture current stock while retaining the revision's original hard constraints."""
+        if plan_id is None:
+            return self.solve_input(SolveRequest(dataset_id=dataset_id)), None
+        plan = self.get_plan(dataset_id, plan_id, revision)
+        task = SolveRequest(dataset_id=dataset_id, base_plan_id=plan_id, locks=plan.requested_locks,
+            excluded_remnant_ids=json.loads(plan.evidence.get("unavailable_remnants_json", "[]")))
+        if plan.config is not None:
+            task.config = plan.config
+        data = self.solve_input(task)
+        data.base_revision = plan.revision
+        data.previous_placements = [p for p in plan.placements if p.remnant_id != NEW]
+        data.occupied_remnant_ids = json.loads(plan.evidence.get("occupied_remnants_json", "[]"))
+        return data, plan
 
     # ================================================================== comparison / impact
     def compare(self, request: CompareRequest) -> PlanComparison:

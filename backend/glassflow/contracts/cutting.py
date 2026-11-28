@@ -135,7 +135,7 @@ class AssignmentColumn(DTO):
 
 
 class DualInequality(DTO):
-    kind: Literal["part", "expanded_area", "tempered_piece", "clique"]
+    kind: Literal["part", "expanded_area", "tempered_piece", "clique", "strip_x", "strip_y"]
     object_id: Identifier
     coefficients: dict[str, NonnegativeInt]
     rhs: NonnegativeInt
@@ -175,7 +175,13 @@ class QualityCertificateEvidence(DTO):
     report: AreaProofReport
 
 
+class AreaProofJobRequest(DatasetRequest):
+    revision: NonnegativeInt | None = None
+    budget_seconds: int = Field(default=5, ge=1, le=60)
+
+
 class CertificateVerifyRequest(DatasetRequest):
+    revision: NonnegativeInt | None = None
     certificate: AreaCertificate
     base_plan_id: str | None = None
 
@@ -570,6 +576,8 @@ class PlanSummary(DTO):
 
 
 class SolveInput(DatasetRequest):
+    reservation_state_sha256: str = ""
+    """Digest of active reservation identities, owners and versions at capture time."""
     materials: list[Material]
     remnants: list[Remnant]
     parts: list[Part]

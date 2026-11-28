@@ -87,6 +87,7 @@ def validate_plan(
     *,
     unavailable_remnant_ids: Iterable[str] = (),
     locks: Iterable[Assignment] = (),
+    occupied_remnant_ids: Iterable[str] = (),
     require_complete: bool = True,
 ) -> ValidationReport:
     """Validate a complete plan. ``unavailable_remnant_ids`` excludes reserved/consumed stock."""
@@ -95,6 +96,10 @@ def validate_plan(
     seen: set[str] = set()
     by_remnant: dict[str, list[tuple[Assignment, PartSpec]]] = defaultdict(list)
     unavailable = set(unavailable_remnant_ids)
+    occupied = set(occupied_remnant_ids)
+    locks = list(locks)
+    fixed = {(p.part_id, p.remnant_id, p.x_mm, p.y_mm, p.rot) for p in locks
+             if p.lock_kind == "placement" and p.remnant_id in occupied}
     new_ids: list[str] = []
     rows = list(assignments)
     by_part: dict[str, Assignment] = {}
@@ -129,6 +134,10 @@ def validate_plan(
                 pid,
                 row.remnant_id,
             )
+            continue
+        if row.remnant_id in occupied and (pid, row.remnant_id, row.x_mm, row.y_mm, row.rot) not in fixed:
+            fail("REMNANT_OCCUPIED", "На занятом производством остатке допустимо только исходное закреплённое размещение.",
+                 pid, row.remnant_id)
             continue
         if row.remnant_id in unavailable or remnant.status in {"consumed", "withdrawn"}:
             fail(
@@ -242,14 +251,13 @@ def validate_plan(
                     fail(code, message, a.part_id, remnant_id, other_part_id=b.part_id, coordinates=coordinates)
                     fail(code, message, b.part_id, remnant_id, other_part_id=a.part_id, coordinates=coordinates)
 
-    seen_locks: set[str] = set()
     for lock in locks:
         row = by_part.get(lock.part_id)
-        if lock.lock_kind == "none" or lock.part_id in seen_locks:
-            continue  # first lock of a part wins (requested constraints are passed first)
-        seen_locks.add(lock.part_id)
+        if lock.lock_kind == "none":
+            continue
         part = snapshot.parts.get(lock.part_id)
-        if part is not None and lock.lock_kind == "placement" and snapshot.is_tempered(part.material_id):
+        if (part is not None and lock.lock_kind == "placement" and snapshot.is_tempered(part.material_id)
+                and (lock.x_mm, lock.y_mm, lock.rot) == (None, None, None)):
             # A whole tempered piece has a single possible position: the placement lock is the assignment.
             lock = Assignment(lock.part_id, lock.remnant_id, lock_kind="assignment")
         if row is None or row.remnant_id != lock.remnant_id:

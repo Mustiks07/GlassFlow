@@ -18,6 +18,7 @@ from sqlalchemy.exc import OperationalError
 
 from glassflow.contracts.common import ApiError
 from glassflow.contracts.cutting import (
+    AreaProofJobRequest,
     AreaProofReport,
     AuditEvent,
     Candidates,
@@ -303,29 +304,70 @@ def confirm_decision_scenario(request: Request, scenario_id: str, body: Scenario
 def verify_area_certificate(request: Request, body: CertificateVerifyRequest):
     from .proofs import verify_certificate
 
-    data = _run(request, lambda s: s.solve_input(SolveRequest(
-        dataset_id=body.dataset_id, base_plan_id=body.base_plan_id)), write=False)
-    if isinstance(data, JSONResponse):
-        return data
+    captured = _run(request, lambda s: s.quality_snapshot(body.dataset_id, body.base_plan_id, body.revision), write=False)
+    if isinstance(captured, JSONResponse):
+        return captured
+    data, plan = captured
     try:
-        return verify_certificate(data, body.certificate)
+        return verify_certificate(data, body.certificate, plan)
     except ValueError as exc:
         return _error(CuttingError(422, "INVALID_CERTIFICATE", str(exc)), str(uuid.uuid4()))
+
+
+def _submit_proof(request, body, idempotency_key, subject, capture):
+    from glassflow.core.jobs import enqueue, job_dto
+
+    def submit(service):
+        payload = {"cutting_snapshot": capture(service), "budget_seconds": body.budget_seconds}
+        job = enqueue(service.session, body.dataset_id, "cutting.area-proof", payload)
+        service.session.flush()
+        return job_dto(job).model_dump(mode="json")
+
+    return _run(request, lambda service: service.idempotent(body.dataset_id, "quality-certificate.job",
+        idempotency_key, {"subject": subject, **body.model_dump(mode="json")}, lambda: submit(service)), write=True)
+
+
+@router.post("/plans/{plan_id}/quality-certificate/jobs", response_model=Job, status_code=202)
+def tighten_plan_quality_certificate(request: Request, plan_id: str, body: AreaProofJobRequest,
+                                     idempotency_key: IdempotencyKey = None):
+    return _submit_proof(request, body, idempotency_key, ["plan", plan_id],
+        lambda service: service.quality_snapshot(body.dataset_id, plan_id, body.revision)[0].model_dump(mode="json"))
+
+
+@router.post("/cutting/scenarios/{scenario_id}/quality-certificate/jobs", response_model=Job, status_code=202)
+def tighten_scenario_certificate(request: Request, scenario_id: str, body: AreaProofJobRequest,
+                                 idempotency_key: IdempotencyKey = None):
+    from glassflow.core.uow import get_object
+
+    def capture(service):
+        row = get_object(service.session, body.dataset_id, "decision_scenario", scenario_id, body.revision)
+        return row.data["capture"]["cutting_snapshot"]
+
+    return _submit_proof(request, body, idempotency_key, ["scenario", scenario_id], capture)
 
 
 @router.get("/plans/{plan_id}/quality-certificate", response_model=QualityCertificateEvidence)
 def plan_quality_certificate(request: Request, plan_id: str, dataset_id: str,
                              revision: Annotated[int | None, Query(ge=0)] = None):
-    from .proofs import create_certificate, verify_certificate
+    from glassflow.core.models import DatasetRow
+
+    from .proofs import create_certificate, retain_certificate, stored_certificate, verify_certificate
 
     def capture(service):
-        return (service.solve_input(SolveRequest(dataset_id=dataset_id, base_plan_id=plan_id)),
-                service.get_plan(dataset_id, plan_id, revision))
+        data, plan = service.quality_snapshot(dataset_id, plan_id, revision)
+        cached = stored_certificate(service.session, data)
+        return data, plan, cached, service.session.get(DatasetRow, dataset_id) is not None
+
     captured = _run(request, capture, write=False)
     if isinstance(captured, JSONResponse):
         return captured
-    data, plan = captured
-    certificate = create_certificate(data)
+    data, plan, certificate, persistent = captured
+    if certificate is None:
+        computed = create_certificate(data)
+        certificate = (_run(request, lambda service: retain_certificate(service.session, data, computed), write=True)
+                       if persistent else computed)
+        if isinstance(certificate, JSONResponse):
+            return certificate
     return {"certificate": certificate, "report": verify_certificate(data, certificate, plan)}
 
 
