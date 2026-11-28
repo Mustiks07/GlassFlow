@@ -18,6 +18,8 @@ def main():
     parser.add_argument('--data', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--port', type=int, default=19821)
+    parser.add_argument('--next-tests', type=int, default=0,
+        help='Exact expected count for the additional next-stage real suite; zero keeps the historical suites only')
     args = parser.parse_args()
     if args.output.exists() or args.data.exists():
         raise ValueError('Use new directories; preserve previous evidence')
@@ -25,9 +27,14 @@ def main():
     report = dict(transport='actual_windows_exe_browser', status='running',
                   runtime=json.loads((args.exe.resolve().parent / '_internal/glassflow/build-info.json').read_text('utf-8')),
                   human_labor='not_run', clean_windows='not_run', suites={})
-    configs = [('audit', 4), ('real', 10), ('integrated', 2), ('post', 4), ('design', 6)]
+    if args.next_tests < 0:
+        raise ValueError('Expected test count must be nonnegative')
+    configs = [('audit', 4, 'audit'), ('real', 10, 'real'), ('integrated', 2, 'integrated'),
+               ('post', 4, 'post'), ('design', 6, 'design')]
+    if args.next_tests:
+        configs.append(('next', args.next_tests, 'next-stage'))
     try:
-        for index, (name, count) in enumerate(configs):
+        for index, (name, count, report_name) in enumerate(configs):
             port = args.port + index
             service = Frozen(args.data.resolve() / name, port, args.exe.resolve())
             service.start()
@@ -37,7 +44,7 @@ def main():
                     result = subprocess.run(['pnpm.cmd' if os.name == 'nt' else 'pnpm', '--filter',
                         '@glassflow/web', 'exec', 'playwright', 'test', '--config', f'playwright.{name}.config.ts'],
                         cwd=ROOT, env=env, stdout=log, stderr=log)
-                raw = ROOT / f'tests/e2e/.results/{name}-report.json'
+                raw = ROOT / f'tests/e2e/.results/{report_name}-report.json'
                 shutil.copy2(raw, args.output / f'{name}-report.json')
                 stats = json.loads(raw.read_text('utf-8'))['stats']
                 report['suites'][name] = stats

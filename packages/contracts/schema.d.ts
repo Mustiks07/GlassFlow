@@ -1429,6 +1429,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cutting/executions/{execution_ref}/output-identities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct Output Identities */
+        post: operations["correct_output_identities_api_v1_cutting_executions__execution_ref__output_identities_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/baskets/{basket_id}/selection": {
         parameters: {
             query?: never;
@@ -5299,6 +5316,11 @@ export interface components {
             operator_recorded: boolean;
             /** Sensor Verified */
             sensor_verified: boolean;
+            /**
+             * Identity Version
+             * @default 0
+             */
+            identity_version?: number;
         };
         /** ExecutionProgress */
         ExecutionProgress: {
@@ -5375,6 +5397,11 @@ export interface components {
             note: string;
             /** Created At */
             created_at: string;
+            /**
+             * Identity Version
+             * @default 0
+             */
+            identity_version?: number;
         };
         /** ExportResult */
         ExportResult: {
@@ -7069,6 +7096,44 @@ export interface components {
             created_at: string;
             /** Updated At */
             updated_at: string;
+        };
+        /** OutputIdentityCommand */
+        OutputIdentityCommand: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Expected Version */
+            expected_version: number;
+            /** Replacements */
+            replacements?: components["schemas"]["OutputIdentityReplacement"][];
+            /** Operator */
+            operator: string;
+            /** Note */
+            note: string;
+        };
+        /** OutputIdentityEvidence */
+        OutputIdentityEvidence: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Execution Ref */
+            execution_ref: string;
+            /** Identity Version */
+            identity_version: number;
+            /** Output Sets */
+            output_sets: components["schemas"]["ExecutionParentOutputs"][];
+            /**
+             * Physical Inventory Changed
+             * @default false
+             */
+            physical_inventory_changed?: boolean;
+        };
+        /** OutputIdentityReplacement */
+        OutputIdentityReplacement: {
+            /** Parent Remnant Id */
+            parent_remnant_id: string;
+            /** Child Index */
+            child_index: number;
+            /** Remnant Id */
+            remnant_id?: string | null;
         };
         /** Part */
         Part: {
@@ -19052,6 +19117,115 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExecutionDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    correct_output_identities_api_v1_cutting_executions__execution_ref__output_identities_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                execution_ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutputIdentityCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutputIdentityEvidence"];
                 };
             };
             /** @description Bad Request */
