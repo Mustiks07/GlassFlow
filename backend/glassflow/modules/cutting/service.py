@@ -227,11 +227,22 @@ class CuttingService:
         return Snapshot(dataset_id, materials, remnants, parts, list(parts), list(remnants))
 
     def inventory_token(self, dataset_id: str) -> str:
+        from glassflow.core.models import ObjectRow
+
         total = self.session.scalar(
             select(func.coalesce(func.sum(CutRemnant.version), 0)).where(CutRemnant.dataset_id == dataset_id))
         count = self.session.scalar(select(func.count()).select_from(CutRemnant).where(
             CutRemnant.dataset_id == dataset_id))
-        return f"{count}:{total}"
+        holds = self.session.scalars(select(ObjectRow).where(ObjectRow.dataset_id == dataset_id,
+            ObjectRow.kind == "recovery_hold").order_by(ObjectRow.id)).all()
+        quarantined = [r.id for r in self.session.scalars(select(CutRemnant).where(
+            CutRemnant.dataset_id == dataset_id, CutRemnant.origin == "child", CutRemnant.status == "available"))
+            if not self._child_verified(r)]
+        if not holds and not quarantined:
+            return f"{count}:{total}"
+        effects = {"holds": [{"id": h.id, "version": h.version, "data": h.data} for h in holds],
+                   "quarantined": sorted(quarantined)}
+        return f"{count}:{total}:{_request_hash(effects)}"
 
     # ================================================================== remnants
     def _remnant_row(self, dataset_id: str, remnant_id: str) -> CutRemnant:

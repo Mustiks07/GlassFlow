@@ -1,6 +1,7 @@
 """Recovery holds preserve raw reservation/history while blocking further physical effects."""
 
 from glassflow.core.models import DatasetRow, ObjectRow
+from glassflow.modules.cutting.service import CuttingService
 from glassflow.modules.cutting.uow import write_transaction
 
 from .conftest import make_snapshot, register
@@ -13,6 +14,8 @@ def test_hold_blocks_reserve_consume_restore_but_preserves_owner_release(app_cli
         "owner_context": "owner", "material_id": "clear-4", "dimensions": {"length_mm": 100, "width_mm": 100}})
     assert reserved.status_code == 200
     reservation = reserved.json()["reservation"]
+    with app.state.session_factory() as session:
+        before = CuttingService(session).inventory_token("hold")
     with write_transaction(app.state.session_factory) as session:
         session.add(DatasetRow(id="hold", name="Synthetic hold", mode="workspace", fingerprint="hold",
                               source_hashes={}, row_counts={}))
@@ -20,6 +23,8 @@ def test_hold_blocks_reserve_consume_restore_but_preserves_owner_release(app_cli
         session.add(ObjectRow(dataset_id="hold", kind="recovery_hold", id="held", version=1,
                               data={"active": True, "event_id": "damage", "reason": "Operator damage report"}))
     assert client.get("/api/v1/remnants/held", params={"dataset_id": "hold"}).json()["status"] == "withdrawn"
+    with app.state.session_factory() as session:
+        assert CuttingService(session).inventory_token("hold") != before
     blocked = client.post("/api/v1/remnants/held/consume", json={"dataset_id": "hold", "expected_version": 1,
                                                               "reservation_id": reservation["reservation_id"]})
     assert blocked.status_code == 409 and blocked.json()["code"] == "RECOVERY_HOLD"
