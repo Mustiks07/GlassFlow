@@ -11,7 +11,7 @@ sys.path.insert(0, str(HERE.parent / "night_cutting_v3"))
 from worker import CORE, VALIDATOR, geometry_digest, instance, official_check  # noqa: E402
 
 # isort: split
-from projection import first_greedy, project, refit  # noqa: E402
+from projection import capture, first_greedy, project, refit  # noqa: E402
 
 from glassflow.modules.cutting.engine import CuttingEngine  # noqa: E402
 from glassflow.modules.cutting.scenarios import canonical_candidate  # noqa: E402
@@ -25,6 +25,7 @@ def run():
     baseline = canonical_candidate(data, CuttingEngine().solve(data))
     baseline_seconds = time.perf_counter() - start
     assert baseline is not None
+    baseline = capture(data, baseline)
     start = time.perf_counter()
     raw = baseline.model_copy(update={"placements": first_greedy(data)})
     relaxed = data.model_copy(update={"config": data.config.model_copy(update={"minimum_free_remnants": 0})})

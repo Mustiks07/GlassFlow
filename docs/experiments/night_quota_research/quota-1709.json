@@ -8,8 +8,8 @@
   "original_count": 7,
   "parts": 18,
   "core": 0,
-  "baseline_warm_seconds": 0.006963100051507354,
-  "projection_and_refit_warm_seconds": 0.002665399922989309,
+  "baseline_warm_seconds": 0.007034900016151369,
+  "projection_and_refit_warm_seconds": 0.0033026000019162893,
   "validator_sha256": "0d2760772d128ce0724f0a7090eff474667fc5e376a1fc753f03ddb8b73dac4a",
   "baseline": {
     "area_mm2": 0,

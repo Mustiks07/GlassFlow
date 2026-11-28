@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "docs/experiments/night_cutting_v3"))
 from worker import official_check  # noqa: E402 (also pins one CPU)
 
 # isort: split
-from projection import project, refit  # noqa: E402
+from projection import admissible_groups, capture, project, refit  # noqa: E402
 
 from glassflow.contracts.cutting import CutMetrics, CutPlan, Placement, SolverConfig  # noqa: E402
 from glassflow.modules.cutting.conversion import input_from_snapshot  # noqa: E402
@@ -44,8 +44,9 @@ def draft(data, rows):
     # Disagree with true objective on purpose: neither selector nor validator may trust this total.
     supplied = CutMetrics(covered_area_mm2=999999, total_area_mm2=999999, coverage=1, replacement_value_tg="0",
                           invalid=0, missing=0, fully_covered_orders=99)
-    return CutPlan(dataset_id=data.dataset_id, plan_id="draft", revision=0, status="draft",
+    plan = CutPlan(dataset_id=data.dataset_id, plan_id="draft", revision=0, status="draft",
                    placements=rows, metrics=supplied, free_original_remnant_ids=[], search_status="limited")
+    return capture(data, plan)
 
 
 def assert_checked(data, plan, area, free):
@@ -131,6 +132,7 @@ def test_independent_violation_rejects_raw_before_any_group_can_hide_it(fault):
         rows[-1] = row("Y", "C", 16)
     elif fault == "new_coords":
         rows[-1] = row("Y").model_copy(update={"x_mm": 0})
+    raw, baseline = capture(data, raw), capture(data, baseline)
     result = project(data, raw, baseline)
     assert result.reason == "invalid_before_quota" and result.projected is None
     assert result.best.placements == baseline.placements
@@ -149,7 +151,7 @@ def test_tempered_rejection_before_projecting(bad):
         data.parts[0].dimensions.length_mm = 23
     elif bad == "orientation":
         raw.placements[0].rot = 0
-    assert project(data, raw, baseline).reason == "invalid_before_quota"
+    assert project(data, capture(data, raw), capture(data, baseline)).reason == "invalid_before_quota"
 
 
 def test_no_verified_baseline_or_impossible_quota_cannot_publish():
@@ -158,7 +160,7 @@ def test_no_verified_baseline_or_impossible_quota_cannot_publish():
         project(data, raw, raw)
     data.config.minimum_free_remnants = 3
     with pytest.raises(ValueError, match="verified incumbent"):
-        project(data, raw, baseline)
+        project(data, capture(data, raw), capture(data, baseline))
 
 
 def test_group_projection_matches_exhaustive_primary_area_on_each_quota():
@@ -171,7 +173,7 @@ def test_group_projection_matches_exhaustive_primary_area_on_each_quota():
     baseline = draft(data, [row(p.part_id) for p in parts])
     for quota in range(len(ids) + 1):
         data.config.minimum_free_remnants = quota
-        best = project(data, raw, baseline).best
+        best = project(data, capture(data, raw), capture(data, baseline)).best
         areas = []
         for k in range(len(ids) + 1):
             for removed in itertools.combinations(ids, k):
@@ -195,3 +197,31 @@ def test_equal_area_deletion_is_not_an_order_optimizer():
     assert_checked(data, result.best, 200, ["B"])
     assert result.projected.metrics.fully_covered_orders == 0
     assert result.best.metrics.fully_covered_orders == 1
+
+
+def test_changed_reservation_digest_and_rules_reject_carryover():
+    data, raw, baseline = two_bins()
+    old_result = project(data, raw, baseline)
+    data.reservation_state_sha256 = "f" * 64
+    with pytest.raises(ValueError, match="binding mismatch"):
+        project(data, raw, baseline)
+    with pytest.raises(ValueError, match="binding mismatch"):
+        refit(data, old_result)
+    current = draft(data, [row("L"), row("S")])
+    assert project(data, raw, current).reason == "raw_snapshot_mismatch"
+    assert list(admissible_groups(data, raw, current, official_check)) == []
+    tampered = capture(data, raw)
+    tampered.evidence["quota_research_binding"] = "changed"
+    assert project(data, tampered, current).reason == "raw_snapshot_mismatch"
+
+
+def test_isolated_group_provenance_preserves_required_occupied_and_unoccupied_locks():
+    data, raw, baseline = commitments()
+    groups = dict(admissible_groups(data, raw, baseline, official_check))
+    assert set(groups) == {"A", "B", "C", "O", "child"}
+    for rid, verified in groups.items():
+        rows = {p.part_id: p for p in verified.placements}
+        assert rows["T"] == data.locks[0] and rows["K"] == data.locks[1]
+        assert canonical_candidate(data, verified) is not None
+        assert any(row.remnant_id == rid for row in rows.values())
+    assert list(admissible_groups(data, raw, baseline, lambda *args: 1)) == []

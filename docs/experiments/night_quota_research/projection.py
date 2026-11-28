@@ -3,10 +3,11 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 from glassflow.contracts.cutting import CutPlan, Placement
+from glassflow.core.uow import canonical_hash
 from glassflow.modules.cutting.conversion import to_assignment, to_placement
 from glassflow.modules.cutting.domain import NEW, Assignment
 from glassflow.modules.cutting.engine import CuttingEngine
-from glassflow.modules.cutting.proofs import normalised
+from glassflow.modules.cutting.proofs import RULES, normalised, snapshot_hash
 from glassflow.modules.cutting.scenarios import canonical_candidate
 from glassflow.modules.cutting.solver import CuttingSolver, SolverSettings
 
@@ -17,6 +18,15 @@ class Projection:
     projected: CutPlan | None
     released: tuple[str, ...]
     reason: str
+
+
+def binding(data):
+    return canonical_hash({"snapshot": snapshot_hash(data), "rules": RULES})
+
+
+def capture(data, plan):
+    """Called at local witness creation, never as a way to import an unbound donor."""
+    return plan.model_copy(update={"evidence": {**plan.evidence, "quota_research_binding": binding(data)}})
 
 
 def choose(incumbent, proposal):
@@ -36,17 +46,28 @@ def candidate(data, template, placements, stage):
     verified = canonical_candidate(data, draft)
     if verified is not None:
         verified.status = "validated"
-    return verified
+        return capture(data, verified)
+    return None
 
 
-def project(data, raw, incumbent):
+def checked_inputs(data, raw, incumbent):
+    stamp = binding(data)
+    if incumbent.evidence.get("quota_research_binding") != stamp:
+        raise ValueError("Incumbent snapshot/rules binding mismatch")
     best = canonical_candidate(data, incumbent)
     if best is None:
         raise ValueError("A verified incumbent on the original snapshot is required")
+    if raw.evidence.get("quota_research_binding") != stamp:
+        return best, None, "raw_snapshot_mismatch"
     relaxed = data.model_copy(update={"config": data.config.model_copy(update={"minimum_free_remnants": 0})})
     checked = canonical_candidate(relaxed, raw)
+    return best, checked, "invalid_before_quota" if checked is None else "checked"
+
+
+def project(data, raw, incumbent):
+    best, checked, reason = checked_inputs(data, raw, incumbent)
     if checked is None:
-        return Projection(best, None, (), "invalid_before_quota")
+        return Projection(best, None, (), reason)
     deficit = data.config.minimum_free_remnants - len(checked.free_original_remnant_ids)
     if deficit <= 0:
         proposal = candidate(data, best, checked.placements, "quota-already-met")
@@ -92,9 +113,29 @@ def first_greedy(data, *, masked=()):
 
 
 def refit(data, projection):
+    if projection.best.evidence.get("quota_research_binding") != binding(data):
+        raise ValueError("Refit snapshot/rules binding mismatch")
     if projection.reason != "projected":
         return projection.best, None
     fixed_free = projection.projected.free_original_remnant_ids
     rows = first_greedy(data, masked=fixed_free)
     proposal = candidate(data, projection.best, rows, "quota-masked-refit")
     return choose(projection.best, proposal), proposal
+
+
+def admissible_groups(data, raw, incumbent, official_check):
+    """Yield (remnant_id, complete verified plan), preserving every input commitment.
+
+    The caller may copy the yielded remnant's coordinates to the pattern pool.
+    The baseline and accepted plan stream are never mutated.
+    """
+    best, checked, _ = checked_inputs(data, raw, incumbent)
+    if checked is None:
+        return
+    locked_ids = {p.part_id for p in data.locks if p.lock_kind != "none"}
+    for rid in sorted({p.remnant_id for p in checked.placements} - {NEW}):
+        rows = [p if p.remnant_id == rid or p.part_id in locked_ids else Placement(part_id=p.part_id, remnant_id=NEW)
+                for p in checked.placements]
+        plan = candidate(data, best, rows, "isolated-stock")
+        if plan is not None and official_check(data, plan) == 0:
+            yield rid, plan
