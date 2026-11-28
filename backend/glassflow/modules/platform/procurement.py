@@ -175,11 +175,17 @@ def receive(session, procurement_id, body, correlation):
     # Catalogue revisions after preview require another reviewed proposal.
     if catalog(session, body.dataset_id).version != proposal.catalog_version:
         raise AppError(409, "CATALOG_VERSION_CONFLICT", "Справочник изменился; подтвердите новую закупочную потребность.")
-    service, created = CuttingService(session), []
+    service, created, warnings = CuttingService(session), [], []
+    inspected = {r.sheet_id: r for r in body.inspections}
     for sid in body.sheet_ids:
         f = sheets[sid].format
+        actual = inspected[sid]
+        if actual.material_id != f.material_id:
+            raise AppError(409, "RECEIVED_MATERIAL_MISMATCH", "Материал отличается от выбранного формата; оформите отдельное поступление.")
+        if actual.dimensions != f.dimensions:
+            warnings.append(f"Размеры листа {sid} отличаются от предложения: для его использования нужен новый раскрой.")
         remnant = service.add_remnant(NewRemnant(dataset_id=body.dataset_id, material_id=f.material_id,
-            dimensions=Dimensions(**f.dimensions.model_dump()), defect=False, location_raw=body.location_raw))
+            dimensions=Dimensions(**actual.dimensions.model_dump()), defect=actual.defect, location_raw=body.location_raw))
         created.append(remnant.model_dump(mode="json"))
     proposal.received_sheet_ids = sorted(set(proposal.received_sheet_ids) | set(body.sheet_ids))
     proposal.version += 1
@@ -187,6 +193,7 @@ def receive(session, procurement_id, body, correlation):
     row.version, row.data = proposal.version, proposal.model_dump(mode="json")
     result = dict(dataset_id=body.dataset_id, procurement_id=procurement_id, receipt_ref=body.receipt_ref,
         operator=body.operator, note=body.note, received_at=now(), remnants=created,
+        inspection_confirmed=True, warnings=warnings,
         intent_hash=canonical_hash(intent), proposal_version=proposal.version)
     session.add(ObjectRow(dataset_id=body.dataset_id, kind="procurement_receipt", id=body.receipt_ref, version=0, data=result))
     audit(session, body.dataset_id, "procurement.received", procurement_id, correlation, receipt=result)

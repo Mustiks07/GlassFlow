@@ -77,12 +77,21 @@ class ProcurementPlan(ProcurementPlanCreate):
     supplier_order_sent: Literal[False] = False
 
 
+class ReceiptInspection(DTO):
+    sheet_id: Identifier
+    material_id: Identifier
+    dimensions: Dimensions
+    defect: bool
+
+
 class ProcurementReceipt(DatasetRequest):
     expected_version: NonnegativeInt
     receipt_ref: Identifier
     sheet_ids: list[Identifier] = Field(min_length=1, max_length=1000)
     operator: Identifier
     human_confirmed_received: Literal[True]
+    human_confirmed_inspection: Literal[True]
+    inspections: list[ReceiptInspection] = Field(min_length=1, max_length=1000)
     location_raw: str = Field(min_length=1, max_length=256)
     note: str = Field(min_length=1, max_length=1000)
 
@@ -90,6 +99,9 @@ class ProcurementReceipt(DatasetRequest):
     def unique_sheets(self):
         if len(set(self.sheet_ids)) != len(self.sheet_ids):
             raise ValueError("Each physical sheet can be received only once")
+        if len({r.sheet_id for r in self.inspections}) != len(self.inspections) or {
+                r.sheet_id for r in self.inspections} != set(self.sheet_ids):
+            raise ValueError("Every received sheet requires its own actual inspection")
         if not self.note.strip() or not self.location_raw.strip():
             raise ValueError("Receiving needs a warehouse location and confirmation note")
         return self
