@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -124,6 +124,7 @@ class ToolContext:
     products_seen: set[str] = field(default_factory=set)
     last_quote: Any = None
     required_quote: bool = False
+    unpriced_services: tuple[str, ...] = ()
     catalog_identities: dict[str, Any] = field(default_factory=dict)
     required_identity_references: list[str] = field(default_factory=list)
     identity_reference_keys: set[str] = field(default_factory=set)
@@ -232,7 +233,7 @@ def _quote(ctx: ToolContext, args: CalculateQuoteArgs) -> dict[str, Any]:
         edge_sides=edge_sides, selected_sides=selected, price_basis=args.price_basis,
     )
     try:
-        result = calculate(ctx.kb, request)
+        result = calculate(ctx.kb, replace(request, unpriced_services=ctx.unpriced_services))
     except PricingInputError as exc:
         raise ToolRejected(f"invalid_{exc.field_name}", exc.message_ru) from None
     _remember_prices(ctx, product)
@@ -255,6 +256,8 @@ def _quote(ctx: ToolContext, args: CalculateQuoteArgs) -> dict[str, Any]:
     details = "; ".join(f"{line.label}: {money_str(line.amount)} ₸" for line in result.lines)
     dimensions = f"{args.length_mm}×{args.width_mm} мм, " if args.length_mm else ""
     total = f"итого {money_str(result.total)} ₸" if result.total is not None else "общий итог неизвестен"
+    if result.unpriced_services:
+        total += "; стоимость услуг уточнит менеджер: " + ", ".join(result.unpriced_services)
     ctx.facts.claim(f"{product.name}, {dimensions}количество {quantity if quantity is not None else 'не уточнено'}: "
                     f"{details}; {total}; предварительно, условия подтверждает менеджер.", "quote")
     return {

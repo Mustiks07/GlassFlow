@@ -200,6 +200,7 @@ class AssistantEngine:
         ctx = ToolContext(
             self.kb, self.mappings, self.dataset_id, self.inventory, self.crm, self.scenario, user_text=text
         )
+        ctx.unpriced_services = local.context.unpriced_services
         ctx.required_quote = bool(local.intent == "quote" and local.pricing is not None and local.pricing.lines)
         for identity in identities:
             remember_identity(ctx, identity, required=True)
@@ -246,11 +247,17 @@ class AssistantEngine:
         if local.pricing is not None and ctx.last_quote is not None:
             expected = local.pricing.confirmed_parameters
             actual = ctx.last_quote.confirmed_parameters
-            bound_fields = ("catalog_product_id", "length_mm", "width_mm", "quantity", "price_basis")
-            if any(str(expected[k]) != str(actual.get(k)) for k in bound_fields if k in expected):
+            bound_fields = ("catalog_product_id", "length_mm", "width_mm", "quantity", "price_basis", "processing", "edge_sides")
+            if (any(expected.get(k) != actual.get(k) for k in bound_fields)
+                    or ctx.last_quote.total != local.pricing.total):
                 llm.status = "verifier_rejected"
                 return deterministic("fallback", "unsupported_replaced", llm,
                                      why="Параметры расчета AI отличаются от подтвержденных параметров запроса; показан проверенный локальный расчет.")
+        if ctx.unpriced_services and (not llm.needs_manager or not ctx.last_quote
+                                     or not all(label in llm.answer.casefold() for label in ctx.unpriced_services)):
+            llm.status = "verifier_rejected"
+            return deterministic("fallback", "unsupported_replaced", llm,
+                                 why="В ответе не учтена услуга без подтвержденной цены.")
         if ctx.required_quote and (ctx.last_quote is None or (
                 llm.clarification and not local.missing_parameters and not local.needs_manager)):
             llm.status = "verifier_rejected"

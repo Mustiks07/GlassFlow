@@ -8,6 +8,7 @@ to the manager with a concrete question instead of a generic refusal.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
@@ -20,7 +21,8 @@ from ..catalog.kb import KnowledgeBase, Product
 from ..catalog.mapping import MappingDecision
 from ..catalog.matching import COLOR_LEXICON, MatchResult, match_products, query_features
 from ..catalog.text import format_decimal, format_money, normalize, stem, stems_match, words
-from ..nlu.extract import _COUNT_NUMBER, WORD_NUMBERS, Extraction, extract, quantity_value
+from ..nlu.extract import Extraction, extract
+from ..nlu.quantities import count_in_text
 from ..ports_consumed import InventoryPort, ServiceUnavailable
 from ..pricing import PricingInput, PricingResult, calculate, pricing_input_for, resolve_sides
 from .facts import FactSet
@@ -86,6 +88,7 @@ class TurnContext:
     processing: str = "none"
     edge_sides: str | None = None
     selected_sides: tuple[str, ...] = ()
+    unpriced_services: tuple[str, ...] = ()
     price_basis: str = "auto"
     customer_id: str | None = None
     pending_query: str | None = None
@@ -95,7 +98,10 @@ class TurnContext:
         for key, value in self.__dict__.items():
             if value is None or value == () or value is False:
                 continue
-            data[key] = ",".join(value) if isinstance(value, tuple) else str(value)
+            if key == "unpriced_services":
+                data[key] = json.dumps(value, ensure_ascii=False)
+            else:
+                data[key] = ",".join(value) if isinstance(value, tuple) else str(value)
         return data
 
     @classmethod
@@ -106,6 +112,8 @@ class TurnContext:
                 setattr(context, key, int(value))
             elif key in {"quantity_assumed", "invalid_quantity", "invalid_dimensions"}:
                 setattr(context, key, value == "True")
+            elif key == "unpriced_services":
+                context.unpriced_services = tuple(json.loads(value))
             elif key == "selected_sides":
                 context.selected_sides = tuple(v for v in value.split(",") if v)
             elif hasattr(context, key):
@@ -211,7 +219,7 @@ class LocalEngine:
             handled = True
             self._models(ex, out)
 
-        product_turn = price_signal or not (
+        product_turn = price_signal or bool(context.product_id and (ex.excluded_services or ex.unknown_services)) or not (
             rule_intents or unknown_intents or ex.unknown_services or ex.model_codes or "accessories" in ex.intents
         )
         match: MatchResult | None = None
@@ -236,15 +244,11 @@ class LocalEngine:
             out.catalog_match_reason = match.reason_code
             if match.reason_code:
                 context.product_id = None
-            if match.status == "exact" and ex.quantity is None and not ex.invalid_quantity:
-                quantity = _quantity_before_name(text, match.product)
-                if quantity is not None:
-                    count, raw = quantity
-                    ex.quantity_source = raw
-                    if count <= 0 or count != count.to_integral():
-                        ex.invalid_quantity = raw
-                    else:
-                        ex.quantity = int(count)
+            if match.status == "exact":
+                product_name = normalize(match.product.name)
+                ex.unknown_services = [name for name in ex.unknown_services if name not in product_name]
+            if match.status == "exact" and match.product.is_hardware:
+                ex.quantity, ex.quantity_source, ex.invalid_quantity = count_in_text(ex.text, match.product.name)
             out.tool_calls.append(
                 ToolTrace(
                     "search_catalog",
@@ -261,7 +265,7 @@ class LocalEngine:
                 ex.text,
             )
         )
-        service_only = bool(ex.unknown_services) and (service_focus or not ex.dimensions) and not (
+        service_only = bool(ex.unknown_services) and (service_focus or (not ex.dimensions and context.length_mm is None)) and not (
             match and match.status == "exact" and ex.price_basis != "auto" and not service_focus
         )
         edge_only = (
@@ -308,6 +312,14 @@ class LocalEngine:
                     "предварительный расчет по прайсу; остальные вопросы передам менеджеру."
                 )
                 out.clarification = out.sentences[-1]
+        if out.pricing and out.pricing.unpriced_services:
+            labels = ", ".join(out.pricing.unpriced_services)
+            notice = f"Отдельно запрошено: {labels}. Цену уточнит менеджер; общий итог пока неизвестен."
+            out.sentences = [sentence for sentence in out.sentences if sentence != PRELIMINARY_RU
+                             and "общий итог пока неизвестен" not in sentence]
+            out.sentences.insert(1 if out.sentences else 0, notice)
+            out.facts.add("unknown", labels, None, "policy:processing_price_not_in_kb")
+            out.needs_manager, out.status = True, "manager_handoff"
         self._trim(out)
         out.facts.claim(out.answer, "local", f"renderer:local:{self.kb.version}")
         return out
@@ -478,7 +490,7 @@ class LocalEngine:
             return True
         elif context.product_id and not match.reason_code and (
             ex.dimensions or ex.quantity or ex.invalid_quantity or ex.invalid_dimensions or ex.ambiguous_dimensions
-            or ex.processing != "none" or ex.price_basis != "auto" or ex.edge_sides is not None
+            or ex.processing_negated or ex.excluded_services or ex.unknown_services or ex.processing != "none" or ex.price_basis != "auto" or ex.edge_sides is not None
         ):
             product = self.kb.product(context.product_id)
         if product is None:
@@ -555,7 +567,12 @@ class LocalEngine:
             elif not first.explicit_unit:
                 out.assumptions.append(f"Размер «{first.source_text}» принят в миллиметрах.")
             if len(ex.dimensions) > 1:
-                out.assumptions.append("В запросе несколько размеров; расчет выполнен для первого.")
+                context.invalid_dimensions = True
+                context.length_mm = context.width_mm = None
+                question = "Указаны разные размеры. Разделите позиции и укажите количество для каждого размера."
+                out.status, out.clarification = "clarification", question
+                out.missing_parameters.append("dimensions_invalid")
+                out.sentences.append(question)
         elif context.invalid_dimensions and not (ex.ambiguous_dimensions or ex.invalid_dimensions):
             if not out.clarification:
                 out.clarification = "Укажите положительные длину и ширину с единицами: прежний размер требует исправления."
@@ -564,6 +581,15 @@ class LocalEngine:
             out.missing_parameters.append("dimensions_invalid")
         if ex.quantity is not None:
             context.quantity, context.quantity_assumed = ex.quantity, False
+        services = list(context.unpriced_services)
+        if ex.clear_services:
+            services.clear()
+        elif ex.excluded_services:
+            services = [label for label in services if not any(
+                stems_match(stem(word), stem(excluded.split()[0])) for excluded in ex.excluded_services for word in words(label)
+            )]
+        services.extend(label for label in ex.unknown_services if label not in {"фацет", "пескоструйная обработка"})
+        context.unpriced_services = tuple(dict.fromkeys(services))
         if ex.processing_negated:
             context.processing, context.edge_sides, context.selected_sides = "none", None, ()
         elif ex.processing != "none":
@@ -692,7 +718,9 @@ class LocalEngine:
         out.sentences.append(PRELIMINARY_RU)
 
     def _price(self, request: PricingInput, out: LocalOutcome) -> PricingResult:
+        request = replace(request, unpriced_services=out.context.unpriced_services)
         result = calculate(self.kb, request)
+        out.pricing = result
         out.tool_calls.append(
             ToolTrace(
                 "calculate_quote",
@@ -733,7 +761,7 @@ class LocalEngine:
                     result = self._price(PricingInput(product, quantity=quantity, price_basis="per_sheet"), out)
                     out.pricing = result
                     out.sentences.append(
-                        f"Целый лист «{product.name}» стоит {_m(sheet.amount)} ₸; за {quantity} шт — {_m(result.total)} ₸."
+                        f"Целый лист «{product.name}» стоит {_m(sheet.amount)} ₸; за {quantity} шт — {_m(result.known_subtotal)} ₸."
                     )
                 else:
                     out.sentences.append(f"Целый лист «{product.name}» стоит {_m(sheet.amount)} ₸.")
@@ -961,19 +989,6 @@ class LocalEngine:
             seen.remove(PRELIMINARY_RU)
             seen[0] = seen[0].rstrip(".") + " — предварительно."
         out.sentences = seen[:MAX_SENTENCES]
-
-
-def _quantity_before_name(text: str, product: Product) -> tuple[Decimal, str] | None:
-    """«4 полкодержателя», «две лупы»: a count directly before a word of the product name."""
-    name_stems = {stem(w) for w in words(product.name) if not w.isdigit() and len(w) > 3}
-    value = normalize(text)
-    for match in re.finditer(r"(?<![\w\d.,x/+\-−])(" + _COUNT_NUMBER + r"|(?:минус\s+)?(?:" + "|".join(WORD_NUMBERS) + r"))\s+([а-яa-z-]+)", value):
-        raw, word = match.groups()
-        if re.match(r"(?:мм|см|м|шт|штук|лист|кв|м2|м²|тг|тенге|вт)\b", word):
-            continue
-        if any(stems_match(stem(word), name_stem) for name_stem in name_stems):
-            return quantity_value(raw), match.group(0)
-    return None
 
 
 class FactSet_dummy:  # noqa: N801 - throwaway sink for price-equality checks

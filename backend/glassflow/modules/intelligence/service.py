@@ -412,6 +412,7 @@ class IntelligenceService:
                     tuple(processing.selected_sides),
                     request.price_basis,
                     thickness,
+                    tuple(processing.unpriced_services),
                 ),
             )
         except PricingInputError as exc:
@@ -600,6 +601,8 @@ class IntelligenceService:
             value = getattr(changes, field)
             if value is not None:
                 new = value.model_dump() if hasattr(value, "model_dump") else value
+                if field == "processing" and "unpriced_services" not in value.model_fields_set:
+                    new["unpriced_services"] = base.processing.unpriced_services
                 if data.get(field) != new:
                     changed.append(field)
                 data[field] = new
@@ -766,7 +769,7 @@ class IntelligenceService:
                 quantity=int(pricing.confirmed_parameters["quantity"]) if "quantity" in pricing.confirmed_parameters else None,
                 processing=_processing_from(pricing),
                 kb_version=catalog.kb.version,
-                customer_id=turn.customer_id,
+                customer_id=new_context.customer_id,
                 price_basis=pricing.price_basis if pricing.price_basis in {"per_m2", "per_sheet", "unit"} else "auto",
                 inventory_mode="none",
                 assumptions=list(local.assumptions)[:20],
@@ -1111,6 +1114,6 @@ def _processing_from(pricing: PricingResult) -> Processing:
         kind = "none"
     sides = params.get("edge_sides", "all")
     if sides == "all" or kind != "euro_edge":
-        return Processing(kind=kind)  # type: ignore[arg-type]
+        return Processing(kind=kind, unpriced_services=list(pricing.unpriced_services))  # type: ignore[arg-type]
     selected = [s for s in sides.split(",") if s in {"left", "right", "top", "bottom"}]
-    return Processing(kind=kind, sides="selected", selected_sides=selected)  # type: ignore[arg-type]
+    return Processing(kind=kind, sides="selected", selected_sides=selected, unpriced_services=list(pricing.unpriced_services))  # type: ignore[arg-type]

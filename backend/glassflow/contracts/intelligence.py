@@ -105,6 +105,7 @@ class MappingConfirmRequest(DatasetRequest):
 
 
 class Processing(DTO):
+    unpriced_services: list[str] = Field(default_factory=list)
     kind: Literal["none", "euro_edge", "facet", "sandblast"] = "none"
     sides: Literal["all", "selected"] = "all"
     selected_sides: list[Literal["left", "right", "top", "bottom"]] = Field(default_factory=list)

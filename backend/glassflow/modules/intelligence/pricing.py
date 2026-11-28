@@ -96,6 +96,7 @@ class PricingInput:
     selected_sides: tuple[str, ...] = ()
     price_basis: str = "auto"  # auto | per_m2 | per_sheet | unit
     thickness_mm: int | None = None  # confirmed thickness; defaults to the product attribute
+    unpriced_services: tuple[str, ...] = ()
 
 
 @dataclass
@@ -141,6 +142,7 @@ class PricingResult:
     assumptions: list[str]
     tiers: list[TierPrice]
     clarification: str | None
+    unpriced_services: tuple[str, ...] = ()
 
     @property
     def complete(self) -> bool:
@@ -423,6 +425,9 @@ def _processing(kb, request, lines, unknowns, params, assumptions) -> None:
 
 
 def _finish(kb, request, lines, unknowns, params, assumptions, tiers, clarification, basis) -> PricingResult:
+    for service in request.unpriced_services:
+        unknowns.append(Unknown("service", "service_price_not_in_kb",
+                                f"«{service}»: стоимость уточнит менеджер; общий итог пока неизвестен."))
     subtotal = sum((line.amount for line in lines), Decimal(0)) if lines else None
     total = subtotal if lines and not unknowns else None
     if clarification is None and unknowns:
@@ -436,6 +441,7 @@ def _finish(kb, request, lines, unknowns, params, assumptions, tiers, clarificat
         known_subtotal=subtotal,
         price_basis=basis,
         confirmed_parameters=params,
+        unpriced_services=request.unpriced_services,
         assumptions=assumptions,
         tiers=tiers,
         clarification=clarification,
