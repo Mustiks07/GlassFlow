@@ -1,6 +1,8 @@
 """HTTP/SQLite regressions for F0. Synthetic dimensions are not contest acceptance data."""
 
+import importlib.util
 import threading
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -151,7 +153,15 @@ def test_legacy_ancestor_cannot_launder_grandchild_geometry(app_client):
 @pytest.mark.parametrize("draft_first", [False, True])
 def test_confirmed_runtime_execution_excludes_manufactured_geometry(tmp_path, draft_first):
     """Real imported KB, quote/order/reserve/U06; no synthetic domain adapters."""
-    from tests.integration.test_runtime import action, complete_use, order, post, quote
+    # `tests` is not a distributable package. Load the existing real-runtime
+    # helper module by its repository-relative file, independent of PYTHONPATH
+    # and third-party packages also named `tests`.
+    specification = importlib.util.spec_from_file_location("glassflow_runtime_http_helpers",
+        Path(__file__).resolve().parents[1] / "integration" / "test_runtime.py")
+    runtime_helpers = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(runtime_helpers)
+    action, complete_use, order, post, quote = (getattr(runtime_helpers, name)
+        for name in ("action", "complete_use", "order", "post", "quote"))
 
     app = create_app(tmp_path, testing=True)
     with TestClient(app) as client:
