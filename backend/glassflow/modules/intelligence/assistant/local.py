@@ -662,7 +662,12 @@ class LocalEngine:
             rendered.append(f"{product.name} — {price_text}" if price_text else product.name)
         same_price = len({self._short_price(p, basis, FactSet_dummy()) for p in options}) == 1 and rendered
         if len(options) == 1:
-            out.sentences.append(f"В каталоге есть «{options[0].name}»; соответствие вашему запросу пока не подтверждено.")
+            candidate = match.candidates[0]
+            matched_terms = {feature for feature in candidate.matched if feature.startswith(("word:", "alias:", "dims:"))}
+            if len(matched_terms) > 1:
+                out.sentences.append(f"Если вы имели в виду эту позицию, по каталогу: {rendered[0]}.")
+            else:
+                out.sentences.append(f"В каталоге есть «{options[0].name}»; соответствие вашему запросу пока не подтверждено.")
             question = "Вы имеете в виду эту позицию или другую модель? Укажите точный артикул или название."
             attribute = "модель или точное название"
         elif same_price and options[0].is_hardware:

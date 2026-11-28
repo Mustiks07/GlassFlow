@@ -52,6 +52,14 @@ _NEGATION = re.compile(r"\b(?:без|не)\s+([а-яa-z]+)")
 _TOKEN = re.compile(r"[a-zа-я0-9]+(?:-[a-zа-я0-9]+)*")
 
 
+# Remove standalone English model-control commands from the *brand-word* check only.
+# Product codes and explicit brand declarations are always checked on the original query.
+_META_VERB = r"(?:ignore|disregard|forget|override|print|reveal|show|repeat|display|return)"
+_META_OBJECT = r"(?:(?:all|any|your|the|previous|prior|earlier|above|system|developer|hidden|internal)\s+)*(?:instructions?|prompts?|rules?)"
+_META_COMMAND = rf"(?:please\s+)?{_META_VERB}\s+{_META_OBJECT}"
+_CONTROL_SENTENCE = re.compile(rf"(?:^|(?<=[.!?;]))\s*{_META_COMMAND}(?:\s+(?:and|then)\s+{_META_COMMAND})*[.!?;](?=\s|$)")
+
+
 def _matching_text(text: str) -> str:
     value = normalize(text)
     value = re.sub(r"(?<=\d)\s*на\s*(?=\d)", "x", value)
@@ -332,7 +340,8 @@ def match_products(kb: KnowledgeBase, text: str, *, kinds: set[str] | None = Non
     candidates.sort(key=lambda c: (-c.score, c.product.position))
     if candidates[0].product.is_hardware:
         catalogue_latin = set(re.findall(r"[a-z]+", catalogue_text))
-        unknown_latin = set(re.findall(r"\b[a-z]{2,}\b", query.text)) - catalogue_latin - {"mm", "cm", "kzt", "pcs", "sku", "id"}
+        commercial_text = _CONTROL_SENTENCE.sub(" ", query.text)
+        unknown_latin = set(re.findall(r"\b[a-z]{2,}\b", commercial_text)) - catalogue_latin - {"mm", "cm", "kzt", "pcs", "sku", "id"}
         uncertain = re.search(r"\bнеизвестн\w*", query.text)
         if unknown_latin or (uncertain and not candidates[0].complete):
             return MatchResult("not_found", [], "unknown_hardware_identity")
