@@ -25,3 +25,7 @@
 ## Checkpoint 4 — 5eceaa1
 
 Чистый backend `5eceaa167b5975c905054a924f404a6a0e76b120`: четыре выбранные regression cases PASS (D2 partial observation, оба U06, running cancel/reopen). Уточнён concurrency oracle отмены: terminal checkpoint сравнивается с атомарным ответом POST cancel, а не с более ранним GET; все наблюдённые sealed scenario после reopen обязаны целиком совпасть с исходными объектами. Полный equality дополнительно проверен PASS, отдельный XML не прибавляется к четырём уникальным исправлениям. Обоснование и результаты `CANCEL_AND_U06_RECHECK_5eceaa1.md`. Исторические FAIL сохранены. App-код не менялся. Следующий шаг — admission/legacy alias/pending-ID race после SHA C2.
+
+## Checkpoint 5 — cce5b1e
+
+Merged identity fix 4beeffea; объединённый backend `cce5b1ec0615ed7536b7a5d1adfeb076760c82d0`. Одним независимым запуском пять найденных дефектов + два новых identity cases: **7 PASS**, Ruff PASS, `five-fixes-and-identities-cce5b1e.xml`. Pending-ID race, запрет кражи метки обычным add, stale/foreign parent/index/dataset, retired claims, metadata-only alias после первого реза и явно seeded legacy correction до успешного U06 проверены. Геометрия/прогресс/immutable JSON не переписываются. Ранние три identity cases входят в семь и не прибавляются. Новых дефектов нет. Root556c917 отличается ещё четырьмя усиливающими guard строками U06; они статически просмотрены, XML относится к cce5b1e. Подробности `IDENTITY_AND_FIVE_FIXES_RECHECK_cce5b1e.md`. Следующий шаг — финальный root acceptance/quiet H1; app-код не менялся, слот/CPU освобождены.
