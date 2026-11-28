@@ -1,0 +1,1051 @@
+{
+  "historical_runtime": "ab5b44a",
+  "input_source": "inputs\\PACK_for_teams\\1_ostatki",
+  "solution_source": "docs\\release\\audit\\final-series-ab5b44a\\selected\\downloaded\\solution.csv",
+  "source_sha256": {
+    "inputs\\PACK_for_teams\\1_ostatki\\materials.csv": "1391e1fa6600d028c0e98ea3dd4b20b573ed92610271c16f7ee2a6b86957c7b1",
+    "inputs\\PACK_for_teams\\1_ostatki\\stock_open.csv": "4e24ce0a917e506c803bcc1378da5504becaa5f733f05b1900ca2f8f0b8db547",
+    "inputs\\PACK_for_teams\\1_ostatki\\orders_open.csv": "9ac222565c2eb05e28137b312f412f3a05544dde0ffa051a694d00338bbcbb00",
+    "docs\\release\\audit\\final-series-ab5b44a\\selected\\downloaded\\solution.csv": "da1cdbddf5667c5e28159b7e0751a4e459c41a01b374ed5daed754ac6c3efac6"
+  },
+  "validation": {
+    "invalid": 0,
+    "missing": 0
+  },
+  "metrics": {
+    "covered_area_mm2": 111174700,
+    "total_area_mm2": 187869100,
+    "coverage": 0.5917668206213794,
+    "replacement_value_tg": "1020962.65",
+    "invalid": 0,
+    "missing": 0,
+    "fully_covered_orders": 43,
+    "total_orders": 110,
+    "covered_parts": 202,
+    "total_parts": 298,
+    "used_original_remnants": 146,
+    "free_original_remnants": 54,
+    "used_remnants": 146,
+    "score": 12.235576,
+    "coverage_percent": "59.1766821",
+    "value_by_material": [
+      {
+        "material_id": "bronze-8",
+        "covered_area_mm2": 6009600,
+        "unit_price_tg": "20000",
+        "value_tg": "120192.00"
+      },
+      {
+        "material_id": "clear-4",
+        "covered_area_mm2": 29660400,
+        "unit_price_tg": "4500",
+        "value_tg": "133471.80"
+      },
+      {
+        "material_id": "clear-6",
+        "covered_area_mm2": 26605200,
+        "unit_price_tg": "8000",
+        "value_tg": "212841.60"
+      },
+      {
+        "material_id": "clear-8",
+        "covered_area_mm2": 18839100,
+        "unit_price_tg": "12000",
+        "value_tg": "226069.20"
+      },
+      {
+        "material_id": "grey-8",
+        "covered_area_mm2": 3878500,
+        "unit_price_tg": "20000",
+        "value_tg": "77570.00"
+      },
+      {
+        "material_id": "mirror-4",
+        "covered_area_mm2": 25001900,
+        "unit_price_tg": "9500",
+        "value_tg": "237518.05"
+      },
+      {
+        "material_id": "temp-4",
+        "covered_area_mm2": 680000,
+        "unit_price_tg": "10000",
+        "value_tg": "6800.00"
+      },
+      {
+        "material_id": "temp-6",
+        "covered_area_mm2": 500000,
+        "unit_price_tg": "13000",
+        "value_tg": "6500.00"
+      }
+    ],
+    "new_reasons": {}
+  },
+  "materials": {
+    "mirror-4": {
+      "demand_area_mm2": 52126800,
+      "covered_area_mm2": 25001900,
+      "eligible_uncovered_area_mm2": 27124900,
+      "ineligible_area_mm2": 0,
+      "uncovered_parts": [
+        {
+          "part_id": "P0002",
+          "area_mm2": 1744000,
+          "eligible_remnants": [
+            "R095",
+            "R139"
+          ]
+        },
+        {
+          "part_id": "P0018",
+          "area_mm2": 962000,
+          "eligible_remnants": [
+            "R008",
+            "R013",
+            "R092",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R185",
+            "R188"
+          ]
+        },
+        {
+          "part_id": "P0024",
+          "area_mm2": 936000,
+          "eligible_remnants": [
+            "R013",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R185",
+            "R199"
+          ]
+        },
+        {
+          "part_id": "P0037",
+          "area_mm2": 1173000,
+          "eligible_remnants": [
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R185"
+          ]
+        },
+        {
+          "part_id": "P0057",
+          "area_mm2": 1491000,
+          "eligible_remnants": [
+            "R095",
+            "R139",
+            "R163"
+          ]
+        },
+        {
+          "part_id": "P0059",
+          "area_mm2": 638400,
+          "eligible_remnants": [
+            "R013",
+            "R095",
+            "R103",
+            "R126",
+            "R139",
+            "R142",
+            "R163",
+            "R185",
+            "R188",
+            "R199"
+          ]
+        },
+        {
+          "part_id": "P0062",
+          "area_mm2": 659400,
+          "eligible_remnants": [
+            "R013",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R185",
+            "R199"
+          ]
+        },
+        {
+          "part_id": "P0079",
+          "area_mm2": 1153400,
+          "eligible_remnants": [
+            "R013",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R185"
+          ]
+        },
+        {
+          "part_id": "P0080",
+          "area_mm2": 501400,
+          "eligible_remnants": [
+            "R008",
+            "R013",
+            "R024",
+            "R054",
+            "R087",
+            "R092",
+            "R095",
+            "R103",
+            "R126",
+            "R139",
+            "R142",
+            "R163",
+            "R165",
+            "R185",
+            "R188",
+            "R199"
+          ]
+        },
+        {
+          "part_id": "P0082",
+          "area_mm2": 792000,
+          "eligible_remnants": [
+            "R008",
+            "R013",
+            "R054",
+            "R092",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R185",
+            "R188"
+          ]
+        },
+        {
+          "part_id": "P0091",
+          "area_mm2": 736000,
+          "eligible_remnants": [
+            "R013",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R185"
+          ]
+        },
+        {
+          "part_id": "P0092",
+          "area_mm2": 1116500,
+          "eligible_remnants": [
+            "R013",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R185"
+          ]
+        },
+        {
+          "part_id": "P0098",
+          "area_mm2": 659400,
+          "eligible_remnants": [
+            "R013",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R185",
+            "R199"
+          ]
+        },
+        {
+          "part_id": "P0110",
+          "area_mm2": 323200,
+          "eligible_remnants": [
+            "R008",
+            "R013",
+            "R014",
+            "R019",
+            "R024",
+            "R054",
+            "R087",
+            "R092",
+            "R095",
+            "R103",
+            "R126",
+            "R135",
+            "R139",
+            "R142",
+            "R161",
+            "R163",
+            "R165",
+            "R185",
+            "R188",
+            "R199"
+          ]
+        },
+        {
+          "part_id": "P0125",
+          "area_mm2": 1431700,
+          "eligible_remnants": [
+            "R095",
+            "R139",
+            "R163"
+          ]
+        },
+        {
+          "part_id": "P0132",
+          "area_mm2": 911200,
+          "eligible_remnants": [
+            "R013",
+            "R095",
+            "R103",
+            "R126",
+            "R139",
+            "R163",
+            "R185",
+            "R188",
+            "R199"
+          ]
+        },
+        {
+          "part_id": "P0146",
+          "area_mm2": 585600,
+          "eligible_remnants": [
+            "R008",
+            "R013",
+            "R054",
+            "R087",
+            "R092",
+            "R095",
+            "R103",
+            "R126",
+            "R139",
+            "R142",
+            "R163",
+            "R165",
+            "R185",
+            "R188",
+            "R199"
+          ]
+        },
+        {
+          "part_id": "P0166",
+          "area_mm2": 803400,
+          "eligible_remnants": [
+            "R008",
+            "R013",
+            "R054",
+            "R092",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R185",
+            "R188"
+          ]
+        },
+        {
+          "part_id": "P0172",
+          "area_mm2": 940000,
+          "eligible_remnants": [
+            "R008",
+            "R054",
+            "R092",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R188"
+          ]
+        },
+        {
+          "part_id": "P0195",
+          "area_mm2": 883500,
+          "eligible_remnants": [
+            "R008",
+            "R054",
+            "R092",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R188"
+          ]
+        },
+        {
+          "part_id": "P0199",
+          "area_mm2": 1623600,
+          "eligible_remnants": [
+            "R095",
+            "R139",
+            "R163"
+          ]
+        },
+        {
+          "part_id": "P0212",
+          "area_mm2": 901800,
+          "eligible_remnants": [
+            "R013",
+            "R095",
+            "R139",
+            "R163",
+            "R185"
+          ]
+        },
+        {
+          "part_id": "P0231",
+          "area_mm2": 877500,
+          "eligible_remnants": [
+            "R013",
+            "R095",
+            "R103",
+            "R126",
+            "R139",
+            "R142",
+            "R163",
+            "R185",
+            "R188",
+            "R199"
+          ]
+        },
+        {
+          "part_id": "P0239",
+          "area_mm2": 744800,
+          "eligible_remnants": [
+            "R008",
+            "R013",
+            "R054",
+            "R092",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R185",
+            "R188"
+          ]
+        },
+        {
+          "part_id": "P0244",
+          "area_mm2": 947600,
+          "eligible_remnants": [
+            "R008",
+            "R054",
+            "R092",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R188"
+          ]
+        },
+        {
+          "part_id": "P0270",
+          "area_mm2": 1463000,
+          "eligible_remnants": [
+            "R095",
+            "R126",
+            "R139",
+            "R163"
+          ]
+        },
+        {
+          "part_id": "P0280",
+          "area_mm2": 893000,
+          "eligible_remnants": [
+            "R008",
+            "R054",
+            "R092",
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R188"
+          ]
+        },
+        {
+          "part_id": "P0290",
+          "area_mm2": 1232500,
+          "eligible_remnants": [
+            "R095",
+            "R126",
+            "R139",
+            "R163",
+            "R185"
+          ]
+        }
+      ],
+      "reasons": {},
+      "certified_upper_numerator_mm2": 26315676342343,
+      "denominator": 1000000,
+      "potential_gap_numerator_mm2": 1313776342343
+    },
+    "clear-8": {
+      "demand_area_mm2": 18839100,
+      "covered_area_mm2": 18839100,
+      "eligible_uncovered_area_mm2": 0,
+      "ineligible_area_mm2": 0,
+      "uncovered_parts": [],
+      "reasons": {},
+      "certified_upper_numerator_mm2": 18839104562569,
+      "denominator": 1000000,
+      "potential_gap_numerator_mm2": 4562569
+    },
+    "clear-4": {
+      "demand_area_mm2": 52839700,
+      "covered_area_mm2": 29660400,
+      "eligible_uncovered_area_mm2": 23179300,
+      "ineligible_area_mm2": 0,
+      "uncovered_parts": [
+        {
+          "part_id": "P0006",
+          "area_mm2": 782800,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R048",
+            "R072",
+            "R154",
+            "R162"
+          ]
+        },
+        {
+          "part_id": "P0015",
+          "area_mm2": 1360000,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R048",
+            "R154"
+          ]
+        },
+        {
+          "part_id": "P0026",
+          "area_mm2": 464800,
+          "eligible_remnants": [
+            "R007",
+            "R036",
+            "R048",
+            "R144",
+            "R156",
+            "R162"
+          ]
+        },
+        {
+          "part_id": "P0042",
+          "area_mm2": 1537000,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R154"
+          ]
+        },
+        {
+          "part_id": "P0043",
+          "area_mm2": 418200,
+          "eligible_remnants": [
+            "R005",
+            "R007",
+            "R029",
+            "R036",
+            "R047",
+            "R048",
+            "R068",
+            "R072",
+            "R075",
+            "R078",
+            "R088",
+            "R105",
+            "R129",
+            "R133",
+            "R154",
+            "R156",
+            "R162",
+            "R172",
+            "R173",
+            "R181",
+            "R191"
+          ]
+        },
+        {
+          "part_id": "P0048",
+          "area_mm2": 1014000,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R048",
+            "R072",
+            "R154"
+          ]
+        },
+        {
+          "part_id": "P0086",
+          "area_mm2": 1020100,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R072",
+            "R154"
+          ]
+        },
+        {
+          "part_id": "P0087",
+          "area_mm2": 1083600,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R048",
+            "R072",
+            "R154"
+          ]
+        },
+        {
+          "part_id": "P0106",
+          "area_mm2": 426400,
+          "eligible_remnants": [
+            "R007",
+            "R036",
+            "R048",
+            "R144",
+            "R156",
+            "R162"
+          ]
+        },
+        {
+          "part_id": "P0133",
+          "area_mm2": 690900,
+          "eligible_remnants": [
+            "R007",
+            "R036",
+            "R047",
+            "R048",
+            "R068",
+            "R072",
+            "R105",
+            "R154",
+            "R156",
+            "R162",
+            "R173"
+          ]
+        },
+        {
+          "part_id": "P0140",
+          "area_mm2": 1110000,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R048",
+            "R154",
+            "R156",
+            "R162"
+          ]
+        },
+        {
+          "part_id": "P0141",
+          "area_mm2": 1831200,
+          "eligible_remnants": [
+            "R007"
+          ]
+        },
+        {
+          "part_id": "P0161",
+          "area_mm2": 1049400,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R072",
+            "R154"
+          ]
+        },
+        {
+          "part_id": "P0183",
+          "area_mm2": 1153200,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R072",
+            "R154"
+          ]
+        },
+        {
+          "part_id": "P0185",
+          "area_mm2": 1123200,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R048",
+            "R154"
+          ]
+        },
+        {
+          "part_id": "P0190",
+          "area_mm2": 570400,
+          "eligible_remnants": [
+            "R007",
+            "R036",
+            "R047",
+            "R048",
+            "R068",
+            "R072",
+            "R105",
+            "R150",
+            "R154",
+            "R156",
+            "R162",
+            "R172",
+            "R173"
+          ]
+        },
+        {
+          "part_id": "P0191",
+          "area_mm2": 1134000,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R048",
+            "R072",
+            "R154"
+          ]
+        },
+        {
+          "part_id": "P0218",
+          "area_mm2": 902400,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R072",
+            "R154"
+          ]
+        },
+        {
+          "part_id": "P0227",
+          "area_mm2": 1426000,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R154"
+          ]
+        },
+        {
+          "part_id": "P0229",
+          "area_mm2": 1147500,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R048",
+            "R154",
+            "R162"
+          ]
+        },
+        {
+          "part_id": "P0279",
+          "area_mm2": 1060000,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R072",
+            "R154"
+          ]
+        },
+        {
+          "part_id": "P0289",
+          "area_mm2": 934800,
+          "eligible_remnants": [
+            "R007",
+            "R036",
+            "R048",
+            "R156",
+            "R162"
+          ]
+        },
+        {
+          "part_id": "P0293",
+          "area_mm2": 939400,
+          "eligible_remnants": [
+            "R007",
+            "R047",
+            "R048",
+            "R072",
+            "R154"
+          ]
+        }
+      ],
+      "reasons": {},
+      "certified_upper_numerator_mm2": 31981128850462,
+      "denominator": 1000000,
+      "potential_gap_numerator_mm2": 2320728850462
+    },
+    "grey-8": {
+      "demand_area_mm2": 10657900,
+      "covered_area_mm2": 3878500,
+      "eligible_uncovered_area_mm2": 2407400,
+      "ineligible_area_mm2": 4372000,
+      "uncovered_parts": [
+        {
+          "part_id": "P0070",
+          "area_mm2": 414800,
+          "eligible_remnants": [
+            "R002",
+            "R060",
+            "R074",
+            "R101"
+          ]
+        },
+        {
+          "part_id": "P0134",
+          "area_mm2": 274500,
+          "eligible_remnants": [
+            "R002",
+            "R060",
+            "R070",
+            "R074",
+            "R101"
+          ]
+        },
+        {
+          "part_id": "P0167",
+          "area_mm2": 482800,
+          "eligible_remnants": [
+            "R060",
+            "R070"
+          ]
+        },
+        {
+          "part_id": "P0209",
+          "area_mm2": 863200,
+          "eligible_remnants": [
+            "R060"
+          ]
+        },
+        {
+          "part_id": "P0225",
+          "area_mm2": 372100,
+          "eligible_remnants": [
+            "R002",
+            "R060",
+            "R074",
+            "R101"
+          ]
+        }
+      ],
+      "reasons": {
+        "SIZE_TOO_LARGE": 4
+      },
+      "certified_upper_numerator_mm2": 4419513309559,
+      "denominator": 1000000,
+      "potential_gap_numerator_mm2": 541013309559
+    },
+    "clear-6": {
+      "demand_area_mm2": 33059100,
+      "covered_area_mm2": 26605200,
+      "eligible_uncovered_area_mm2": 6453900,
+      "ineligible_area_mm2": 0,
+      "uncovered_parts": [
+        {
+          "part_id": "P0012",
+          "area_mm2": 366300,
+          "eligible_remnants": [
+            "R033",
+            "R082",
+            "R097",
+            "R100",
+            "R102",
+            "R116",
+            "R122",
+            "R143",
+            "R151",
+            "R168",
+            "R174",
+            "R176",
+            "R177",
+            "R189",
+            "R190",
+            "R192"
+          ]
+        },
+        {
+          "part_id": "P0033",
+          "area_mm2": 508200,
+          "eligible_remnants": [
+            "R033",
+            "R097",
+            "R102",
+            "R122",
+            "R151",
+            "R168",
+            "R174",
+            "R176",
+            "R177",
+            "R189",
+            "R192"
+          ]
+        },
+        {
+          "part_id": "P0111",
+          "area_mm2": 1297800,
+          "eligible_remnants": [
+            "R082",
+            "R116",
+            "R122",
+            "R168",
+            "R177"
+          ]
+        },
+        {
+          "part_id": "P0142",
+          "area_mm2": 1703400,
+          "eligible_remnants": [
+            "R122",
+            "R168"
+          ]
+        },
+        {
+          "part_id": "P0210",
+          "area_mm2": 847800,
+          "eligible_remnants": [
+            "R097",
+            "R102",
+            "R122",
+            "R151",
+            "R168",
+            "R174",
+            "R176",
+            "R177",
+            "R189",
+            "R192"
+          ]
+        },
+        {
+          "part_id": "P0228",
+          "area_mm2": 1730400,
+          "eligible_remnants": [
+            "R122",
+            "R168"
+          ]
+        }
+      ],
+      "reasons": {},
+      "certified_upper_numerator_mm2": 29030843329781,
+      "denominator": 1000000,
+      "potential_gap_numerator_mm2": 2425643329781
+    },
+    "temp-4": {
+      "demand_area_mm2": 3710000,
+      "covered_area_mm2": 680000,
+      "eligible_uncovered_area_mm2": 0,
+      "ineligible_area_mm2": 3030000,
+      "uncovered_parts": [],
+      "reasons": {
+        "TEMPERED_SIZE_MISMATCH": 9,
+        "PREMIUM_ON_DEFECT": 1
+      },
+      "certified_upper_numerator_mm2": 680000000000,
+      "denominator": 1000000,
+      "potential_gap_numerator_mm2": 0
+    },
+    "bronze-8": {
+      "demand_area_mm2": 10206500,
+      "covered_area_mm2": 6009600,
+      "eligible_uncovered_area_mm2": 4196900,
+      "ineligible_area_mm2": 0,
+      "uncovered_parts": [
+        {
+          "part_id": "P0039",
+          "area_mm2": 639000,
+          "eligible_remnants": [
+            "R053",
+            "R132"
+          ]
+        },
+        {
+          "part_id": "P0051",
+          "area_mm2": 511000,
+          "eligible_remnants": [
+            "R053",
+            "R132"
+          ]
+        },
+        {
+          "part_id": "P0054",
+          "area_mm2": 622500,
+          "eligible_remnants": [
+            "R053",
+            "R132"
+          ]
+        },
+        {
+          "part_id": "P0077",
+          "area_mm2": 843600,
+          "eligible_remnants": [
+            "R053",
+            "R132"
+          ]
+        },
+        {
+          "part_id": "P0109",
+          "area_mm2": 1580800,
+          "eligible_remnants": [
+            "R132"
+          ]
+        }
+      ],
+      "reasons": {},
+      "certified_upper_numerator_mm2": 6455590716586,
+      "denominator": 1000000,
+      "potential_gap_numerator_mm2": 445990716586
+    },
+    "temp-6": {
+      "demand_area_mm2": 6430000,
+      "covered_area_mm2": 500000,
+      "eligible_uncovered_area_mm2": 600000,
+      "ineligible_area_mm2": 5330000,
+      "uncovered_parts": [
+        {
+          "part_id": "P0081",
+          "area_mm2": 300000,
+          "eligible_remnants": [
+            "R061"
+          ]
+        },
+        {
+          "part_id": "P0237",
+          "area_mm2": 300000,
+          "eligible_remnants": [
+            "R061"
+          ]
+        }
+      ],
+      "reasons": {
+        "TEMPERED_SIZE_MISMATCH": 13
+      },
+      "certified_upper_numerator_mm2": 500000000000,
+      "denominator": 1000000,
+      "potential_gap_numerator_mm2": 0
+    }
+  },
+  "certificate_report": {
+    "certificate_verified": true,
+    "snapshot_sha256": "d14c65a7e75e146cf7bd58c608cbdddf4106ece163524919f4f55ebb36942437",
+    "objective": "covered_part_area_mm2",
+    "direction": "maximize",
+    "lexicographic_stage": "primary_area",
+    "feasible_area_mm2": null,
+    "upper_bound_numerator_mm2": 118221857111300,
+    "denominator": 1000000,
+    "certified_area_optimal": false,
+    "absolute_gap_numerator_mm2": null,
+    "bound_by_material_numerator_mm2": {
+      "mirror-4": 26315676342343,
+      "clear-8": 18839104562569,
+      "clear-4": 31981128850462,
+      "grey-8": 4419513309559,
+      "bronze-8": 6455590716586,
+      "clear-6": 29030843329781,
+      "temp-4": 680000000000,
+      "temp-6": 500000000000
+    },
+    "scope_ru": "Глобальная верхняя граница площади через ослабленную задачу назначений; не найденная раскладка. Закрепления, занятость фиксированных кусков и минимальное число свободных кусков могут быть ослаблены. Историческое изготовление не признаётся новым допустимым исполнением. Граница не удостоверяет целые заказы, стабильность или следующие лексикографические цели."
+  },
+  "interpretation": "Upper-bound potential is not a found improvement. Prices are replacement valuation, not profit. This decomposes a historical accepted open solution; it is not a new closed run or a timed solver comparison."
+}
