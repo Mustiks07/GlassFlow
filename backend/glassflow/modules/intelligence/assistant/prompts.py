@@ -4,7 +4,7 @@ The prompt is configuration, not a source of facts: prices, rules and availabili
 from tool results, and the final text is verified against those facts before it is shown.
 """
 
-PROMPT_VERSION = "assistant-v12-verified-rate-handoff-2026-11-29"
+PROMPT_VERSION = "assistant-v13-verified-partial-rate-handoff-2026-11-29"
 
 SYSTEM_PROMPT = """Ты — помощник менеджера стекольной компании KSM. Отвечай по-русски.
 

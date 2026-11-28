@@ -83,3 +83,53 @@ def test_repair_cannot_change_quote_add_claims_or_restart_budget(app_client, las
     assert result["origin"] == "fallback" and result["status"] == "manager_handoff"
     assert result["verifier_repair_count"] == 0 and result["verifier_reject_count"] >= 1
     assert len(provider.requests) == 3 and "Доставим" not in result["answer"]
+
+EDGE_TEXT = "стекло 8 мм прозрачное 500х500 с кромкой по всем сторонам"
+EDGE_SUBMIT = ("[[quote]] Стоимость обработки кромки и общий итог уточнит менеджер: "
+               "ставка для стекла 8 мм не указана.")
+EDGE_ARGS = dict(catalog_product_id="steklo-8-prozrachnoe", length_mm=500, width_mm=500, quantity=1,
+                 processing="euro_edge", edge_sides="all", price_basis="auto")
+
+
+@pytest.mark.parametrize("text,args,draft,subtotal,service", [
+    (EDGE_TEXT, EDGE_ARGS, EDGE_SUBMIT, "3000.00", "евро-кромки"),
+    (EDGE_TEXT, EDGE_ARGS | dict(catalog_product_id="changed-edge-glass"), EDGE_SUBMIT, "2775.00", "евро-кромки"),
+    ("Стекло 8 мм прозрачное 800×400, 2 штуки с кромкой по верхней стороне",
+     EDGE_ARGS | dict(length_mm=800, width_mm=400, quantity=2, edge_sides="top"), EDGE_SUBMIT, "7680.00", "евро-кромки"),
+    ("Стекло 6 мм прозрачное 500×500 с фацетом",
+     EDGE_ARGS | dict(catalog_product_id="steklo-6-prozrachnoe", processing="facet", edge_sides="unknown"),
+     "[[quote]] Стоимость фацета для стекла 6 мм не указана.", "2000.00", "фацета"),
+    ("Стекло прозрачное 6 мм 500×500 с декоративной росписью",
+     EDGE_ARGS | dict(catalog_product_id="steklo-6-prozrachnoe", processing="none", edge_sides="unknown"),
+     "[[quote]] Стоимость росписи для стекла 6 мм не указана.", "2000.00", "росписью"),
+])
+def test_repair_preserves_full_signed_partial_quote(app_client, text, args, draft, subtotal, service):
+    if args["catalog_product_id"] == "changed-edge-glass":
+        document = json.loads(KB_PATH.read_bytes())
+        product = next(row for row in document["товары"] if row["id"] == EDGE_ARGS["catalog_product_id"])
+        product.update(id="changed-edge-glass", цена_за_м2_тг=11100)
+        app_client.sources.add_kb("ds-a", json.dumps(document, ensure_ascii=False).encode())
+    provider = set_runtime(app_client, [reply(tool_call("calculate_quote", args)), submit(draft), submit("[[quote]]")],
+                           max_tool_iterations=4)
+    result = call(app_client, text, execution_mode="model_first").json()
+    assert result["origin"] == "model" and result["status"] == "manager_handoff", result
+    assert result["verifier_repair_count"] == result["verifier_reject_count"] == 1
+    assert len(provider.requests) == 3 and result["tool_calls"][-2]["error_code"] == "REPAIR_REQUIRED"
+    assert result["quote"]["known_subtotal_tg"] == subtotal and result["quote"]["total_tg"] is None
+    assert service in result["answer"].lower() and "общий итог неизвестен" in result["answer"].lower()
+    assert subtotal in result["answer"]
+
+
+@pytest.mark.parametrize("changes,suffix", [
+    ({"quantity": 2}, ""), ({"edge_sides": "top"}, ""), ({"length_mm": 450}, ""),
+    ({"catalog_product_id": "steklo-6-prozrachnoe"}, ""), ({"processing": "facet"}, ""),
+    ({"price_basis": "per_sheet"}, ""), ({}, " Скидка будет 5 процентов."), ({}, " Доставим завтра."),
+    ({}, " Цена обработки 8 тг."), ({}, " Цена обработки 1000."),
+])
+def test_partial_quote_cannot_repair_changed_terms_or_unbound_price(app_client, changes, suffix):
+    provider = set_runtime(app_client, [reply(tool_call("calculate_quote", EDGE_ARGS | changes)),
+                           submit(EDGE_SUBMIT + suffix), submit("[[quote]]")], max_tool_iterations=4)
+    result = call(app_client, EDGE_TEXT, execution_mode="model_first").json()
+    assert result["origin"] == "fallback" and result["verifier_repair_count"] == 0
+    assert len(provider.requests) == 2 and result["quote"]["known_subtotal_tg"] == "3000.00"
+    assert result["quote"]["total_tg"] is None

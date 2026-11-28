@@ -66,17 +66,23 @@ def missing_identity_references(ctx, answer):
 
 
 def repairable_rate_handoff(ctx, context, args):
-    if (not ctx.quote_missing_material_rate or ctx.last_quote is None or ctx.last_quote.total is not None
+    if (ctx.last_quote is None or ctx.last_quote.total is not None
             or not args.get("needs_manager") or args.get("clarification")
             or ctx.last_quote.confirmed_parameters.get("catalog_product_id") != context.get("product_id")):
         return False
     confirmed = ctx.last_quote.confirmed_parameters
-    if (any(confirmed.get(key) != context.get(key) for key in ("length_mm", "width_mm", "quantity"))
-            or context.get("processing", "none") != "none"):
+    answer = args["answer_ru"]
+    if ctx.quote_missing_material_rate:
+        if (any(confirmed.get(key) != context.get(key) for key in ("length_mm", "width_mm", "quantity"))
+                or context.get("processing", "none") != "none"):
+            return False
+    elif (ctx.last_quote != ctx.expected_partial_quote or "[[quote]]" not in answer
+          or "[[" in answer.replace("[[quote]]", "")):
+        # Both independent pricing paths must agree on every parameter, side, line, unknown,
+        # evidence record and subtotal before shortening an annotated partial quote.
         return False
     if context.get("price_basis", "auto") != "auto" and context["price_basis"] != confirmed.get("price_basis"):
         return False
-    answer = args["answer_ru"]
     # A rate refusal can mention physical dimensions. A literal price or other number cannot
     # enter this repair path, even if the value happens to equal a catalog dimension.
     without_dimensions = re.sub(r"\b\d+(?:\s*[×xх]\s*\d+)?\s*(?:мм|см)\b", "", answer, flags=re.I)
@@ -191,7 +197,7 @@ async def run_llm_turn(
                 outcome.verification = VerificationResult("unsupported", ["claim:unbound_commercial"])
                 outcome.repair_requested = True
                 messages.append(ChatMessage(role="user", text=(
-                    "Проверка отклонила черновик. Для подтверждённой позиции в этой базе отсутствует ставка. "
+                    "Проверка отклонила черновик. В полном расчёте отсутствует подтверждённая ставка товара или услуги. "
                     "Передай задачу менеджеру одним submit_answer: answer_ru ровно [[quote]], "
                     "needs_manager=true, clarification=null. Повторный расчёт не требуется.")))
                 continue

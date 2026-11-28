@@ -25,7 +25,7 @@ from ..catalog.kb import KnowledgeBase, Product
 from ..catalog.mapping import MappingDecision
 from ..catalog.matching import match_products
 from ..ports_consumed import CrmPort, InventoryPort, ScenarioPort, ServiceUnavailable
-from ..pricing import PricingInputError, calculate, money_str, pricing_input_for
+from ..pricing import SIDE_NAMES_RU, PricingInputError, PricingResult, calculate, money_str, pricing_input_for
 from .facts import FactSet
 from .local import recommend_accessories
 from .verifier import verify_answer
@@ -122,7 +122,8 @@ class ToolContext:
     facts: FactSet = field(default_factory=FactSet)
     remnant_checked: bool = False
     products_seen: set[str] = field(default_factory=set)
-    last_quote: Any = None
+    last_quote: PricingResult | None = None
+    expected_partial_quote: PricingResult | None = None
     quote_missing_material_rate: bool = False
     required_quote: bool = False
     unpriced_services: tuple[str, ...] = ()
@@ -271,6 +272,17 @@ def _quote(ctx: ToolContext, args: CalculateQuoteArgs) -> dict[str, Any]:
         detail = f", {args.length_mm}×{args.width_mm} мм" if args.length_mm else ""
         count = f", {quantity} шт." if quantity is not None else ""
         claim = f"Для «{product.name}»{detail}{count} цена {unit} в текущей базе не указана. Стоимость уточнит менеджер."
+    elif result.missing_service_rates_only:
+        side_codes = result.confirmed_parameters.get("edge_sides", "")
+        sides = "все стороны" if side_codes == "all" else ", ".join(SIDE_NAMES_RU[s] for s in side_codes.split(",") if s)
+        reasons = [u.message_ru.rstrip(".") for u in result.unknowns if u.component != "service"]
+        if result.unpriced_services:
+            reasons.append("Стоимость уточнит менеджер: " + ", ".join(result.unpriced_services))
+        if sides:
+            reasons.insert(0, "евро-кромка, стороны: " + sides)
+        claim = (f"{product.name}, {dimensions}количество {quantity}: {details}; "
+                 f"известная сумма {money_str(result.known_subtotal)} ₸; общий итог неизвестен. "
+                 + "; ".join(reasons) + ".")
     ctx.facts.claim(claim, "quote")
     return {
         "catalog_product_id": product.product_id,

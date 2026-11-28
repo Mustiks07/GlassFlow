@@ -148,6 +148,12 @@ class PricingResult:
     def complete(self) -> bool:
         return not self.unknowns and bool(self.lines)
 
+    @property
+    def missing_service_rates_only(self) -> bool:
+        return (self.total is None and self.known_subtotal is not None and bool(self.lines) and bool(self.unknowns)
+                and all(unknown.reason_code in {"edge_rate_not_in_kb", "processing_price_not_in_kb", "service_price_not_in_kb"}
+                        for unknown in self.unknowns))
+
 
 class PricingInputError(ValueError):
     def __init__(self, field_name: str, message_ru: str):

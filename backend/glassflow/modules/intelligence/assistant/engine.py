@@ -203,6 +203,8 @@ class AssistantEngine:
             self.kb, self.mappings, self.dataset_id, self.inventory, self.crm, self.scenario, user_text=text
         )
         ctx.unpriced_services = local.context.unpriced_services
+        if local.needs_manager and local.pricing and local.pricing.missing_service_rates_only:
+            ctx.expected_partial_quote = local.pricing
         ctx.required_quote = bool(local.intent == "quote" and local.pricing is not None and local.pricing.lines)
         for identity in identities:
             remember_identity(ctx, identity, required=True)
