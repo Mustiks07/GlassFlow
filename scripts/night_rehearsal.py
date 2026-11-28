@@ -242,7 +242,7 @@ def exercise(args, report, emit):
         try:
             server.start()
             client.get('/api/v1/session').raise_for_status()
-            source, registry = import_source(client, files, 'Generated developer rehearsal: new200/300 geometry', buyer_registry='independent-v3')
+            source, registry = import_source(client, files, 'Generated developer rehearsal: new200/300 geometry', buyer_registry='independent-v4')
             report.update(source=source, registry=registry)
             requested = dict(profile='extended', seed=103, time_limit_seconds=args.seconds, workers=1, minimum_free_remnants=5)
             budget = max(90, args.seconds + 60)

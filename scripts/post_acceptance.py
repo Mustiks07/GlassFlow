@@ -128,10 +128,21 @@ class Service:
             return
         if self.process.poll() is None:
             try:
-                client.post("/api/v1/system/shutdown", headers={"X-GlassFlow-Session": client.get("/api/v1/session").json()["session_token"]}).raise_for_status()
+                shutdown = client.post("/api/v1/system/shutdown", headers={"X-GlassFlow-Session": client.get("/api/v1/session").json()["session_token"]})
+                shutdown.raise_for_status()
+                if shutdown.json().get("status") == "stopping":
+                    # Native launcher owns the server callback and removes its
+                    # launch marker/closes SQLite during normal process exit.
+                    # Do not turn an acknowledged clean stop into a crash.
+                    try:
+                        self.process.wait(timeout=15)
+                    except subprocess.TimeoutExpired:
+                        pass
                 # Windows venv python.exe may be a redirector with the real host
                 # beneath it. Stop only this owned tree, not a process-name match.
-                if os.name == "nt":
+                if self.process.poll() is not None:
+                    pass
+                elif os.name == "nt":
                     subprocess.run(["taskkill", "/PID", str(self.process.pid), "/T", "/F"],
                         capture_output=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
                 else:
@@ -152,7 +163,7 @@ def post(client, path, body=None, **kwargs):
 
 
 def import_source(client, files, name, *, buyer_registry='independent-v2'):
-    if buyer_registry not in {'independent-v2', 'independent-v3'}:
+    if buyer_registry not in {'independent-v2', 'independent-v3', 'independent-v4'}:
         raise ValueError('Choose a reviewed versioned registry')
     preview = post(client, "/imports/preview", files=[("files", (name, content)) for name, content in files.items()])
     assert not preview["errors"], preview

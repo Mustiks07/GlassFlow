@@ -47,8 +47,8 @@ def main():
             assert check.read(Path(name).name) == (ROOT / "inputs/PACK_for_teams" / name).read_bytes()
     registry = target / "Реестр покупателей"
     registry.mkdir()
-    for source_name, shipped_name in (("buyers.platform.csv", "Организации.csv"),
-                                       ("evidence.platform.json", "Источники.json")):
+    for source_name, shipped_name in (("buyers.independent-v4.csv", "Организации.csv"),
+                                       ("evidence.independent-v4.json", "Источники.json")):
         shutil.copy2(ROOT / "data/buyers" / source_name, registry / shipped_name)
     (target / "Краткая справка.txt").write_text(
         "GlassFlow · команда Vtiposhniki\n\n"

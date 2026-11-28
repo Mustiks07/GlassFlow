@@ -158,7 +158,7 @@ def main():
     parser.add_argument('--port', type=int, default=19884)
     parser.add_argument('--selected-seconds', type=int, default=600)
     parser.add_argument('--workers', type=int, default=7)
-    parser.add_argument('--buyer-registry', choices=['independent-v2', 'independent-v3'], default='independent-v3')
+    parser.add_argument('--buyer-registry', choices=['independent-v2', 'independent-v3', 'independent-v4'], default='independent-v4')
     parser.add_argument('--config-version', default='next-stage-original-open-v1')
     args = parser.parse_args()
     args.exe, args.data, args.output = args.exe.resolve(), args.data.resolve(), args.output.resolve()
