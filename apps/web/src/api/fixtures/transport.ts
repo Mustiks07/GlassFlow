@@ -526,6 +526,12 @@ export function createFixtureTransport(): Transport {
     }
 
     // ---------- CRM & analytics ----------
+    if (path === '/crm/subject-quotes') return ok(Object.values(state.quotes).filter(quote => quote.dataset_id === datasetId));
+    if (path === '/crm/subject-rank') return ok({ rows: [], unique_client_count: 0, grouped_clients: {},
+      policy: 'subject-reference (fixture)', policy_version: 'subject-reference-v1 (fixture)', observed_precision: null,
+      quote_id: body.quote_id, quote_revision: body.quote_revision, product_group: null,
+      group_basis: 'Фикстура: предметная история не задана.', no_evidence_reason: 'Откройте общий приоритет отдельно.',
+      target_definition: 'Новое обращение в течение60 дней; не покупка и не выручка' });
     if (path === '/crm/rank') {
       if (body.policy === 'validated_model') return fail(409, 'MODEL_NOT_PROMOTED', 'Модель не доказала улучшение; зафиксирована reference-v1.');
       const sorted = [...applications].sort((a, b) => Number(b['прошлых_заявок']) - Number(a['прошлых_заявок']) || Number(a['дней_с_последнего_контакта']) - Number(b['дней_с_последнего_контакта']));
@@ -559,8 +565,12 @@ export function createFixtureTransport(): Transport {
       const duplicate = list.find(item => item.recipient_client_id === body.recipient_client_id && item.subject_type === body.subject_type && item.subject_ref === body.subject_ref && ['draft', 'scheduled', 'due'].includes(item.state));
       if (duplicate) return ok(duplicate);
       if (body.subject_type === 'specific_remnant') {
+        const quote = state.quotes[String(body.compatibility_ref ?? '')];
+        if (!quote || body.compatibility_version == null) return fail(422, 'COMPATIBILITY_REQUIRED', 'Выберите сохранённый расчёт.');
+        if (quote.revision !== body.compatibility_version || quote.stale) return fail(409, 'STALE_SUBJECT', 'Расчёт изменён.');
         const r = state.remnants[datasetId!].find(item => item.remnant_id === body.subject_ref);
         if (!r) return fail(422, 'SUBJECT_NOT_FOUND', 'Остаток не найден.', { field_errors: [{ field: 'body.subject_ref', reason: 'Такого остатка нет в наборе' }] });
+        if (r.status !== 'available' || r.version !== body.subject_version) return fail(409, 'STALE_SUBJECT', 'Кусок изменён.');
       }
       const reminder: Reminder = { ...(body as unknown as Reminder), reminder_id: nextId('REM'), version: 0, state: 'draft', stale_reason: null };
       list.push(reminder);

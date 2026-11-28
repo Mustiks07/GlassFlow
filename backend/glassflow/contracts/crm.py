@@ -27,6 +27,26 @@ class Ranking(DTO):
     target_definition: str = "Новое обращение в течение 60 дней; не покупка и не выручка"
 
 
+class SubjectRankRequest(DatasetRequest):
+    quote_id: Identifier
+    quote_revision: int = Field(ge=1, strict=True)
+    limit: int = Field(default=25, ge=1, le=25)
+
+
+class SubjectApplication(RankedApplication):
+    source_app_id: str
+    product_group: str
+
+
+class SubjectRanking(Ranking):
+    rows: list[SubjectApplication]
+    quote_id: str
+    quote_revision: int
+    product_group: str | None
+    group_basis: str
+    no_evidence_reason: str | None = None
+
+
 class ReminderRequest(DatasetRequest):
     recipient_client_id: Identifier
     source_app_ids: list[str]

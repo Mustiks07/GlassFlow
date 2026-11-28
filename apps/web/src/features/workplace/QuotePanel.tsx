@@ -184,6 +184,12 @@ export function QuotePanel({
       updateDraft(dataset.dataset_id, { quoteId: result.quote_id });
     },
   });
+  const unpricedServices = (quote?.processing as (Processing & { unpriced_services?: string[] }) | null)?.unpriced_services ?? [];
+  const excludeService = useMutation({ mutationFn: (service: string) => {
+    const processing = { ...quote!.processing!, unpriced_services: unpricedServices.filter(value => value !== service) };
+    return api.reviseQuote(quote!.quote_id, { dataset_id: dataset.dataset_id, expected_revision: quote!.revision,
+      changes: { processing } }, reviseKey);
+  }, onSuccess: result => { onQuote(result); setReviseKey(newIdempotencyKey()); } });
 
   const products = catalog.data ?? [];
   useEffect(()=>{onBusyChange?.(calculate.isPending);},[calculate.isPending,onBusyChange]);
@@ -307,6 +313,13 @@ export function QuotePanel({
       {calculate.error && <ErrorState error={calculate.error} onRetry={() => form.request && calculate.mutate(form.request)} context="Расчет" />}
       {restored.isLoading && <LoadingState label="Восстанавливаем последний расчет…" />}
       {quote && <QuoteResult quote={quote} stale={stale || calculate.isPending} />}
+      {unpricedServices.length > 0 && <div className="state state-warn"><div><strong>Нужна цена запрошенных услуг</strong>
+        <p>Известная часть расчёта не включает эти услуги. До уточнения общий итог и подтверждение недоступны.</p>
+        <Field label="Вопрос для уточнения менеджеру">{props => <textarea {...props} readOnly rows={3} value={`Уточните стоимость и возможность выполнения: ${unpricedServices.join(', ')}. Товар: ${quote?.product_name ?? 'из расчёта'}${quote?.dimensions ? `, ${formatDims(quote.dimensions)}` : ''}, ${quote?.quantity ?? '?'} шт. Известная часть: ${quote?.known_subtotal_tg ?? 'не определена'} ₸; общий итог пока неизвестен.`} />}</Field>
+        <p className="small">Текст можно скопировать вручную. Сообщение не отправляется. Если клиент явно отказался от услуги, исключите её новой ревизией:</p>
+        <div className="row wrap">{unpricedServices.map(service => <Button key={service} busy={excludeService.isPending} onClick={() => excludeService.mutate(service)}>Исключить «{service}» из заявки</Button>)}</div>
+        {excludeService.error && <ErrorState error={excludeService.error} />}
+      </div></div>}
     </Panel>
   );
 }

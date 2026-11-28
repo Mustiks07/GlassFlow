@@ -258,13 +258,16 @@ def generate_cards(session, body, services, correlation):
         if len(top) < 3:
             continue
         price = card_price(length, width, material["цена_нового_стекла_тг_за_м2"], body.factor)
-        tempered = material["закалённое"] == "1"
-        application = (
-            "готовая вставка подходящего размера без подрезки"
-            if tempered
-            else "вставки и элементы интерьера после проверки размеров"
-        )
         condition = "с дефектом" if remnant.defect else "без отмеченного дефекта"
+        primary = top[0]
+        description = (
+            f"{material['название']}, толщина {material['толщина_мм']} мм. "
+            f"Целый исходный остаток {length}×{width} мм, {condition}. Место: {remnant.location_raw}. "
+            f"Гипотеза для {primary.name}: {primary.application}. "
+            f"Основание: {primary.activity}. Источник: {primary.source_url} (проверено {primary.checked_at}). "
+            f"Размерный допуск — инженерное предположение: {primary.dimensions_basis}. "
+            f"Ограничения: {' '.join(primary.constraints)}"
+        )
         card = SaleCard(
             card_id=uid(),
             dataset_id=body.dataset_id,
@@ -276,7 +279,7 @@ def generate_cards(session, body, services, correlation):
             factor=body.factor,
             title=f"{material['название']}, {length}×{width} мм",
             price_tg=price,
-            description=f"Целый исходный остаток {length}×{width} мм, {condition}. Место: {remnant.location_raw}. Возможное применение: {application}. Совместимость уточняет менеджер.",
+            description=description,
             target_buyer=top[0].name,
             top3_buyers=[b.name for b in top],
             top3_buyer_ids=[b.buyer_id for b in top],

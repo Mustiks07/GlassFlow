@@ -27,6 +27,8 @@ export interface ReminderDraft {
   subjectType: 'interest' | 'quote_example' | 'specific_remnant';
   subjectRef: string;
   subjectVersion: string;
+  compatibilityRef?: string;
+  compatibilityVersion?: string;
   dueAt: string;
   owner: string;
   text: string;
