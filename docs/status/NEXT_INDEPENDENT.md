@@ -37,3 +37,11 @@ Merged identity fix 4beeffea; объединённый backend `cce5b1ec0615ed75
 ## Checkpoint 7 — static review a7bafdb
 
 Read-only просмотр точного frozen candidate `a7bafdb55c37ad47ebd141c403c5e7e79c72aace`: core persistIncumbents, Recovery inspect-retract, U06 four guards, output identities, scoped JobPanel cancel/C1 state, verify_physical_native/prepare_next_stage_reports и scenario assumptions. Подтверждённых новых опасных ошибок не обнаружено; приложение/артефакты не менялись, solver/live/native не запускались. Actual TCP runtime не назван human fabrication; labour/sales исключены и scenario money не назван company profit. Сфокусированные границы и оставшаяся runtime/visual приёмка: `FINAL_SOURCE_STATIC_REVIEW_a7bafdb.md`. Следующий шаг — независимый просмотр созданных финальных артефактов после сборки и series.
+
+## Checkpoint 8 — read-only artifact review runtime92
+
+До START final600 quiet window прочитаны root physical(v1/r2), smoke, protocol и завершившиеся browser reports. EXE3970e6a2…, digest81f440ab…, все196source/assets, дваcanonicalreceipt hashes, backupSHA/read-only integrity/progress, parent-child balances и41browser counters подтверждены. Собственные JSON/Markdown отдельно, root artifacts не менялись; native/solver/live/browser не запускались. R2 временные snapshots consumed/available разделены; human fabrication/clean machine/power loss не приняты. Linux CI обнаружил race completed-before-cancel: подготовлен controlled test-only real-incumbent gate; completed какPASS не разрешён. Gate пока not_run до RESUME, root600 quiet window соблюдается. Следующий шаг — targeted test после RESUME и финальные600/CSV/PDF/поставка.
+
+## Checkpoint 9 — RESUME focused cancel
+
+После явного RESUME принят final source92; merge7011b305. Gated running-cancel focused test PASS, Ruff `tests/next_acceptance` PASS; XML `gated-cancel-final-source92.xml`. Настоящие solve/validator/pipe/hook/SQLite/REST используются, controlled scheduling не выдан за performance/native/human proof. Completed по-прежнему не разрешён. Следующий шаг — root merge/CI и независимый пересчёт final-series/просмотр PDF; фактическая длительность нового extended run по root477.578с при requested600с, не заявлять600 фактических секунд.

@@ -1,0 +1,913 @@
+{
+  "schema": "independent-readonly-native-artifact-review-v1",
+  "runtime_commit": "92beb00ba8f7848c9a6cf95f6d22285eaa8c1098",
+  "exe_sha256": "3970e6a2ff03bf30e73fbc31266f16e5618d9d1639319b3fe53831efac7b822e",
+  "source_digest": "81f440abd90e59f5598e002a5928c70ad565226497e99d4267632a9dfa3a95ab",
+  "source_asset_files_checked": 196,
+  "checked_sources": [
+    {
+      "path": "apps/web/dist/assets/index-CBLoz6b9.css",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/assets/index-dnX7KNKf.js",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/brand/glassflow-g-192.png",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/brand/glassflow-g-512.png",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/brand/glassflow-g-dark-surface.svg",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/brand/glassflow-g-master.svg",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/brand/glassflow-g-mono.svg",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/design-assets/brand-g-candidate-480.jpg",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/design-assets/flow-original-768.jpg",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/design-assets/hero-glassflow-1600.jpg",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/design-assets/material-clear-480.jpg",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/design-assets/material-mirror-480.jpg",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/design-assets/material-reeded-480.jpg",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/design-assets/material-smoked-480.jpg",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/favicon.ico",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/favicon.svg",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/fonts/.gitattributes",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/fonts/Inter-OFL.txt",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/fonts/InterVariable.woff2",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/fonts/JetBrainsMono-OFL.txt",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/fonts/JetBrainsMono-Variable.woff2",
+      "equal": true
+    },
+    {
+      "path": "apps/web/dist/index.html",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/baskets.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/common.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/crm.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/cutting.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/economics.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/insights.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/intelligence.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/labor.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/material_use.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/orders.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/platform.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/procurement.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/public_facts.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/readiness.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/recovery.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/contracts/release.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/composition.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/crm_port.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/db.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/domain_jobs.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/domain_runtime.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/domain_sources.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/errors.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/jobs.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/memory.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/migrations/env.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/migrations/versions/0001_platform.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/migrations/versions/0002_immutable_history.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/migrations/versions/0003_material_use.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/migrations/versions/0004_domains.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/migrations/versions/0005_execution_history.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/migrations/versions/0006_operational_documents.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/migrations/versions/0007_intelligence_reviews.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/models.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/registry.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/resources.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/security.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/snapshots.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/sources.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/submission.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/core/uow.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/launcher.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/main.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/crm/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/crm/competition.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/crm/evaluation.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/crm/router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/crm/service.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/cli.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/conversion.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/domain.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/eligibility.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/engine.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/execution_production.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/geometry.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/insights.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/metrics.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/migrations/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/models.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/output_identities.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/outputs.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/packing.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/production.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/proofs.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/sale_readiness.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/scarcity.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/scenarios.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/service.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/solver.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/source_io.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/uow.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/workflow_router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/cutting/workflows.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/insights/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/insights/comparable.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/insights/documents.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/insights/passports.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/insights/router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/assistant/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/assistant/engine.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/assistant/facts.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/assistant/llm.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/assistant/local.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/assistant/prompts.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/assistant/tools.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/assistant/verifier.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/baskets.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/catalog/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/catalog/identity.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/catalog/kb.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/catalog/mapping.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/catalog/matching.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/catalog/materials.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/catalog/text.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/clarifications.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/evaluation/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/evaluation/__main__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/evaluation/live.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/evaluation/post_clarification.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/evaluation/runner.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/intent_commands.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/intent_plans.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/intent_proposals.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/migrations/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/migrations/intelligence_0001.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/migrations/intelligence_reviews_0007.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/models.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/nlu/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/nlu/extract.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/ports_consumed.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/pricing.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/providers/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/providers/base.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/providers/basisweb.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/providers/gateway_client.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/providers/gemini.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/providers/openrouter.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/providers/policy.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/providers/settings.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/quality/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/quality/dialogs.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/reviews.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/service.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/sources.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/intelligence/valuation.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/basket_router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/baskets.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/budgets.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/checkpoints.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/economic_projections.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/economics.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/economics_router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/economics_service.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/economics_wizard.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/exports.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/imports.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/kb.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/labor.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/labor_router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/material_use.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/material_use_router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/order_router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/orders.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/procurement.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/procurement_router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/projection_report.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/projection_router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/public_facts.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/recovery.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/recovery_router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/release_check.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/reports.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/runs.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/system.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/platform/workflow.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/sales/__init__.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/sales/matching.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/sales/readiness_router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/sales/router.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/modules/sales/service.py",
+      "equal": true
+    },
+    {
+      "path": "backend/glassflow/ports.py",
+      "equal": true
+    },
+    {
+      "path": "uv.lock",
+      "equal": true
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "equal": true
+    },
+    {
+      "path": "pyproject.toml",
+      "equal": true
+    }
+  ],
+  "receipt_hashes_checked": 2,
+  "physical_balance": {
+    "parent_area_mm2": 525341,
+    "manufactured_first_mm2": 713,
+    "first_child_area_mm2": 502047,
+    "modelled_first_kerf_mm2": 2576,
+    "other_first_offcuts_unclassified_mm2": 20005,
+    "second_part_area_mm2": 357,
+    "second_child_area_mm2": 432947,
+    "second_unclassified_remainder_mm2": 68743
+  },
+  "downloaded_files": [
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\downloaded\\solution.csv",
+      "sha256": "cd62c964f5513e9da4330777958156828f3754f62ef7ca3deb43f7c4995a1a40",
+      "bytes": 9560
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\downloaded\\answers.csv",
+      "sha256": "789a6108eea4a11cc11a5e6a7e39388161611a5d052419185078abe7d0adff3f",
+      "bytes": 4845
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\downloaded\\picks.csv",
+      "sha256": "58a6632affe2c8c1a2f71117ac9368f4b7e9f213dc2ad6370ba30b3e1fbfeb5f",
+      "bytes": 433
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\downloaded\\verdicts.csv",
+      "sha256": "42f61db104cee04369116c326d89d389167222111d377f6df9857a5adf40fef1",
+      "bytes": 194
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\downloaded\\sale_cards.csv",
+      "sha256": "9c110dc3b380185094dbc59402694ed05650694123850a374a76047b802a729f",
+      "bytes": 2909
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\downloaded\\buyers_top50.csv",
+      "sha256": "e031cadcf80246d7917216f91f76d70d8568ce916b54b3fe3ef4ae890d57ce55",
+      "bytes": 22129
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\downloaded\\manifest.json",
+      "sha256": "01139b52835e9457c650ffeebfe2cf1403351eadce778148404f811d38066aed",
+      "bytes": 51697
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\partial-downloaded\\buyers_top50.csv",
+      "sha256": "e031cadcf80246d7917216f91f76d70d8568ce916b54b3fe3ef4ae890d57ce55",
+      "bytes": 22129
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\partial-downloaded\\manifest.json",
+      "sha256": "b46fc88bfdd3e358c05007fb59f4bedc9e6d4c38beb1e3b4ca3ae589de74a351",
+      "bytes": 36870
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\cancelled-downloaded\\solution.csv",
+      "sha256": "7e7630837a620f319a6076c87c294e1ed75e962fa21ee4bea8a1af4158e842db",
+      "bytes": 11875
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\cancelled-downloaded\\picks.csv",
+      "sha256": "c7d005ab917f164debb230c639c1b9180e728b24ae3a6a28d064bb31c5449cde",
+      "bytes": 558
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\cancelled-downloaded\\sale_cards.csv",
+      "sha256": "e5324d341ebfdfddbd962ba14b138a8b18fb0e9a62be489426fa36a0eddce763",
+      "bytes": 2934
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\cancelled-downloaded\\buyers_top50.csv",
+      "sha256": "e031cadcf80246d7917216f91f76d70d8568ce916b54b3fe3ef4ae890d57ce55",
+      "bytes": 22129
+    },
+    {
+      "path": "docs\\release\\next-stage\\runtime-92beb00\\protocol\\cancelled-downloaded\\manifest.json",
+      "sha256": "5933b1026b94da646edea4b4869f9f05c7725b0a2c209f4fdd6b472f83c0aafa",
+      "bytes": 38920
+    }
+  ],
+  "browser_suites": [
+    {
+      "name": "audit",
+      "passed": 4
+    },
+    {
+      "name": "real",
+      "passed": 10
+    },
+    {
+      "name": "integrated",
+      "passed": 2
+    },
+    {
+      "name": "post",
+      "passed": 4
+    },
+    {
+      "name": "design",
+      "passed": 6
+    },
+    {
+      "name": "next",
+      "passed": 15
+    }
+  ],
+  "browser_passed": 41,
+  "protocol_observer_seconds": 64.64,
+  "physical_report": "physical/report.json",
+  "errors": [],
+  "limits": [
+    "Physical v1 first child is an available/version0 creation snapshot, not end-state inventory; second receipt confirms its subsequent consumption.",
+    "Review read existing reports/binaries/source bytes; no app, solver, model or native run was started.",
+    "Reported process kill is not power loss; operator acknowledgements are synthetic, not human glass fabrication.",
+    "Partial/cancel exports remain partial; changed-input protocol is not a new official closed exam.",
+    "Final 600s series, competition PDFs and clean-machine/human/live acceptance are outside these artifacts."
+  ]
+}

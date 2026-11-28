@@ -6,6 +6,7 @@ import io
 import json
 import time
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -18,6 +19,36 @@ spec.loader.exec_module(h)
 runtime = h.runtime
 post = h.post
 API = "/api/v1"
+
+
+def controlled_running_scenario_worker(payload, context):
+    """Test-only controlled scheduling after a real validated incumbent publication.
+
+    The real solver, ProcessContext validator, pipe, persistence hook, SQLite and
+    REST cancellation remain in use. The gate only prevents natural completion
+    before the test can deliver cancel, and never manufactures a plan or result.
+    """
+    from glassflow.core.jobs import Cancelled
+    from glassflow.modules.cutting.scenarios import solve_scenarios
+
+    class HoldAfterFirstPublishedIncumbent:
+        sent = False
+
+        def __getattr__(self, name):
+            return getattr(context, name)
+
+        def incumbent(self, value):
+            if not self.sent:
+                context.incumbent(value)  # Real independent validation + real process pipe.
+                self.sent = True
+                deadline = time.monotonic() + 12
+                while not context.cancelled():
+                    if time.monotonic() >= deadline:
+                        raise RuntimeError("Controlled cancel was not delivered within its bounded window")
+                    time.sleep(.01)
+            raise Cancelled()
+
+    return solve_scenarios(payload, HoldAfterFirstPublishedIncumbent())
 
 
 def scenario(client, d, **extra):
@@ -214,7 +245,12 @@ def test_D4_untrusted_scripted_proposal_extra_owner_cannot_apply_or_override_pin
 
 
 def test_D1_running_cancel_keeps_published_valid_scenario_accessible_after_reopen(tmp_path):
-    with TestClient(create_app(tmp_path, testing=True)) as client:
+    from glassflow.core.composition import domain_services
+
+    services = domain_services()
+    services.job_handlers["cutting.scenarios"] = replace(services.job_handlers["cutting.scenarios"],
+        function=controlled_running_scenario_worker)
+    with TestClient(create_app(tmp_path, services=services, testing=True)) as client:
         client.get(API + "/session")
         rows = io.StringIO(newline="")
         writer = csv.writer(rows, lineterminator="\n")
@@ -251,6 +287,7 @@ def test_D1_running_cancel_keeps_published_valid_scenario_accessible_after_reope
         observed = current["last_valid_result"]["scenario"]
         observed_scenarios = {observed["scenario_id"]: deepcopy(observed)}
         cancelled = post(client, f"/jobs/{job['job_id']}/cancel?dataset_id={d}", {})
+        assert cancelled["state"] == "running" and cancelled["cancel_requested"] is True
         # GET observation and cancel POST are not one transaction: a newer valid
         # sealed checkpoint may be accepted between them. The cancel response is
         # the committed boundary; everything it has acknowledged must remain stable.
