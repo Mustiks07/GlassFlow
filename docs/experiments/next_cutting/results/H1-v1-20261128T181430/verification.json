@@ -1,0 +1,437 @@
+{
+  "verification": "post_run_no_solver_selected_rows_and_frozen_sources",
+  "source_commit": "0a337a7ec1477de1a1e34e9c36da9746fa781126",
+  "frozen_commit": "56ad6aa343dcaac743dbf0549393a1f201c63d36",
+  "report_sha256": "78cd31bec0ebe18abe4875c24a2fcf3057337006b77cd8fea4466e2e03d467d6",
+  "sources": [
+    {
+      "path": "PROTOCOL.md",
+      "sha256": "9f98415c6916ad9e51f67ad206b5855a2dafe84943d37c8abd1723e6b0f566f0",
+      "same_as_frozen_commit": true
+    },
+    {
+      "path": "compare.py",
+      "sha256": "ec52e70da987b8948b757d198510a3caaf418cfa524c985a4ffdda393338c483",
+      "same_as_frozen_commit": true
+    },
+    {
+      "path": "inputs/open-11.json",
+      "sha256": "a3d5269ea164e8eaf8734e02b48cbb60682557b07d6dfbed2ac270ec3101eef6",
+      "same_as_frozen_commit": true
+    },
+    {
+      "path": "inputs/open-29.json",
+      "sha256": "a3d5269ea164e8eaf8734e02b48cbb60682557b07d6dfbed2ac270ec3101eef6",
+      "same_as_frozen_commit": true
+    },
+    {
+      "path": "inputs/open-53.json",
+      "sha256": "a3d5269ea164e8eaf8734e02b48cbb60682557b07d6dfbed2ac270ec3101eef6",
+      "same_as_frozen_commit": true
+    },
+    {
+      "path": "inputs/capacity-11.json",
+      "sha256": "9760fcb58d8cbffae41db5a955150798c558fa73c496d0df2cd77cb104080211",
+      "same_as_frozen_commit": true
+    },
+    {
+      "path": "inputs/capacity-29.json",
+      "sha256": "86e283967e2e019a17a12bcb113b3fc45e717a01ae6437ff612d067f6b4dd2b5",
+      "same_as_frozen_commit": true
+    },
+    {
+      "path": "inputs/capacity-53.json",
+      "sha256": "f3d186f8825ee35a11e2c3ef73237791545b94677199625ebfbe606ad048bffa",
+      "same_as_frozen_commit": true
+    },
+    {
+      "path": "inputs/conflicts-11.json",
+      "sha256": "abcfa7a67ab083d84044ab091018df25cd9aa107f5105dedaffe253be88e7f9d",
+      "same_as_frozen_commit": true
+    },
+    {
+      "path": "inputs/conflicts-29.json",
+      "sha256": "db9ec85721304fb75f5ee5e5a4d27979ddef931510185c8e83ae1878e97b1fd5",
+      "same_as_frozen_commit": true
+    },
+    {
+      "path": "inputs/conflicts-53.json",
+      "sha256": "29e3d9d5d9f894ab15620181d77340a923770ada25512fd51963088efbc1a132",
+      "same_as_frozen_commit": true
+    }
+  ],
+  "observations": [
+    {
+      "observation": "open-11-baseline",
+      "trial_file_sha256": "ed6726b639f5a51d07419be4fb270576987df96f592e1edd30b90ea561ca6344",
+      "input_sha256": "561e924d1a9c03d0f1c261bcec7d71f42cfb04cc4daca76ce8658017ef505570",
+      "selected_rows_sha256": "9d99abfb59bdd8e7470242bb5964143f90513f4b4177807cdc437dd4082b8693",
+      "selected_elapsed": 8.776856700074859,
+      "area_mm2": 110697100,
+      "covered_parts": 196,
+      "full_orders": 41,
+      "free_original": 62,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "common_deadline",
+      "exit_code": 1
+    },
+    {
+      "observation": "open-11-H1",
+      "trial_file_sha256": "a5c9b3ebd734a71ca850d33ee1a7489e72a99dc5c22e9ad34b7982cdaba2a3cd",
+      "input_sha256": "561e924d1a9c03d0f1c261bcec7d71f42cfb04cc4daca76ce8658017ef505570",
+      "selected_rows_sha256": "9d99abfb59bdd8e7470242bb5964143f90513f4b4177807cdc437dd4082b8693",
+      "selected_elapsed": 8.870645200018771,
+      "area_mm2": 110697100,
+      "covered_parts": 196,
+      "full_orders": 41,
+      "free_original": 62,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "common_deadline",
+      "exit_code": 1
+    },
+    {
+      "observation": "open-29-H1",
+      "trial_file_sha256": "6f2ccb3e71c23d9c99b0af3a8f0d64a1d451f8f769001bb4b09287615a956644",
+      "input_sha256": "561e924d1a9c03d0f1c261bcec7d71f42cfb04cc4daca76ce8658017ef505570",
+      "selected_rows_sha256": "507594d474733110308529db05e2fcfa8123c5c6112a897d3a65db773c7d6492",
+      "selected_elapsed": 11.176687499973923,
+      "area_mm2": 110651900,
+      "covered_parts": 195,
+      "full_orders": 40,
+      "free_original": 59,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "common_deadline",
+      "exit_code": 1
+    },
+    {
+      "observation": "open-29-baseline",
+      "trial_file_sha256": "0ef8b6cd9272e4b67b684496061f6376af5e8f89282b036b6c62dce6e5b2839c",
+      "input_sha256": "561e924d1a9c03d0f1c261bcec7d71f42cfb04cc4daca76ce8658017ef505570",
+      "selected_rows_sha256": "507594d474733110308529db05e2fcfa8123c5c6112a897d3a65db773c7d6492",
+      "selected_elapsed": 10.63625499990303,
+      "area_mm2": 110651900,
+      "covered_parts": 195,
+      "full_orders": 40,
+      "free_original": 59,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "common_deadline",
+      "exit_code": 1
+    },
+    {
+      "observation": "open-53-baseline",
+      "trial_file_sha256": "2eee7a22b1f829a8da138c8feff9ab3071853807d37043b0b5292381a0d74bb0",
+      "input_sha256": "561e924d1a9c03d0f1c261bcec7d71f42cfb04cc4daca76ce8658017ef505570",
+      "selected_rows_sha256": "eb5d274c711c06ffba1e480feae248140674134ce01a14d3ae1006d2a0e3328c",
+      "selected_elapsed": 8.250831100041978,
+      "area_mm2": 110653300,
+      "covered_parts": 196,
+      "full_orders": 40,
+      "free_original": 60,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "common_deadline",
+      "exit_code": 1
+    },
+    {
+      "observation": "open-53-H1",
+      "trial_file_sha256": "ee9cff7c266c121dd4edddb403c66aac2b4e60a5a213878b51ed6b130799ef37",
+      "input_sha256": "561e924d1a9c03d0f1c261bcec7d71f42cfb04cc4daca76ce8658017ef505570",
+      "selected_rows_sha256": "eb5d274c711c06ffba1e480feae248140674134ce01a14d3ae1006d2a0e3328c",
+      "selected_elapsed": 8.064905100036412,
+      "area_mm2": 110653300,
+      "covered_parts": 196,
+      "full_orders": 40,
+      "free_original": 60,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "common_deadline",
+      "exit_code": 1
+    },
+    {
+      "observation": "capacity-11-H1",
+      "trial_file_sha256": "9ff03da1781371614cc5886a28ef8c028aaecaf930f4cb06d611cb7bdcc5e924",
+      "input_sha256": "5a0aefc5efff88c6fa78203f775006d7bac4a6924ff92c07b3de22053623d438",
+      "selected_rows_sha256": "92c207327c4b110f4056518b519ab8412f8126c1d9e6bc27e8be3ab9f9697f63",
+      "selected_elapsed": 12.69636340008583,
+      "area_mm2": 7460400,
+      "covered_parts": 40,
+      "full_orders": 12,
+      "free_original": 5,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "common_deadline",
+      "exit_code": 1
+    },
+    {
+      "observation": "capacity-11-baseline",
+      "trial_file_sha256": "c6caf1a8baaafe5a60def7c1b80d29d7132c92411d4a3ce81e23247baf1ac46e",
+      "input_sha256": "5a0aefc5efff88c6fa78203f775006d7bac4a6924ff92c07b3de22053623d438",
+      "selected_rows_sha256": "cb568938a6baad787b18532a868410c6c2aa690e34beb33b1c4c33dee9c919f9",
+      "selected_elapsed": 17.22739689995069,
+      "area_mm2": 7460400,
+      "covered_parts": 40,
+      "full_orders": 12,
+      "free_original": 5,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "process_finished",
+      "exit_code": 0
+    },
+    {
+      "observation": "capacity-29-baseline",
+      "trial_file_sha256": "1ff78310500e5bea2f691f8927ab07be964043e8bc7e3cb59dff03f08634dacf",
+      "input_sha256": "fcb92cb4c9fd3afd972b0672744315fa265d1716aac98a7a468d20038be36632",
+      "selected_rows_sha256": "88bfaa4d3bfee9e51eeef1509f5431ba0102a0d87182b718424213527e7f832a",
+      "selected_elapsed": 16.14750009996351,
+      "area_mm2": 7458800,
+      "covered_parts": 41,
+      "full_orders": 13,
+      "free_original": 5,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "process_finished",
+      "exit_code": 0
+    },
+    {
+      "observation": "capacity-29-H1",
+      "trial_file_sha256": "cc2693f43832ef61b94fb0ab90d1f75c6d4c093236a0dd6137912b5e4a6fecbe",
+      "input_sha256": "fcb92cb4c9fd3afd972b0672744315fa265d1716aac98a7a468d20038be36632",
+      "selected_rows_sha256": "a883f08bad0bca41441d0594d041b6939d303ac9e9c39601dd4d300f9e439332",
+      "selected_elapsed": 19.963666700059548,
+      "area_mm2": 7453600,
+      "covered_parts": 40,
+      "full_orders": 12,
+      "free_original": 5,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "process_finished",
+      "exit_code": 0
+    },
+    {
+      "observation": "capacity-53-H1",
+      "trial_file_sha256": "53d46da62116b2f960e26783b0fdd1124435c092e4d2adb5acd5933b06496eb0",
+      "input_sha256": "3773f780ae8b6fb0f727bdbf534e782c0351632c0812e28755d22eac95e4a976",
+      "selected_rows_sha256": "9624b8ca1931727fe7bbae3d2a500ce2ff65b8363d8b95e4e64552c741edc565",
+      "selected_elapsed": 7.792515099979937,
+      "area_mm2": 7437200,
+      "covered_parts": 40,
+      "full_orders": 14,
+      "free_original": 5,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "process_finished",
+      "exit_code": 0
+    },
+    {
+      "observation": "capacity-53-baseline",
+      "trial_file_sha256": "8bb3afe1074e776947be6e0da6091747a22ef1896400d298b0b3e19864c6d79c",
+      "input_sha256": "3773f780ae8b6fb0f727bdbf534e782c0351632c0812e28755d22eac95e4a976",
+      "selected_rows_sha256": "58d80f3013d9516c71fe1dbcef8743cb0ae7b52bf488be8cefd3e86de8807e5b",
+      "selected_elapsed": 15.663426600047387,
+      "area_mm2": 7480800,
+      "covered_parts": 41,
+      "full_orders": 14,
+      "free_original": 5,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "process_finished",
+      "exit_code": 0
+    },
+    {
+      "observation": "conflicts-11-baseline",
+      "trial_file_sha256": "132a5e7d4b5abbe5f26c80368475e5115f169c5d29bd0b3f932c46e33e15a1be",
+      "input_sha256": "df218243dd5e1451c3d25b1514b84879ac0d862a4deec19bb71b8358834d9359",
+      "selected_rows_sha256": "fa32630300be21be5510300ee3c4aa11498ed33fd008ee978cd1f3f7cf2d9372",
+      "selected_elapsed": 0.9488534000702202,
+      "area_mm2": 5365800,
+      "covered_parts": 52,
+      "full_orders": 22,
+      "free_original": 5,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "process_finished",
+      "exit_code": 0
+    },
+    {
+      "observation": "conflicts-11-H1",
+      "trial_file_sha256": "7bc22c5600c63a461609b9df8a4fc70166285665bda3011f3741633d5bc96d89",
+      "input_sha256": "df218243dd5e1451c3d25b1514b84879ac0d862a4deec19bb71b8358834d9359",
+      "selected_rows_sha256": "fa32630300be21be5510300ee3c4aa11498ed33fd008ee978cd1f3f7cf2d9372",
+      "selected_elapsed": 0.8664605999365449,
+      "area_mm2": 5365800,
+      "covered_parts": 52,
+      "full_orders": 22,
+      "free_original": 5,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "process_finished",
+      "exit_code": 0
+    },
+    {
+      "observation": "conflicts-29-H1",
+      "trial_file_sha256": "d6dd1ac65ffa60fc0c82903f159a3d8478492e5be796cc3de8621c7fce5acfb5",
+      "input_sha256": "b53f1d7e5605217f354589aa2aedc3166e7e0d0c0ecbfabaf4c2b1ee4b32117a",
+      "selected_rows_sha256": "568440c42ad890cd2e7067dfd6544007b170bf5f3ab405e079ee623fa78a6105",
+      "selected_elapsed": 0.9757833000039682,
+      "area_mm2": 5365800,
+      "covered_parts": 52,
+      "full_orders": 22,
+      "free_original": 5,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "common_deadline",
+      "exit_code": 1
+    },
+    {
+      "observation": "conflicts-29-baseline",
+      "trial_file_sha256": "1e4a7b8d64f7084ca815017fc7db34bdc2be19f48b059a8b403894f4e4f7193d",
+      "input_sha256": "b53f1d7e5605217f354589aa2aedc3166e7e0d0c0ecbfabaf4c2b1ee4b32117a",
+      "selected_rows_sha256": "568440c42ad890cd2e7067dfd6544007b170bf5f3ab405e079ee623fa78a6105",
+      "selected_elapsed": 1.1652304000454023,
+      "area_mm2": 5365800,
+      "covered_parts": 52,
+      "full_orders": 22,
+      "free_original": 5,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "common_deadline",
+      "exit_code": 1
+    },
+    {
+      "observation": "conflicts-53-baseline",
+      "trial_file_sha256": "d028ab5eeced35aeed11bf312e8bf467859cca04701f9076f32e8153b1879143",
+      "input_sha256": "86c50789e57d09346d282609eb0864eea84094cce00ed962fb1f531de63e1a01",
+      "selected_rows_sha256": "30a0508f5c4216b424ad3ac25249d51e755dc695438298e5dc605381f0abb244",
+      "selected_elapsed": 3.1213933000108227,
+      "area_mm2": 5365800,
+      "covered_parts": 52,
+      "full_orders": 22,
+      "free_original": 5,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "common_deadline",
+      "exit_code": 1
+    },
+    {
+      "observation": "conflicts-53-H1",
+      "trial_file_sha256": "8dda5bf217123fe49f23b0cc9f58bed4b61859d36c3f7441ac22e25d6d0c49fc",
+      "input_sha256": "86c50789e57d09346d282609eb0864eea84094cce00ed962fb1f531de63e1a01",
+      "selected_rows_sha256": "30a0508f5c4216b424ad3ac25249d51e755dc695438298e5dc605381f0abb244",
+      "selected_elapsed": 3.161734199966304,
+      "area_mm2": 5365800,
+      "covered_parts": 52,
+      "full_orders": 22,
+      "free_original": 5,
+      "independently_valid": true,
+      "budget_evidence_valid": true,
+      "observed_resource_values_within_limits": true,
+      "stop": "common_deadline",
+      "exit_code": 1
+    }
+  ],
+  "pairs": [
+    {
+      "family": "open",
+      "seed": 11,
+      "delta_area_mm2": 0,
+      "total_area_mm2": 187869100,
+      "h1_exercised_before_selected": false
+    },
+    {
+      "family": "open",
+      "seed": 29,
+      "delta_area_mm2": 0,
+      "total_area_mm2": 187869100,
+      "h1_exercised_before_selected": false
+    },
+    {
+      "family": "open",
+      "seed": 53,
+      "delta_area_mm2": 0,
+      "total_area_mm2": 187869100,
+      "h1_exercised_before_selected": false
+    },
+    {
+      "family": "capacity",
+      "seed": 11,
+      "delta_area_mm2": 0,
+      "total_area_mm2": 14183200,
+      "h1_exercised_before_selected": true
+    },
+    {
+      "family": "capacity",
+      "seed": 29,
+      "delta_area_mm2": -5200,
+      "total_area_mm2": 14183200,
+      "h1_exercised_before_selected": true
+    },
+    {
+      "family": "capacity",
+      "seed": 53,
+      "delta_area_mm2": -43600,
+      "total_area_mm2": 14183200,
+      "h1_exercised_before_selected": true
+    },
+    {
+      "family": "conflicts",
+      "seed": 11,
+      "delta_area_mm2": 0,
+      "total_area_mm2": 6604550,
+      "h1_exercised_before_selected": false
+    },
+    {
+      "family": "conflicts",
+      "seed": 29,
+      "delta_area_mm2": 0,
+      "total_area_mm2": 6604550,
+      "h1_exercised_before_selected": false
+    },
+    {
+      "family": "conflicts",
+      "seed": 53,
+      "delta_area_mm2": 0,
+      "total_area_mm2": 6604550,
+      "h1_exercised_before_selected": false
+    }
+  ],
+  "gates": {
+    "all_18_retained_results_valid": true,
+    "all_observed_resources_and_budgets_valid": true,
+    "positive_median": false,
+    "four_attributable_wins": false,
+    "wins_in_two_families": false,
+    "no_regression_beyond_0_1_percent_demand": false
+  },
+  "median_delta_area_mm2": 0,
+  "decision": "NO_PROMOTION",
+  "errors": [],
+  "warnings": [
+    "Implausibly low sampled peak for imported native solver: conflicts-29-H1; memory ceiling is observational, not an OS hard limit"
+  ],
+  "limits": [
+    "Only selected placements retained; earlier event rows cannot be independently replayed from the event log.",
+    "Windows native peak working set sampling is observed evidence, not an OS-enforced memory ceiling; one low sample is flagged.",
+    "This is a post-run checker by the C2 author using the production independent geometry validator, not an external blind review."
+  ]
+}

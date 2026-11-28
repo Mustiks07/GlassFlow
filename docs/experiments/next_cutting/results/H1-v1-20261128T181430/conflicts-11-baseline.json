@@ -1,0 +1,1080 @@
+{
+  "variant": "baseline",
+  "family": "conflicts",
+  "seed": 11,
+  "input_sha256": "df218243dd5e1451c3d25b1514b84879ac0d862a4deec19bb71b8358834d9359",
+  "budget_seconds": 20.0,
+  "workers": 1,
+  "cpu_affinity": [
+    11
+  ],
+  "startup_seconds": 0.5469999999040738,
+  "memory_limit_bytes": 1073741824,
+  "peak_rss_bytes": 174137344,
+  "valid_complete": true,
+  "first_valid_seconds": 0.003991100005805492,
+  "selected": {
+    "event": "incumbent",
+    "elapsed": 0.9488534000702202,
+    "area": 5365800,
+    "full_orders": 22,
+    "free_original": 5,
+    "stats": {
+      "incumbents": 5,
+      "pool_patterns": 1470,
+      "pool_full": false,
+      "elapsed_seconds": 0.945,
+      "profile": "standard",
+      "seed": 11,
+      "workers": 1,
+      "fixed_work": false,
+      "time_limit_seconds": 20.0,
+      "minimum_free_remnants": 5,
+      "interim": true,
+      "unconstrained_best_area_mm2": 5365800,
+      "unconstrained_best_free_original": 4,
+      "five_free_area_loss_mm2": 0
+    },
+    "rows": [
+      {
+        "part_id": "H1-conflicts-11-part-13",
+        "remnant_id": "H1-conflicts-11-piece-349",
+        "x_mm": 5,
+        "y_mm": 118,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-36",
+        "remnant_id": "H1-conflicts-11-piece-140",
+        "x_mm": 348,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-59",
+        "remnant_id": "H1-conflicts-11-piece-121",
+        "x_mm": 308,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-82",
+        "remnant_id": "H1-conflicts-11-piece-216",
+        "x_mm": 5,
+        "y_mm": 168,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-105",
+        "remnant_id": "H1-conflicts-11-piece-311",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-128",
+        "remnant_id": "H1-conflicts-11-piece-330",
+        "x_mm": 448,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-151",
+        "remnant_id": "H1-conflicts-11-piece-425",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-174",
+        "remnant_id": "H1-conflicts-11-piece-444",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-197",
+        "remnant_id": "H1-conflicts-11-piece-387",
+        "x_mm": 5,
+        "y_mm": 444,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-220",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-243",
+        "remnant_id": "H1-conflicts-11-piece-159",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-266",
+        "remnant_id": "H1-conflicts-11-piece-406",
+        "x_mm": 448,
+        "y_mm": 308,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-289",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-312",
+        "remnant_id": "H1-conflicts-11-piece-102",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-335",
+        "remnant_id": "H1-conflicts-11-piece-235",
+        "x_mm": 428,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-358",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-381",
+        "remnant_id": "H1-conflicts-11-piece-159",
+        "x_mm": 408,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-404",
+        "remnant_id": "H1-conflicts-11-piece-292",
+        "x_mm": 5,
+        "y_mm": 188,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-427",
+        "remnant_id": "H1-conflicts-11-piece-387",
+        "x_mm": 5,
+        "y_mm": 128,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-450",
+        "remnant_id": "H1-conflicts-11-piece-330",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-473",
+        "remnant_id": "H1-conflicts-11-piece-121",
+        "x_mm": 531,
+        "y_mm": 228,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-496",
+        "remnant_id": "H1-conflicts-11-piece-368",
+        "x_mm": 5,
+        "y_mm": 188,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-519",
+        "remnant_id": "H1-conflicts-11-piece-121",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-542",
+        "remnant_id": "H1-conflicts-11-piece-444",
+        "x_mm": 508,
+        "y_mm": 248,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-565",
+        "remnant_id": "H1-conflicts-11-piece-387",
+        "x_mm": 5,
+        "y_mm": 301,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-588",
+        "remnant_id": "H1-conflicts-11-piece-140",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-611",
+        "remnant_id": "H1-conflicts-11-piece-311",
+        "x_mm": 368,
+        "y_mm": 328,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-634",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-657",
+        "remnant_id": "H1-conflicts-11-piece-197",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-680",
+        "remnant_id": "H1-conflicts-11-piece-368",
+        "x_mm": 733,
+        "y_mm": 188,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-703",
+        "remnant_id": "H1-conflicts-11-piece-387",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-726",
+        "remnant_id": "H1-conflicts-11-piece-102",
+        "x_mm": 388,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-749",
+        "remnant_id": "H1-conflicts-11-piece-121",
+        "x_mm": 308,
+        "y_mm": 228,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-772",
+        "remnant_id": "H1-conflicts-11-piece-292",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-795",
+        "remnant_id": "H1-conflicts-11-piece-425",
+        "x_mm": 508,
+        "y_mm": 178,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-818",
+        "remnant_id": "H1-conflicts-11-piece-444",
+        "x_mm": 508,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-841",
+        "remnant_id": "H1-conflicts-11-piece-349",
+        "x_mm": 5,
+        "y_mm": 301,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-864",
+        "remnant_id": "H1-conflicts-11-piece-406",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-887",
+        "remnant_id": "H1-conflicts-11-piece-349",
+        "x_mm": 733,
+        "y_mm": 118,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-910",
+        "remnant_id": "H1-conflicts-11-piece-368",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-933",
+        "remnant_id": "H1-conflicts-11-piece-311",
+        "x_mm": 368,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-956",
+        "remnant_id": "H1-conflicts-11-piece-292",
+        "x_mm": 308,
+        "y_mm": 188,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-979",
+        "remnant_id": "H1-conflicts-11-piece-349",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1002",
+        "remnant_id": "H1-conflicts-11-piece-178",
+        "x_mm": 388,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1025",
+        "remnant_id": "H1-conflicts-11-piece-121",
+        "x_mm": 491,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1048",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1071",
+        "remnant_id": "H1-conflicts-11-piece-235",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1094",
+        "remnant_id": "H1-conflicts-11-piece-330",
+        "x_mm": 448,
+        "y_mm": 248,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1117",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1140",
+        "remnant_id": "H1-conflicts-11-piece-254",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1163",
+        "remnant_id": "H1-conflicts-11-piece-197",
+        "x_mm": 448,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1186",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1209",
+        "remnant_id": "H1-conflicts-11-piece-273",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1232",
+        "remnant_id": "H1-conflicts-11-piece-406",
+        "x_mm": 448,
+        "y_mm": 411,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1255",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1278",
+        "remnant_id": "H1-conflicts-11-piece-178",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1301",
+        "remnant_id": "H1-conflicts-11-piece-387",
+        "x_mm": 308,
+        "y_mm": 444,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1324",
+        "remnant_id": "H1-conflicts-11-piece-216",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1347",
+        "remnant_id": "H1-conflicts-11-piece-425",
+        "x_mm": 5,
+        "y_mm": 178,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-11-part-1370",
+        "remnant_id": "H1-conflicts-11-piece-406",
+        "x_mm": 448,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      }
+    ]
+  },
+  "process_stop": "process_finished",
+  "finished": {
+    "event": "finished",
+    "elapsed": 19.814319900004193,
+    "stats": {
+      "incumbents": 5,
+      "greedy_runs": 240,
+      "pool_after_fills": 2776,
+      "milp_rounds": 6,
+      "lp_bound_pool_mm2": 5365799.999999999,
+      "observed_exact_pricing_calls": 3,
+      "cpsat_calls": 12,
+      "cpsat_optimal": 12,
+      "lns_moves": 9,
+      "columns_added": 8,
+      "pool_patterns": 2784,
+      "pool_full": false,
+      "elapsed_seconds": 19.81,
+      "profile": "standard",
+      "seed": 11,
+      "workers": 1,
+      "fixed_work": false,
+      "time_limit_seconds": 20.0,
+      "minimum_free_remnants": 5,
+      "interim": false,
+      "unconstrained_best_area_mm2": 5365800,
+      "unconstrained_best_free_original": 4,
+      "five_free_area_loss_mm2": 0
+    },
+    "stop_reason": "time_limit",
+    "search_status": "proven_optimal",
+    "peak_rss_bytes": 174137344
+  },
+  "exit_code": 0,
+  "stderr_tail": "",
+  "events": [
+    {
+      "event": "started",
+      "elapsed": 0.0034073999850079417,
+      "input_sha256": "df218243dd5e1451c3d25b1514b84879ac0d862a4deec19bb71b8358834d9359",
+      "cpu_affinity": [
+        11
+      ]
+    },
+    {
+      "event": "incumbent",
+      "elapsed": 0.003991100005805492,
+      "area": 0,
+      "full_orders": 0,
+      "free_original": 24,
+      "stats": {
+        "incumbents": 1,
+        "pool_patterns": 0,
+        "pool_full": false,
+        "elapsed_seconds": 0.0,
+        "profile": "standard",
+        "seed": 11,
+        "workers": 1,
+        "fixed_work": false,
+        "time_limit_seconds": 20.0,
+        "minimum_free_remnants": 5,
+        "interim": true,
+        "unconstrained_best_area_mm2": 0,
+        "unconstrained_best_free_original": 24,
+        "five_free_area_loss_mm2": 0
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 0.69435170001816,
+      "stage": "first_plan",
+      "stats": {
+        "incumbents": 1
+      }
+    },
+    {
+      "event": "incumbent",
+      "elapsed": 0.6966625000350177,
+      "area": 5208300,
+      "full_orders": 21,
+      "free_original": 5,
+      "stats": {
+        "incumbents": 2,
+        "pool_patterns": 19,
+        "pool_full": false,
+        "elapsed_seconds": 0.693,
+        "profile": "standard",
+        "seed": 11,
+        "workers": 1,
+        "fixed_work": false,
+        "time_limit_seconds": 20.0,
+        "minimum_free_remnants": 5,
+        "interim": true,
+        "unconstrained_best_area_mm2": 5208300,
+        "unconstrained_best_free_original": 5,
+        "five_free_area_loss_mm2": 0
+      }
+    },
+    {
+      "event": "incumbent",
+      "elapsed": 0.7027982000727206,
+      "area": 5266800,
+      "full_orders": 21,
+      "free_original": 5,
+      "stats": {
+        "incumbents": 3,
+        "pool_patterns": 73,
+        "pool_full": false,
+        "elapsed_seconds": 0.699,
+        "profile": "standard",
+        "seed": 11,
+        "workers": 1,
+        "fixed_work": false,
+        "time_limit_seconds": 20.0,
+        "minimum_free_remnants": 5,
+        "interim": true,
+        "unconstrained_best_area_mm2": 5365800,
+        "unconstrained_best_free_original": 4,
+        "five_free_area_loss_mm2": 99000
+      }
+    },
+    {
+      "event": "incumbent",
+      "elapsed": 0.7789810000685975,
+      "area": 5365800,
+      "full_orders": 22,
+      "free_original": 5,
+      "stats": {
+        "incumbents": 4,
+        "pool_patterns": 640,
+        "pool_full": false,
+        "elapsed_seconds": 0.775,
+        "profile": "standard",
+        "seed": 11,
+        "workers": 1,
+        "fixed_work": false,
+        "time_limit_seconds": 20.0,
+        "minimum_free_remnants": 5,
+        "interim": true,
+        "unconstrained_best_area_mm2": 5365800,
+        "unconstrained_best_free_original": 4,
+        "five_free_area_loss_mm2": 0
+      }
+    },
+    {
+      "event": "incumbent",
+      "elapsed": 0.9488534000702202,
+      "area": 5365800,
+      "full_orders": 22,
+      "free_original": 5,
+      "stats": {
+        "incumbents": 5,
+        "pool_patterns": 1470,
+        "pool_full": false,
+        "elapsed_seconds": 0.945,
+        "profile": "standard",
+        "seed": 11,
+        "workers": 1,
+        "fixed_work": false,
+        "time_limit_seconds": 20.0,
+        "minimum_free_remnants": 5,
+        "interim": true,
+        "unconstrained_best_area_mm2": 5365800,
+        "unconstrained_best_free_original": 4,
+        "five_free_area_loss_mm2": 0
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1479076000396162,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1499442000640556,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1520404000766575,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1542343000182882,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.156863300013356,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1586827000137419,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.160943299997598,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1631442999932915,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1654871000209823,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1673615000909194,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1696295000147074,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1715849000029266,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1741117000347003,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1762182000093162,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1784354000119492,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1805348000489175,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1831026000436395,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1848852999974042,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1871456999797374,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.189285899978131,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1916368000674993,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1937232000054792,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1961475000716746,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1982857000548393,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 6.60671199997887,
+      "stage": "column_generation",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240,
+        "pool_after_fills": 2776,
+        "milp_rounds": 1
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 6.783844800083898,
+      "stage": "observed_exact_pricing",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240,
+        "pool_after_fills": 2776,
+        "milp_rounds": 1,
+        "lp_bound_pool_mm2": 5365799.999999999,
+        "observed_exact_pricing_calls": 1
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 11.341803300078027,
+      "stage": "column_generation",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240,
+        "pool_after_fills": 2776,
+        "milp_rounds": 2,
+        "lp_bound_pool_mm2": 5365799.999999999,
+        "observed_exact_pricing_calls": 1,
+        "cpsat_calls": 4,
+        "cpsat_optimal": 4,
+        "lns_moves": 3,
+        "columns_added": 4
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 14.090659199981019,
+      "stage": "column_generation",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240,
+        "pool_after_fills": 2776,
+        "milp_rounds": 3,
+        "lp_bound_pool_mm2": 5365799.999999997,
+        "observed_exact_pricing_calls": 1,
+        "cpsat_calls": 7,
+        "cpsat_optimal": 7,
+        "lns_moves": 6,
+        "columns_added": 7
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 14.244050699984655,
+      "stage": "observed_exact_pricing",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240,
+        "pool_after_fills": 2776,
+        "milp_rounds": 3,
+        "lp_bound_pool_mm2": 5365799.999999999,
+        "observed_exact_pricing_calls": 2,
+        "cpsat_calls": 7,
+        "cpsat_optimal": 7,
+        "lns_moves": 6,
+        "columns_added": 7
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 14.24538019997999,
+      "stage": "observed_exact_pricing",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240,
+        "pool_after_fills": 2776,
+        "milp_rounds": 3,
+        "lp_bound_pool_mm2": 5365799.999999999,
+        "observed_exact_pricing_calls": 3,
+        "cpsat_calls": 8,
+        "cpsat_optimal": 8,
+        "lns_moves": 6,
+        "columns_added": 7
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 15.48103790008463,
+      "stage": "column_generation",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240,
+        "pool_after_fills": 2776,
+        "milp_rounds": 4,
+        "lp_bound_pool_mm2": 5365799.999999999,
+        "observed_exact_pricing_calls": 3,
+        "cpsat_calls": 12,
+        "cpsat_optimal": 12,
+        "lns_moves": 9,
+        "columns_added": 8
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 16.938443100079894,
+      "stage": "column_generation",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240,
+        "pool_after_fills": 2776,
+        "milp_rounds": 5,
+        "lp_bound_pool_mm2": 5365799.999999999,
+        "observed_exact_pricing_calls": 3,
+        "cpsat_calls": 12,
+        "cpsat_optimal": 12,
+        "lns_moves": 9,
+        "columns_added": 8
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 18.393243900034577,
+      "stage": "column_generation",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240,
+        "pool_after_fills": 2776,
+        "milp_rounds": 6,
+        "lp_bound_pool_mm2": 5365799.999999999,
+        "observed_exact_pricing_calls": 3,
+        "cpsat_calls": 12,
+        "cpsat_optimal": 12,
+        "lns_moves": 9,
+        "columns_added": 8
+      }
+    },
+    {
+      "event": "finished",
+      "elapsed": 19.814319900004193,
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240,
+        "pool_after_fills": 2776,
+        "milp_rounds": 6,
+        "lp_bound_pool_mm2": 5365799.999999999,
+        "observed_exact_pricing_calls": 3,
+        "cpsat_calls": 12,
+        "cpsat_optimal": 12,
+        "lns_moves": 9,
+        "columns_added": 8,
+        "pool_patterns": 2784,
+        "pool_full": false,
+        "elapsed_seconds": 19.81,
+        "profile": "standard",
+        "seed": 11,
+        "workers": 1,
+        "fixed_work": false,
+        "time_limit_seconds": 20.0,
+        "minimum_free_remnants": 5,
+        "interim": false,
+        "unconstrained_best_area_mm2": 5365800,
+        "unconstrained_best_free_original": 4,
+        "five_free_area_loss_mm2": 0
+      },
+      "stop_reason": "time_limit",
+      "search_status": "proven_optimal",
+      "peak_rss_bytes": 174137344
+    }
+  ]
+}

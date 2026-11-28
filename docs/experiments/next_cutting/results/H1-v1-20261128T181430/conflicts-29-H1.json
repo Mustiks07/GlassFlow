@@ -1,0 +1,898 @@
+{
+  "variant": "H1",
+  "family": "conflicts",
+  "seed": 29,
+  "input_sha256": "b53f1d7e5605217f354589aa2aedc3166e7e0d0c0ecbfabaf4c2b1ee4b32117a",
+  "budget_seconds": 20.0,
+  "workers": 1,
+  "cpu_affinity": [
+    11
+  ],
+  "startup_seconds": 0.48400000005494803,
+  "memory_limit_bytes": 1073741824,
+  "peak_rss_bytes": 3584000,
+  "valid_complete": true,
+  "first_valid_seconds": 0.0027916000690311193,
+  "selected": {
+    "event": "incumbent",
+    "elapsed": 0.9757833000039682,
+    "area": 5365800,
+    "full_orders": 22,
+    "free_original": 5,
+    "stats": {
+      "incumbents": 5,
+      "pool_patterns": 1682,
+      "pool_full": false,
+      "elapsed_seconds": 0.973,
+      "profile": "standard",
+      "seed": 29,
+      "workers": 1,
+      "fixed_work": false,
+      "time_limit_seconds": 20.0,
+      "minimum_free_remnants": 5,
+      "interim": true,
+      "unconstrained_best_area_mm2": 5365800,
+      "unconstrained_best_free_original": 4,
+      "five_free_area_loss_mm2": 0
+    },
+    "rows": [
+      {
+        "part_id": "H1-conflicts-29-part-13",
+        "remnant_id": "H1-conflicts-29-piece-349",
+        "x_mm": 5,
+        "y_mm": 231,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-36",
+        "remnant_id": "H1-conflicts-29-piece-444",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-59",
+        "remnant_id": "H1-conflicts-29-piece-273",
+        "x_mm": 428,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-82",
+        "remnant_id": "H1-conflicts-29-piece-216",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-105",
+        "remnant_id": "H1-conflicts-29-piece-311",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-128",
+        "remnant_id": "H1-conflicts-29-piece-444",
+        "x_mm": 468,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-151",
+        "remnant_id": "H1-conflicts-29-piece-425",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-174",
+        "remnant_id": "H1-conflicts-29-piece-254",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-197",
+        "remnant_id": "H1-conflicts-29-piece-387",
+        "x_mm": 5,
+        "y_mm": 444,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-220",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-243",
+        "remnant_id": "H1-conflicts-29-piece-159",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-266",
+        "remnant_id": "H1-conflicts-29-piece-330",
+        "x_mm": 508,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-289",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-312",
+        "remnant_id": "H1-conflicts-29-piece-292",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-335",
+        "remnant_id": "H1-conflicts-29-piece-121",
+        "x_mm": 531,
+        "y_mm": 168,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-358",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-381",
+        "remnant_id": "H1-conflicts-29-piece-159",
+        "x_mm": 408,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-404",
+        "remnant_id": "H1-conflicts-29-piece-140",
+        "x_mm": 328,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-427",
+        "remnant_id": "H1-conflicts-29-piece-387",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-450",
+        "remnant_id": "H1-conflicts-29-piece-292",
+        "x_mm": 388,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-473",
+        "remnant_id": "H1-conflicts-29-piece-121",
+        "x_mm": 308,
+        "y_mm": 268,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-496",
+        "remnant_id": "H1-conflicts-29-piece-178",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-519",
+        "remnant_id": "H1-conflicts-29-piece-121",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-542",
+        "remnant_id": "H1-conflicts-29-piece-254",
+        "x_mm": 368,
+        "y_mm": 308,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-565",
+        "remnant_id": "H1-conflicts-29-piece-387",
+        "x_mm": 5,
+        "y_mm": 301,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-588",
+        "remnant_id": "H1-conflicts-29-piece-178",
+        "x_mm": 5,
+        "y_mm": 178,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-611",
+        "remnant_id": "H1-conflicts-29-piece-197",
+        "x_mm": 448,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-634",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-657",
+        "remnant_id": "H1-conflicts-29-piece-197",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-680",
+        "remnant_id": "H1-conflicts-29-piece-140",
+        "x_mm": 591,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-703",
+        "remnant_id": "H1-conflicts-29-piece-387",
+        "x_mm": 5,
+        "y_mm": 178,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-726",
+        "remnant_id": "H1-conflicts-29-piece-140",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-749",
+        "remnant_id": "H1-conflicts-29-piece-349",
+        "x_mm": 733,
+        "y_mm": 231,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-772",
+        "remnant_id": "H1-conflicts-29-piece-216",
+        "x_mm": 5,
+        "y_mm": 178,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-795",
+        "remnant_id": "H1-conflicts-29-piece-311",
+        "x_mm": 368,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-818",
+        "remnant_id": "H1-conflicts-29-piece-406",
+        "x_mm": 428,
+        "y_mm": 308,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-841",
+        "remnant_id": "H1-conflicts-29-piece-349",
+        "x_mm": 5,
+        "y_mm": 118,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-864",
+        "remnant_id": "H1-conflicts-29-piece-102",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-887",
+        "remnant_id": "H1-conflicts-29-piece-121",
+        "x_mm": 531,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-910",
+        "remnant_id": "H1-conflicts-29-piece-368",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-933",
+        "remnant_id": "H1-conflicts-29-piece-425",
+        "x_mm": 488,
+        "y_mm": 178,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-956",
+        "remnant_id": "H1-conflicts-29-piece-406",
+        "x_mm": 428,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-979",
+        "remnant_id": "H1-conflicts-29-piece-349",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1002",
+        "remnant_id": "H1-conflicts-29-piece-330",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1025",
+        "remnant_id": "H1-conflicts-29-piece-311",
+        "x_mm": 368,
+        "y_mm": 328,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1048",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1071",
+        "remnant_id": "H1-conflicts-29-piece-273",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1094",
+        "remnant_id": "H1-conflicts-29-piece-444",
+        "x_mm": 468,
+        "y_mm": 248,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1117",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1140",
+        "remnant_id": "H1-conflicts-29-piece-406",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1163",
+        "remnant_id": "H1-conflicts-29-piece-121",
+        "x_mm": 308,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1186",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1209",
+        "remnant_id": "H1-conflicts-29-piece-425",
+        "x_mm": 5,
+        "y_mm": 178,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1232",
+        "remnant_id": "H1-conflicts-29-piece-254",
+        "x_mm": 511,
+        "y_mm": 308,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1255",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1278",
+        "remnant_id": "H1-conflicts-29-piece-178",
+        "x_mm": 348,
+        "y_mm": 178,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1301",
+        "remnant_id": "H1-conflicts-29-piece-387",
+        "x_mm": 308,
+        "y_mm": 444,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1324",
+        "remnant_id": "H1-conflicts-29-piece-368",
+        "x_mm": 5,
+        "y_mm": 188,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1347",
+        "remnant_id": "H1-conflicts-29-piece-235",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "H1-conflicts-29-part-1370",
+        "remnant_id": "H1-conflicts-29-piece-254",
+        "x_mm": 368,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      }
+    ]
+  },
+  "process_stop": "common_deadline",
+  "finished": null,
+  "exit_code": 1,
+  "stderr_tail": "",
+  "events": [
+    {
+      "event": "started",
+      "elapsed": 0.002409100066870451,
+      "input_sha256": "b53f1d7e5605217f354589aa2aedc3166e7e0d0c0ecbfabaf4c2b1ee4b32117a",
+      "cpu_affinity": [
+        11
+      ]
+    },
+    {
+      "event": "incumbent",
+      "elapsed": 0.0027916000690311193,
+      "area": 0,
+      "full_orders": 0,
+      "free_original": 24,
+      "stats": {
+        "incumbents": 1,
+        "pool_patterns": 0,
+        "pool_full": false,
+        "elapsed_seconds": 0.0,
+        "profile": "standard",
+        "seed": 29,
+        "workers": 1,
+        "fixed_work": false,
+        "time_limit_seconds": 20.0,
+        "minimum_free_remnants": 5,
+        "interim": true,
+        "unconstrained_best_area_mm2": 0,
+        "unconstrained_best_free_original": 24,
+        "five_free_area_loss_mm2": 0
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 0.6398059000493959,
+      "stage": "first_plan",
+      "stats": {
+        "incumbents": 1
+      }
+    },
+    {
+      "event": "incumbent",
+      "elapsed": 0.6422240000683814,
+      "area": 5208300,
+      "full_orders": 21,
+      "free_original": 5,
+      "stats": {
+        "incumbents": 2,
+        "pool_patterns": 19,
+        "pool_full": false,
+        "elapsed_seconds": 0.639,
+        "profile": "standard",
+        "seed": 29,
+        "workers": 1,
+        "fixed_work": false,
+        "time_limit_seconds": 20.0,
+        "minimum_free_remnants": 5,
+        "interim": true,
+        "unconstrained_best_area_mm2": 5208300,
+        "unconstrained_best_free_original": 5,
+        "five_free_area_loss_mm2": 0
+      }
+    },
+    {
+      "event": "incumbent",
+      "elapsed": 0.7116305000381544,
+      "area": 5266800,
+      "full_orders": 21,
+      "free_original": 5,
+      "stats": {
+        "incumbents": 3,
+        "pool_patterns": 550,
+        "pool_full": false,
+        "elapsed_seconds": 0.709,
+        "profile": "standard",
+        "seed": 29,
+        "workers": 1,
+        "fixed_work": false,
+        "time_limit_seconds": 20.0,
+        "minimum_free_remnants": 5,
+        "interim": true,
+        "unconstrained_best_area_mm2": 5365800,
+        "unconstrained_best_free_original": 4,
+        "five_free_area_loss_mm2": 99000
+      }
+    },
+    {
+      "event": "incumbent",
+      "elapsed": 0.9304724000394344,
+      "area": 5365800,
+      "full_orders": 22,
+      "free_original": 5,
+      "stats": {
+        "incumbents": 4,
+        "pool_patterns": 1552,
+        "pool_full": false,
+        "elapsed_seconds": 0.928,
+        "profile": "standard",
+        "seed": 29,
+        "workers": 1,
+        "fixed_work": false,
+        "time_limit_seconds": 20.0,
+        "minimum_free_remnants": 5,
+        "interim": true,
+        "unconstrained_best_area_mm2": 5365800,
+        "unconstrained_best_free_original": 4,
+        "five_free_area_loss_mm2": 0
+      }
+    },
+    {
+      "event": "incumbent",
+      "elapsed": 0.9757833000039682,
+      "area": 5365800,
+      "full_orders": 22,
+      "free_original": 5,
+      "stats": {
+        "incumbents": 5,
+        "pool_patterns": 1682,
+        "pool_full": false,
+        "elapsed_seconds": 0.973,
+        "profile": "standard",
+        "seed": 29,
+        "workers": 1,
+        "fixed_work": false,
+        "time_limit_seconds": 20.0,
+        "minimum_free_remnants": 5,
+        "interim": true,
+        "unconstrained_best_area_mm2": 5365800,
+        "unconstrained_best_free_original": 4,
+        "five_free_area_loss_mm2": 0
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1733178000431508,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.175574199995026,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1779987000627443,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1805254000937566,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1836275000823662,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1855668000644073,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1879987000720575,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1904788000974804,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1932138000847772,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1957884000148624,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.1984463999979198,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.2004262000555173,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.2029203000711277,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.20504210004583,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.2072836000006646,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.2094802000792697,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.212454600026831,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.2146584000438452,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.2177274000132456,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.2207425000378862,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.224374300101772,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.2281668999930844,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.2317490000277758,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 1.2340148000512272,
+      "stage": "pattern_pool",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 14.961542000062764,
+      "stage": "column_generation",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240,
+        "pool_after_fills": 2757,
+        "milp_rounds": 1
+      }
+    },
+    {
+      "event": "phase",
+      "elapsed": 20.02509870007634,
+      "stage": "column_generation",
+      "stats": {
+        "incumbents": 5,
+        "greedy_runs": 240,
+        "pool_after_fills": 2757,
+        "milp_rounds": 2,
+        "lp_bound_pool_mm2": 5365799.999999997,
+        "columns_added": 0
+      }
+    }
+  ]
+}
