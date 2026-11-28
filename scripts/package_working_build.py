@@ -45,6 +45,11 @@ def main():
         assert check.testzip() is None and len(check.namelist()) == 7
         for name in files:
             assert check.read(Path(name).name) == (ROOT / "inputs/PACK_for_teams" / name).read_bytes()
+    registry = target / "Реестр покупателей"
+    registry.mkdir()
+    for source_name, shipped_name in (("buyers.platform.csv", "Организации.csv"),
+                                       ("evidence.platform.json", "Источники.json")):
+        shutil.copy2(ROOT / "data/buyers" / source_name, registry / shipped_name)
     (target / "Краткая справка.txt").write_text(
         "GlassFlow · команда Vtiposhniki\n\n"
         "1. Распакуйте всю папку и откройте GlassFlow.exe. Дождитесь открытия браузера.\n"
@@ -57,6 +62,8 @@ def main():
         "Неполный расчёт не считается готовым. Свободный диалог ограничен; доступна форма расчёта по каталогу.\n"
         "Ключей ИИ в поставке нет, денежная оплата автоматически не включается.\n"
         "Для своих данных используйте импорт. Учебный комплект — исходные данные организаторов.\n"
+        "Для конкурсных карточек: Продажа остатков → Загрузить реестр и подтверждающие источники.\n"
+        "Выберите Организации.csv и Источники.json из папки «Реестр покупателей», нажмите Проверить и импортировать.\n"
         "Не переносите один EXE отдельно: рядом нужна вся папка _internal.\n"
         "Резервные копии и завершение работы: Настройки → Система.\n"
         "Проверка первым сотрудником и десять пар трудозамеров: файл «Проверка сокомандником.md».\n"
@@ -70,6 +77,7 @@ def main():
     guide = guide.replace("папку GlassFlow-next-92beb00-r2.", f"папку {target.name}.")
     (target / "НАЧАТЬ ЗДЕСЬ.txt").write_text(guide, encoding="utf-8-sig")
     (target / "FIRST_RUN_SIMPLE_RU.txt").write_text(guide, encoding="utf-8-sig")
+    shutil.copy2(ROOT / "docs/release/MORNING_RUN_V3_RU.md", target / "Утренний конкурсный прогон.md")
     errors = scan(target)
     if errors:
         raise ValueError("\n".join(errors))

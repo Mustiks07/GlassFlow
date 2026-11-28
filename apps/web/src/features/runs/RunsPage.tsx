@@ -65,8 +65,8 @@ function Runs({ dataset }: { dataset: Dataset }) {
   const [modules, setModules] = useState<RunModule[]>(MODULES.map(module => module.id));
   const [jobId, setJobId] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
-  const [budget, setBudget] = useState(180);
-  const [exportReserve, setExportReserve] = useState(30);
+  const [budget, setBudget] = useState(900);
+  const [exportReserve, setExportReserve] = useState(60);
   const [runKey, setRunKey] = useState(newIdempotencyKey);
   const [aiProfile, setAiProfile] = useState<'direct' | 'judge_gateway' | 'local_limited'>('local_limited');
   const [solverProfile, setSolverProfile] = useState<'quick' | 'extended'>('extended');
