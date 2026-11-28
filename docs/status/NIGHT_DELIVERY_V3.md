@@ -51,3 +51,51 @@ First broad new boundary run caught a prototype offset1 UTF16 alignment defect; 
 134PASS (98new signature/encoding/boundary/Unicode/long-separator/symbol tests +36prior release regressions). Ruff for helper/new tests PASS. No full suite/build/benchmark was run. Runtime API scan integration regressions owned by root must be repeated after cherry-pick.
 
 Read-only same historical1427-file frozen tree: baseline139.640s; final13.016s (10.728x). EXACT ordered114findings identical (102localpaths+12migrationpycache); same EXE SHA3970e6a2ff03bf30e73fbc31266f16e5618d9d1639319b3fe53831efac7b822e; raw bytes unchanged. Intermediate prototype14.188s retained separately; final report originalworkspace output/night-integration-2026-11-29/historical-scanner-performance-final-v3.json. This is scanner equivalence/performance evidence, not native/product acceptance. Existing vendor paths still fail strict guards; no exemptions were added. Source helper changes runtime digest; final candidate needs rebuild/appropriate accepted runs/native checks after integration.
+
+## Final materials support — waiting for real new OPEN series
+
+Root candidate currently announced as runtime5ba00d2; no new OPEN run/series was supplied to this subtask. Production/runtime/README were not edited. No services, heavy solve or network request was started; no PDF/final material was replaced.
+
+Assumptions reviewed read-only at root: docs/economics/NIGHT_V3_SCENARIO_ASSUMPTIONS.json, SHA2560f569ccb833637519db54b5dae85f4d7b4a56981f553ae9aefe6c03dd02f3ba8. Earlier past-tense “реализовано50%” was reported to root; current wording starts “Гипотеза”. Fraction0.5 means half of the IMPROVEMENT over a comparable real OPEN baseline, not half of all material and not observed demand/profit. Sensitivity0–100% must keep the negative low scenario visible. assumed_saved_seconds=null; labor_capacity_value_tg must remain null and labor_status=not_included. hourly_rate/monthly_operations0 are inactive placeholders, not measured zeros.50,000implementation and5,000monthlysupport are explicit budget hypotheses, not KSM invoices or measured work. AI/hosting0 belongs to the stated local/no-external-call scenario; actual provider configuration must be checked before asserting that description.
+
+Optional helper (ignored local file, not production):
+
+C:/Users/User/Documents/ChatGPT/GlassFlow-night-delivery/.qa/helpers/prepare_night_materials.py
+
+--repo ROOT --series ACTUAL_OPEN_SERIES_DIRECTORY --output NEW_DIRECTORY [--assumptions ROOT/docs/economics/NIGHT_V3_SCENARIO_ASSUMPTIONS.json] [--contest-export ACTUAL_REHEARSAL_DOWNLOADS]
+
+Reads only actual passed series/accepted downloaded bytes, validates exact runtime/plan refs and current DTO, writes projection-request.json, release-descriptor.json and materials-preflight.json into a NEW directory. No API call or projection creation. examples_source=open. Optional --public-facts ACTUAL_OPEN_FACTS --projection ACTUAL_API_PROJECTION_OR_REPORT_EVIDENCE [--contest-public-facts ACTUAL_CONTEST_FACTS] also emits report-evidence-input.json after canonical for_manifest/identity checks. Requires genuine examples-readable-evidence.json. CONTEST helper role is rehearsal only; it never creates official provenance. No keys/config secrets are read or exported.
+
+Verification: helper --help PASS; read-only preflight and full-evidence reconstruction on recorded92series PASS with new local output, explicitly historical/nonacceptance. Ruff helper PASS. Existing series/PDF/export bytes remained untouched; no newly claimed native result.
+
+Exact commands once root has ACTUAL NEW series and its matching DB/EXE (run from integrated root; all paths below must be assigned to real inputs/new outputs):
+
+1. Offline request/descriptor preflight, safe before starting services:
+
+`uv run python C:/Users/User/Documents/ChatGPT/GlassFlow-night-delivery/.qa/helpers/prepare_night_materials.py --repo . --series $nightSeries --output $nightPrepared --assumptions docs/economics/NIGHT_V3_SCENARIO_ASSUMPTIONS.json`
+
+Add --contest-export $nightContest only for actual accepted rehearsal bytes. This does not render/attest final PDFs.
+
+2. Current canonical series→API projection→economics/examples builder (root executes after runtime/series freeze, with the exact series database and unused port):
+
+`uv run python scripts/prepare_next_stage_reports.py --exe $nightExe --data $nightData --series $nightSeries --output $nightReports --font C:/Windows/Fonts/arial.ttf --port 20163 --assumptions docs/economics/NIGHT_V3_SCENARIO_ASSUMPTIONS.json`
+
+This existing tool starts/stops the exact EXE and writes new series/final-report-input.json, series/public-facts.json and series/examples-readable-evidence.json, refusing existing output/evidence. Do not run against another DB or an already-final protected series. It uses selected OPEN manifest for BOTH economics and examples; keep descriptor examples_source=open. With the current build_reports.py, --only all expects projection bound to evidence.manifest, so substituting a CONTEST examples manifest would fail the OPEN projection guard. A separate render/composition would be needed for contest examples; no production change proposed.
+
+3. If actual facts/projection have already been exported, the read-only helper can assemble evidence and the ordinary builder renders from it into a NEW report directory:
+
+`uv run python C:/Users/User/Documents/ChatGPT/GlassFlow-night-delivery/.qa/helpers/prepare_night_materials.py --repo . --series $nightSeries --output $nightPreparedWithEvidence --public-facts $nightOpenFacts --projection $nightProjectionEvidence --assumptions docs/economics/NIGHT_V3_SCENARIO_ASSUMPTIONS.json`
+
+For dual rehearsal add --contest-export $nightContest --contest-public-facts $nightContestFacts. Then:
+
+`uv run python scripts/build_reports.py --evidence $nightPreparedWithEvidence/report-evidence-input.json --output $nightReportsNew --font C:/Windows/Fonts/arial.ttf --only all`
+
+After rendering, inspect actual PDF page images/cyrillic/figures/layout, economics exactly1page, examples>=3eachcutting/assistant/reminders/quality, plus exact PDF hashes and declared sources. Only after actual visual review record report-build.json visual_review=passed; don't pre-attest via helper. README must contain separate checked OPEN and CONTEST facts blocks if CONTEST exists. Helper does not edit README.
+
+4. New shipping output only:
+
+`uv run python scripts/assemble_release.py --descriptor $nightPrepared/release-descriptor.json --open-export $nightSeries/selected/downloaded --reports $nightReports --readme $nightReviewedReadme --output $nightRelease --team Vtiposhniki --windows-bundle $nightExactWindowsDirectory`
+
+For real rehearsal add --export $nightContest and use descriptor prepared with that contest. report-evidence must include actual contest_public_facts as well as OPEN public_facts. Before official provenance closed_run stays empty; rehearsal outputs go rehearsal_run, current root buyers come from CONTEST. Windows/code digest must match accepted runtime; reports visual review and strict final tree scan remain mandatory. Official receipt/Drivecreation/portal/guestacceptance are not performed here.
+
+Next exact step: receive actual new passed series directory, exact runtime build stamp/EXE directory, series DB and accepted rehearsal snapshot if available; read-only validate those pins, then prepare only NEW reviewable materials under root's coordination.
