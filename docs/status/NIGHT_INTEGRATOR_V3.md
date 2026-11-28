@@ -117,3 +117,42 @@ boundary исправлены по свежим регрессиям; полны
 гипотезы. Это не реальный труд, рыночная котировка или смета KSM. Прежние финальные
 материалы не изменены. Четыре PNG-слайда готовы целиком imagegen, числа ожидают
 финального OPEN. Matrix183строкиDRAFT (142core+32U/N/D+9rubric), ещё не приёмка.
+
+## Ранний проверенный EXE и первый ночной live
+
+Ранний frozen runtime b2df5f1: PyInstaller133.64s, source/assets зафиксированы в
+_internal/glassflow/build-info.json. EXE SHA256
+8833291f04b164eca2537d7cf7af4feb68da7dcd90ba96b81aa069e11a1778a8.
+Полная копия сохранена отдельно output/night-native-first-b2df5f1 до будущей пересборки.
+Strict scan:0findings; native child: SciPy2/ORtoolsOPTIMAL2. smoke_frozen именно
+этогоEXE: actualC2/C3/order/basket/U06/economics, persistence и backup/restorePASS
+на машине сборки (не cleanWindows/не человеческая приёмка). Raw .qa/night-checks/
+first-native-*.json/log. Все code filenames в PYZ/base_library проверены отдельным
+packaging/check_code_filenames.py. Проверка окончательного EXE после изменений
+повторяется, ранний smoke не переносится автоматически.
+
+T59: native PE-диагностика нормализуется только в отдельных stagedкопиях86точных
+unsigned upstreamfiles с input/outputSHA, контролем relocation/длины/executable
+sections/checksum. Старые поставки и installedwheels не меняются. Миграции .py only,
+bytecode не пишется в frozen runtime. Никакого wholebinary whitelist. Общий scanner
+с теми же114historicalfindings ускорен139.640→13.016s;134focusedPASS. Это диагностика
+старой поставки, её отсутствие проблем не утверждается. Новая ранняя поставка0.
+
+Первый ночной Terra live реально выполнен на690семантике:37cases/43turns,82success
+provider calls,37/37effectively correct,37llm_tools turns/6fallbackturns;
+31/37полностьюmodelcases=83.78%,FAIL<95. Скрытыхunsupportedshown0, paidfalse,
+cache0; p50 9906ms/p95 14234ms includesqueue/среду сборки. Кумулятивнаявыданнаяквота
+226270 из cap1000000. Provider был доступен; причина не отсутствие ключа.
+Raw .qa/night-terra-live-01; токен никогда не сохранялся в файлы/репозиторий.
+Доказанный falsepositive: price-word+8мм ошибочно unboundcommercial при правильном
+сообщении об отсутствующейставке. C3готовит genericboundedrepair с прежнимverifier,
+с сохранением rejectedsubmitвtrace; никаких новыхliveвызовов им не производится.
+Следующий реальныйцикл должен продолжить prior-debit226270, не сбрасывать cap.
+LiveAI не объявлен принятым, эффективный гибрид отделён от модели.
+
+Семантическийfrozen690:513PASS/3штатныхSKIP, включая9budgettests; локальные
+extended96/96 иholdout36/36,0unsupported. Rootdeliverycurrent52PASS.
+Judgereadonlyнашёл возможную потерюUIссылкиrun при чистомlocalStorage/новомпорте;
+product повторяетнастоящимбраузером иисправитserverdiscovery приподтверждении.
+Independent sealed gold пока не выполнен. ФинальныеOPEN/новаяrehearsal/PDF/Drive
+и mainpush ещёвпереди. Общаярабочая/полнаяконкурснаяприёмкиразделены.
