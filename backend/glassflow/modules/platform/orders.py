@@ -135,7 +135,11 @@ def recheck(session, sheet, services, correlation):
         ]
         # Compare the saved authoritative snapshot too: older sheets hashed live
         # alternatives, but their selected quote and piece remain valid evidence.
-        if authoritative_facts(current) != authoritative_facts(sheet.facts):
+        saved_hashes = {canonical_hash(authoritative_facts(sheet.facts)),
+                        canonical_hash(sheet.facts.model_dump(mode='json'))}
+        if sheet.facts_hash not in saved_hashes:
+            reason = 'Сохранённые факты заказа не совпадают с их контрольной суммой.'
+        elif authoritative_facts(current) != authoritative_facts(sheet.facts):
             reason = "Изменились расчет, прайс, соответствие материала или складской источник."
         if sheet.reservation and sheet.reservation.state == "active":
             reservation = source(services).reservation(session, sheet.dataset_id,

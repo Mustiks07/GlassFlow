@@ -70,6 +70,56 @@ def rank(session, dataset_id, policy="reference"):
     return rank_rows([r.data for r in records(session, dataset_id, "applications")], policy)
 
 
+def rank_subject(session, body):
+    from glassflow.contracts.crm import SubjectApplication, SubjectRanking
+    from glassflow.core.domain_sources import intelligence, quote_facts
+    from glassflow.modules.intelligence.catalog.text import normalize
+
+    quote, _, _ = quote_facts(session, body.dataset_id, body.quote_id)
+    if quote.revision != body.quote_revision:
+        raise AppError(409, "QUOTE_SOURCE_CHANGED", "Выберите текущую сохранённую версию расчёта.")
+    catalog = intelligence(session).catalog_for(body.dataset_id)
+    product = catalog.kb.product(quote.catalog_product_id)
+    material = next((r.data for r in records(session, body.dataset_id, "materials")
+                     if r.public_id == quote.material_id), None)
+    group, basis = None, "В истории нет подтверждённого соответствия товарной группе."
+    if material:
+        name = normalize(material["название"])
+        if material["закалённое"] == "1":
+            group = "Калёное"
+        elif "зеркал" in name:
+            group = "Зеркала"
+        elif "рифлен" in name:
+            group = "Рифлёное"
+        elif "стекло" in name:
+            group = "Стекло"
+        basis = f"Подтверждённое соответствие расчёта материалу: {material['название']} → {group or 'группа не определена'}."
+    elif product:
+        families = set(product.attributes.get('families', '').split(','))
+        if product.is_hardware:
+            group = 'Фурнитура'
+        elif len(families) == 1:
+            group = {'mirror': 'Зеркала', 'tempered': 'Калёное', 'patterned': 'Рифлёное'}.get(next(iter(families)))
+        if group:
+            basis = f"Вид и признаки товара в действующей базе знаний: {product.name} → {group}. Складское соответствие отдельно не подтверждено."
+    # Filter the original history before ranking; contest top25 is a separate operation.
+    matching = [r.data for r in records(session, body.dataset_id, "applications")
+                if group is not None and normalize(r.data["группа_товара"]) == normalize(group)]
+    ranked = []
+    grouped = defaultdict(list)
+    for index, row in enumerate(sorted(matching, key=baseline_key)[:body.limit]):
+        grouped[row['client_id']].append(row['app_id'])
+        ranked.append(SubjectApplication(app_id=row['app_id'], source_app_id=row['app_id'],
+            client_id=row['client_id'], product_group=row['группа_товара'], priority=float(len(matching) - index),
+            reasons=[f"Историческая заявка {row['app_id']}: {row['группа_товара']}",
+                f"Прошлых заявок: {row['прошлых_заявок']}; дней с контакта: {row['дней_с_последнего_контакта']}",
+                "Предполагаемый интерес; размеры, текущая потребность и согласие неизвестны."]))
+    return SubjectRanking(rows=ranked, unique_client_count=len(grouped), policy='subject-reference',
+        policy_version='subject-reference-v1', grouped_clients=dict(grouped), quote_id=quote.quote_id,
+        quote_revision=quote.revision, product_group=group, group_basis=basis,
+        no_evidence_reason=None if ranked else 'Подходящих прошлых заявок по подтверждённой группе нет. Можно отдельно открыть общий приоритет.')
+
+
 def metrics(session, dataset_id, filters):
     return metrics_from_records(records(session, dataset_id, "applications"), filters)
 
@@ -190,9 +240,10 @@ def create_reminder(session, body, services, correlation):
         select(ObjectRow).where(ObjectRow.dataset_id == body.dataset_id, ObjectRow.kind == "reminder")
     )
     for row in active:
-        if row.data["unique"] == unique and row.data["state"] not in {"done", "cancelled"}:
+        if row.data["unique"] == unique and row.data["state"] not in {"done", "cancelled", "stale"}:
             refresh_reminder(session, row, services, correlation)
-            return reminder_dto(row)
+            if row.data["state"] != "stale":
+                return reminder_dto(row)
     data = body.model_dump()
     data.update(
         state="draft",

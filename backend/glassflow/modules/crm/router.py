@@ -9,7 +9,10 @@ from glassflow.contracts.crm import (
     Reminder,
     ReminderRequest,
     ReminderUpdate,
+    SubjectRanking,
+    SubjectRankRequest,
 )
+from glassflow.contracts.intelligence import Quote
 from glassflow.contracts.platform import VersionAction
 from glassflow.core.errors import AppError
 from glassflow.core.models import ObjectRow
@@ -24,6 +27,30 @@ router = APIRouter(tags=["crm"], responses={404: {"model": ApiError}, 409: {"mod
 def rank_applications(body: RankRequest, request: Request):
     with request.app.state.session_factory() as session:
         return service.rank(session, body.dataset_id, body.policy)
+
+
+@router.post("/crm/subject-rank", response_model=SubjectRanking)
+def rank_subject(body: SubjectRankRequest, request: Request):
+    with request.app.state.session_factory() as session:
+        return service.rank_subject(session, body)
+
+
+@router.get("/crm/subject-quotes", response_model=list[Quote])
+def subject_quotes(dataset_id: str, request: Request):
+    from glassflow.core.domain_sources import intelligence
+    from glassflow.modules.intelligence.models import QuoteRevisionRow
+
+    with request.app.state.session_factory() as session:
+        dataset(session, dataset_id)
+        source = intelligence(session)
+        current_kb = source.catalog_for(dataset_id).kb.version
+        rows = session.scalars(select(QuoteRevisionRow).where(QuoteRevisionRow.dataset_id == dataset_id)
+            .order_by(QuoteRevisionRow.created_at.desc(), QuoteRevisionRow.revision.desc()))
+        latest = {}
+        for row in rows:
+            if row.quote_id not in latest or row.revision > latest[row.quote_id].revision:
+                latest[row.quote_id] = row
+        return [source._view(row, current_kb) for row in list(latest.values())[:100]]
 
 
 @router.get("/crm/applications")

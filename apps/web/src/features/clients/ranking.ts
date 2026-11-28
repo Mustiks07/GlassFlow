@@ -2,10 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../../api/context';
 import type { RankedApplication, Ranking } from '../../api/types';
 
-export function useRanking(datasetId: string, policy: 'reference' | 'validated_model' = 'reference') {
+export function useRanking(datasetId: string, policy: 'reference' | 'validated_model' = 'reference', enabled = true) {
   const { api } = useApi();
   return useQuery({
     queryKey: ['ranking', datasetId, policy],
+    enabled,
     queryFn: () => api.rank({ dataset_id: datasetId, policy }),
     staleTime: 60_000,
   });

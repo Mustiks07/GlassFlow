@@ -1,9 +1,12 @@
 """Production HTTP regressions for independent alternatives and reminder isolation."""
 
+import csv
+import io
 import json
 from pathlib import Path
 
 import pytest
+from conftest import import_dataset
 from fastapi.testclient import TestClient
 from integration.test_runtime import action, complete_use, order, post, quote
 
@@ -65,3 +68,64 @@ def test_quote_conflict_invalidates_one_reminder_once_and_does_not_hide_queue(pr
         dict(dataset_id=d, expected_version=good['version']))['state'] == 'scheduled'
     assert post(client, f"/crm/reminders/{stale['reminder_id']}/cancel",
         dict(dataset_id=d, expected_version=changed['version']))['state'] == 'cancelled'
+
+
+def test_subject_recommendations_cite_matching_history_without_changing_contest_picks(production):
+    client, d = production
+    before = post(client, '/crm/rank', {'dataset_id': d})
+    applications = []
+    for offset in range(0, 700, 200):
+        applications.extend(client.get('/api/v1/crm/applications', params={'dataset_id': d, 'offset': offset, 'limit': 200}).json()['rows'])
+    indexed = {r['app_id']: r for r in applications}
+    group_ids = []
+    for product, expected in [('steklo-6-prozrachnoe', 'стекло'), ('zerkalo-4-list-2750', 'зеркала')]:
+        q, _ = quote(client, d, catalog_product_id=product, processing={'kind': 'none'})
+        recommended = post(client, '/crm/subject-rank', dict(dataset_id=d, quote_id=q['quote_id'], quote_revision=q['revision']))
+        assert recommended['product_group'].casefold() == expected
+        assert recommended['rows'] and recommended['observed_precision'] is None
+        ids = {r['source_app_id'] for r in recommended['rows']}
+        assert all(indexed[r['source_app_id']]['client_id'] == r['client_id'] and indexed[r['source_app_id']]['группа_товара'] == expected for r in recommended['rows'])
+        group_ids.append(ids)
+    assert not group_ids[0] & group_ids[1]
+    unsupported, _ = quote(client, d, catalog_product_id='lakobel', processing={'kind': 'none'})
+    no_evidence = post(client, '/crm/subject-rank', dict(dataset_id=d, quote_id=unsupported['quote_id'], quote_revision=unsupported['revision']))
+    assert no_evidence['rows'] == [] and no_evidence['product_group'] is None
+    assert no_evidence['no_evidence_reason']
+    assert post(client, '/crm/rank', {'dataset_id': d}) == before
+    saved = client.get('/api/v1/crm/subject-quotes', params={'dataset_id': d}).json()
+    assert {q['catalog_product_id'] for q in saved} >= {'steklo-6-prozrachnoe', 'zerkalo-4-list-2750'}
+
+
+def test_subject_binding_uses_current_sources_after_names_and_ids_change(tmp_path, uploads):
+    renamed = []
+    for name, payload in uploads:
+        if name.endswith('.json'):
+            kb = json.loads(payload)
+            product = next(row for row in kb['товары'] if row['id'] == 'steklo-6-prozrachnoe')
+            product.update(id='renamed-catalog-6', название='Стекло прозрачное 6 мм проверочное')
+            payload = json.dumps(kb, ensure_ascii=False).encode()
+        elif name in {'materials.csv', 'stock_open.csv', 'orders_open.csv', 'applications_open.csv'}:
+            reader = csv.DictReader(io.StringIO(payload.decode('utf-8-sig')))
+            fields, rows = reader.fieldnames, list(reader)
+            for row in rows:
+                if row.get('material_id') == 'clear-6':
+                    row['material_id'] = 'renamed-material-6'
+                    if 'название' in row:
+                        row['название'] = 'Стекло прозрачное 6 мм проверочное'
+                if 'app_id' in row:
+                    row['app_id'], row['client_id'] = 'RENAMED-' + row['app_id'], 'RENAMED-' + row['client_id']
+            stream = io.StringIO(newline='')
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+            payload = stream.getvalue().encode()
+        renamed.append((name, payload))
+    with TestClient(create_app(tmp_path, testing=True)) as client:
+        client.get('/api/v1/session')
+        source = import_dataset(client, renamed)
+        d = post(client, f"/datasets/{source['dataset_id']}/working-copy", {})['dataset_id']
+        q, _ = quote(client, d, catalog_product_id='renamed-catalog-6')
+        assert q['material_id'] == 'renamed-material-6'
+        result = post(client, '/crm/subject-rank', dict(dataset_id=d, quote_id=q['quote_id'], quote_revision=q['revision']))
+        assert result['rows'] and result['product_group'] == 'Стекло'
+        assert all(r['source_app_id'].startswith('RENAMED-') and r['client_id'].startswith('RENAMED-') for r in result['rows'])

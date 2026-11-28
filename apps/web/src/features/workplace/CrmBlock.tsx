@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import type { Dataset, Quote } from '../../api/types';
+import { useQuery } from '@tanstack/react-query';
+import { useApi } from '../../api/context';
+import type { Dataset, Quote, Ranking } from '../../api/types';
 import { useAppStore, useReminderDraft } from '../../state/store';
-import { Details, EmptyState, ErrorState, LoadingState, Panel } from '../../ui/kit';
+import { Button, Details, EmptyState, ErrorState, LoadingState, Panel } from '../../ui/kit';
 import { ReminderEditor } from '../clients/ReminderEditor';
 import { groupByClient, useRanking } from '../clients/ranking';
 import { href } from '../../state/router';
@@ -12,7 +14,14 @@ import { href } from '../../state/router';
  * The manager explicitly chooses the recipient; the quote's customer is not changed.
  */
 export function CrmBlock({ dataset, quote }: { dataset: Dataset; quote: Quote | null }) {
-  const ranking = useRanking(dataset.dataset_id);
+  const { client } = useApi();
+  const [general, setGeneral] = useState(false);
+  const globalRanking = useRanking(dataset.dataset_id, 'reference', general);
+  const subjectRanking = useQuery({ queryKey: ['subject-ranking', dataset.dataset_id, quote?.quote_id, quote?.revision],
+    enabled: Boolean(quote && !general), staleTime: 0,
+    queryFn: () => client.post<Ranking & { product_group: string | null; group_basis: string; no_evidence_reason: string | null }>('/crm/subject-rank',
+      { dataset_id: dataset.dataset_id, quote_id: quote!.quote_id, quote_revision: quote!.revision }) });
+  const ranking = general ? globalRanking : subjectRanking;
   const draft = useReminderDraft(dataset.dataset_id);
   const update = useAppStore(state => state.updateReminderDraft);
   const [showAll, setShowAll] = useState(false);
@@ -22,14 +31,18 @@ export function CrmBlock({ dataset, quote }: { dataset: Dataset; quote: Quote | 
 
   return (
     <Panel
-      title="Следующее действие: CRM"
-      subtitle="Возможные адресаты по серверному приоритету. Совпадение по товарной группе — интерес, а не доказанная потребность."
+      title="Кому показать этот расчёт"
+      subtitle="Прошлые обращения по товарной группе расчёта. Потребность и размеры нужно уточнить у адресата."
       actions={
         <a className="link-btn" href={href('clients')}>
           Вся очередь
         </a>
       }
     >
+      {!quote && !general && <p>Сначала сохраните расчёт. Появятся адресаты с историей именно по его товарной группе.</p>}
+      {!general && subjectRanking.data && <p className="small">{subjectRanking.data.group_basis}{subjectRanking.data.no_evidence_reason && ` ${subjectRanking.data.no_evidence_reason}`}</p>}
+      <Button variant="ghost" onClick={() => setGeneral(value => !value)}>{general ? 'Вернуться к адресатам этого расчёта' : 'Отдельно открыть общий приоритет клиентов'}</Button>
+      {general && <p className="small text-warn">Общий приоритет повторного обращения. Соответствие этому расчёту не подтверждено.</p>}
       {ranking.isLoading && <LoadingState label="Получаем очередь клиентов…" />}
       {ranking.isError && <ErrorState error={ranking.error} onRetry={() => ranking.refetch()} context="CRM" />}
       {ranking.data && groups.length === 0 && <EmptyState title="Очередь пуста" />}

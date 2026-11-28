@@ -4,10 +4,10 @@ import { useState } from 'react';
 import { newIdempotencyKey } from '../../api/client';
 import { useApi } from '../../api/context';
 import { asApiError } from '../../api/errors';
-import type { Dataset, Reminder } from '../../api/types';
-import { formatDateTime } from '../../lib/format';
+import type { Dataset, Quote, Reminder } from '../../api/types';
+import { formatDateTime, formatDims } from '../../lib/format';
 import { useAppStore, useReminderDraft, type ReminderDraft } from '../../state/store';
-import { Button, ConfirmDialog, Details, ErrorState, Field, StatusBadge, type Tone } from '../../ui/kit';
+import { Button, ConfirmDialog, Details, ErrorState, Field, SideDialog, StatusBadge, type Tone } from '../../ui/kit';
 import { humanText } from '../../ui/human';
 
 export const REMINDER_STATE: Record<Reminder['state'], { label: string; tone: Tone }> = {
@@ -48,13 +48,26 @@ export function ReminderEditor({
   presetSubject?: { type: ReminderDraft['subjectType']; ref: string; version: number | null } | null;
   onCreated?: (reminder: Reminder) => void;
 }) {
-  const { api } = useApi();
+  const { api, client } = useApi();
   const queryClient = useQueryClient();
   const draft = useReminderDraft(dataset.dataset_id);
   const update = useAppStore(state => state.updateReminderDraft);
   const [createKey, setCreateKey] = useState(newIdempotencyKey);
   const [touched, setTouched] = useState(false);
   const patch = (value: Partial<ReminderDraft>) => update(dataset.dataset_id, value);
+  const savedQuotes = useQuery({ queryKey: ['reminder-subject-quotes', dataset.dataset_id],
+    enabled: draft.subjectType !== 'interest', staleTime: 0,
+    queryFn: () => client.get<Quote[]>('/crm/subject-quotes', { query: { dataset_id: dataset.dataset_id } }) });
+  const quoteId = draft.subjectType === 'quote_example' ? draft.subjectRef : draft.compatibilityRef;
+  const selectedQuote = savedQuotes.data?.find(q => q.quote_id === quoteId);
+  const matched = useQuery({ queryKey: ['reminder-candidates', dataset.dataset_id, quoteId, selectedQuote?.revision],
+    enabled: draft.subjectType === 'specific_remnant' && Boolean(selectedQuote?.material_id && selectedQuote.dimensions && !selectedQuote.stale),
+    staleTime: 0,
+    queryFn: () => api.findCandidates({ dataset_id: dataset.dataset_id, material_id: selectedQuote!.material_id!,
+      dimensions: selectedQuote!.dimensions!, quantity: selectedQuote!.quantity ?? 1, inventory_mode: 'free_whole_remnants' }) });
+  const pieces = [...new Map((matched.data?.candidates ?? []).filter(candidate =>
+    (selectedQuote?.quantity ?? 1) === 1 || (matched.data?.candidates.filter(c => c.remnant_id === candidate.remnant_id).length ?? 0) >= (selectedQuote?.quantity ?? 1)
+  ).map(c => [c.remnant_id, c])).values()];
 
   const reminders = useQuery({
     queryKey: ['reminders', dataset.dataset_id],
@@ -70,6 +83,8 @@ export function ReminderEditor({
   if (!draft.dueAt) errors.due = 'Срок вводит менеджер (учебный день_года не превращается в дату)';
   if (draft.subjectType !== 'interest' && !draft.subjectRef.trim()) errors.subject = 'Укажите номер расчета или куска';
   if (draft.subjectType === 'interest' && !draft.subjectRef.trim()) errors.subject = 'Укажите товарную группу';
+  if (draft.subjectType !== 'interest' && (!selectedQuote || selectedQuote.stale || ['cancelled', 'superseded'].includes(selectedQuote.status))) errors.compatibility = 'Выберите актуальный сохранённый расчёт';
+  if (draft.subjectType === 'specific_remnant' && (!draft.compatibilityRef || !draft.compatibilityVersion || !pieces.some(p => p.remnant_id === draft.subjectRef && String(p.remnant_version) === draft.subjectVersion))) errors.subject = 'Выберите свободный кусок из актуального подбора';
 
   const create = useMutation({
     mutationFn: () =>
@@ -81,6 +96,8 @@ export function ReminderEditor({
           subject_type: draft.subjectType,
           subject_ref: draft.subjectRef.trim() || null,
           subject_version: draft.subjectVersion ? Number(draft.subjectVersion) : null,
+          compatibility_ref: draft.subjectType === 'specific_remnant' ? draft.compatibilityRef : null,
+          compatibility_version: draft.subjectType === 'specific_remnant' ? Number(draft.compatibilityVersion) : null,
           due_at: localToIso(draft.dueAt),
           owner: draft.owner.trim(),
           text: draft.text,
@@ -92,8 +109,12 @@ export function ReminderEditor({
       setCreateKey(newIdempotencyKey());
       setTouched(false);
       // Keep the chosen recipient and basis so the manager sees the result in context; clear only the subject.
-      patch({ subjectRef: '', subjectVersion: '', text: '' });
+      patch({ subjectRef: '', subjectVersion: '', compatibilityRef: '', compatibilityVersion: '', text: '' });
       onCreated?.(reminder);
+    },
+    onError: () => {
+      queryClient.invalidateQueries({ queryKey: ['reminder-candidates', dataset.dataset_id] });
+      queryClient.invalidateQueries({ queryKey: ['reminder-subject-quotes', dataset.dataset_id] });
     },
   });
   const show = (name: string) => (touched ? errors[name] : undefined);
@@ -153,7 +174,10 @@ export function ReminderEditor({
               onChange={event => {
                 const type = event.target.value as ReminderDraft['subjectType'];
                 const preset = presetSubject && presetSubject.type === type ? presetSubject : null;
-                patch({ subjectType: type, subjectRef: preset?.ref ?? '', subjectVersion: preset?.version?.toString() ?? '' });
+                patch({ subjectType: type, subjectRef: preset?.ref ?? '', subjectVersion: preset?.version?.toString() ?? '',
+                  ...(type === 'specific_remnant' && presetSubject?.type === 'quote_example' ? {
+                    compatibilityRef: presetSubject.ref, compatibilityVersion: String(presetSubject.version ?? '')
+                  } : {}) });
               }}
             >
               {Object.entries(SUBJECT_LABEL).map(([value, label]) => (
@@ -164,29 +188,34 @@ export function ReminderEditor({
             </select>
           )}
         </Field>
-        <Field
-          label={draft.subjectType === 'interest' ? 'Товарная группа' : draft.subjectType === 'quote_example' ? 'Номер расчета-примера' : 'Номер свободного куска'}
+        {draft.subjectType === 'interest' && <Field
+          label="Товарная группа"
           required
-          hint={
-            draft.subjectType === 'quote_example'
-              ? 'Пример отделен от заказа адресата; цена предварительная'
-              : draft.subjectType === 'specific_remnant'
-                ? 'Актуальность куска проверяется при создании, открытии и подтверждении'
-                : 'Без обещания конкретного куска'
-          }
+          hint="Без обещания конкретного куска"
           error={show('subject') ?? server('subject_ref')}
         >
           {props => <input {...props} value={draft.subjectRef} onChange={event => patch({ subjectRef: event.target.value })} />}
-        </Field>
+        </Field>}
+        {draft.subjectType !== 'interest' && <Field label={draft.subjectType === 'specific_remnant' ? 'Сохранённый расчёт для проверки совместимости' : 'Сохранённый расчёт-пример'} required error={show('compatibility')}>
+          {props => <select {...props} value={quoteId ?? ''} onChange={event => {
+            const selected = savedQuotes.data?.find(q => q.quote_id === event.target.value);
+            patch(draft.subjectType === 'quote_example' ? { subjectRef: selected?.quote_id ?? '', subjectVersion: selected ? String(selected.revision) : '' } :
+              { compatibilityRef: selected?.quote_id ?? '', compatibilityVersion: selected ? String(selected.revision) : '', subjectRef: '', subjectVersion: '' });
+          }}><option value="">Выберите сохранённый расчёт</option>{savedQuotes.data?.map((q, index) => <option key={q.quote_id} value={q.quote_id} disabled={q.stale || ['cancelled', 'superseded'].includes(q.status)}>{index + 1}. {q.product_name ?? 'Расчёт'}{q.dimensions ? ` · ${formatDims(q.dimensions)}` : ''} · {q.quantity ?? '?'} шт · рев. {q.revision}{q.stale ? ' · устарел' : ''}</option>)}</select>}
+        </Field>}
+        {draft.subjectType === 'specific_remnant' && <Field label="Свободный совместимый кусок" required error={show('subject')} hint="Проверяется весь выбранный расчёт; резерв этим действием не создаётся.">
+          {props => <select {...props} value={draft.subjectRef} disabled={!selectedQuote || matched.isFetching} onChange={event => {
+            const piece = pieces.find(p => p.remnant_id === event.target.value);
+            patch({ subjectRef: piece?.remnant_id ?? '', subjectVersion: piece ? String(piece.remnant_version) : '' });
+          }}><option value="">{matched.isFetching ? 'Проверяем склад…' : 'Выберите подходящий свободный кусок'}</option>{pieces.map(p => <option key={p.remnant_id} value={p.remnant_id}>{p.remnant_id}{p.remnant_dimensions ? ` · ${formatDims(p.remnant_dimensions)}` : ''} · {p.location_raw || 'место не указано'}</option>)}</select>}
+        </Field>}
         <Field label="Срок по местному времени" required hint="Время Астаны, UTC+5" error={show('due') ?? server('due_at')}>
           {props => <input {...props} type="datetime-local" value={draft.dueAt} onChange={event => patch({ dueAt: event.target.value })} />}
         </Field>
-        {draft.subjectType !== 'interest' && (
-          <Field label="Версия предмета" hint="Сервер сверит с актуальной версией">
-            {props => <input {...props} inputMode="numeric" value={draft.subjectVersion} onChange={event => patch({ subjectVersion: event.target.value.replace(/\D/g, '') })} />}
-          </Field>
-        )}
       </div>
+      {savedQuotes.error && <ErrorState error={savedQuotes.error} onRetry={() => void savedQuotes.refetch()} />}
+      {matched.error && <ErrorState error={matched.error} onRetry={() => void matched.refetch()} />}
+      {draft.subjectType === 'specific_remnant' && selectedQuote && !matched.isFetching && pieces.length === 0 && <p role="status">Свободного куска для всего расчёта нет. Обновите подбор или выберите другой расчёт.</p>}
       <Field label="Короткий текст задачи">
         {props => <textarea {...props} rows={2} maxLength={4000} value={draft.text} onChange={event => patch({ text: event.target.value })} />}
       </Field>
@@ -223,6 +252,8 @@ export function ReminderActions({ dataset, reminder }: { dataset: Dataset; remin
   const queryClient = useQueryClient();
   const [action, setAction] = useState<'confirm' | 'cancel' | 'done' | null>(null);
   const [key, setKey] = useState(newIdempotencyKey);
+  const [rebind, setRebind] = useState(false);
+  const updateDraft = useAppStore(state => state.updateReminderDraft);
   const mutation = useMutation({
     mutationFn: (kind: 'confirm' | 'cancel' | 'done') => {
       const body = { dataset_id: dataset.dataset_id, expected_version: reminder.version };
@@ -251,6 +282,15 @@ export function ReminderActions({ dataset, reminder }: { dataset: Dataset; remin
   return (
     <div className="row wrap">
       {reminder.state === 'stale' && <span className="small text-warn">{humanText(reminder.stale_reason, 'Предмет изменился. Обновите его и проверьте заново.')} — подтверждение заблокировано<Details summary="Причина изменения для поддержки">{reminder.stale_reason}</Details></span>}
+      {reminder.state === 'stale' && <Button onClick={() => { updateDraft(dataset.dataset_id, {
+        recipientClientId: reminder.recipient_client_id, sourceAppIds: reminder.source_app_ids,
+        subjectType: reminder.subject_type, subjectRef: '', subjectVersion: '', compatibilityRef: '', compatibilityVersion: '',
+        dueAt: '', owner: reminder.owner, text: reminder.text,
+      }); setRebind(true); }}>Подобрать новый предмет</Button>}
+      <SideDialog open={rebind} onOpenChange={setRebind} title="Новый актуальный предмет напоминания">
+        <p>Выберите актуальный расчёт и свободный кусок. Будет создан новый черновик; прежняя устаревшая задача и её основание сохраняются в истории.</p>
+        {rebind && <ReminderEditor dataset={dataset} candidateApps={reminder.source_app_ids} onCreated={() => setRebind(false)} />}
+      </SideDialog>
       {canConfirm && (
         <Button variant="primary" icon={<CheckCircle2 size={14} aria-hidden="true" />} onClick={() => setAction('confirm')}>
           Подтвердить

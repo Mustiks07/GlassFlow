@@ -30,6 +30,7 @@ test('route 3: 25 rows, grouped clients, reminder draft → confirm without outb
 test('T43: workplace reminder keeps the quote customer separate from the recipient', async ({ page }) => {
   await open(page, 'workplace');
   await page.getByLabel(/Заказчик текущего предложения/).fill('NEW-CLIENT-1');
+  await page.getByRole('button', { name: 'Отдельно открыть общий приоритет клиентов' }).click();
   await page.getByRole('radio', { name: /C\d+ · место 1/ }).check();
   await page.getByText('Создать локальное напоминание').click();
   await expect(page.getByText(/Заказчик текущего предложения: /)).toBeVisible();
@@ -38,11 +39,18 @@ test('T43: workplace reminder keeps the quote customer separate from the recipie
 });
 
 test('T44: a reminder for a specific remnant becomes stale when the remnant is taken; confirmation is blocked', async ({ page }) => {
-  await open(page, 'clients');
+  await open(page, 'workplace');
+  await page.getByLabel(/Товар каталога/).selectOption('steklo-6-prozrachnoe');
+  await page.getByLabel('Длина', { exact: true }).fill('450');
+  await page.getByLabel('Ширина', { exact: true }).fill('370');
+  await page.getByRole('button', { name: 'Рассчитать', exact: true }).click();
+  await expect(page.locator('.quote-total strong')).toBeVisible();
+  await page.goto('/#/clients');
   await page.getByRole('radio').first().check();
   const form = page.locator('form').filter({ hasText: 'Создать черновик напоминания' });
   await form.getByLabel('Тип предмета').selectOption('specific_remnant');
-  await form.getByLabel('Номер свободного куска').fill('R006');
+  await form.getByLabel('Сохранённый расчёт для проверки совместимости').selectOption({ index: 1 });
+  await form.getByLabel('Свободный совместимый кусок').selectOption('R006');
   await form.getByLabel('Ответственный').fill('M1');
   await form.getByLabel('Срок по местному времени').fill('2026-12-02T09:30');
   await form.getByRole('button', { name: 'Создать черновик напоминания' }).click();

@@ -211,6 +211,7 @@ function Runs({ dataset }: { dataset: Dataset }) {
         {runId && run.data && <ResumePanel run={run.data} runId={runId} />}
       </Panel>
 
+      {run.data && runId && <AcceptedResultPanel run={run.data} runId={runId} />}
       {run.data && runId && (TERMINAL.includes(job.data?.state ?? 'completed') || !jobId) && <ExportPanel run={run.data} runId={runId} />}
       {run.data && runId && <ReadmeFactsPanel key={runId} runId={runId} running={run.data.status === 'running'} />}
 
@@ -236,6 +237,26 @@ function Runs({ dataset }: { dataset: Dataset }) {
       />
     </div>
   );
+}
+
+function AcceptedResultPanel({ run, runId }: { run: RunView; runId: string }) {
+  const { client } = useApi();
+  const delivery = useQuery({ queryKey: ['accepted-delivery', runId, run.manifest.accepted_export_id],
+    enabled: typeof run.manifest.accepted_export_id === 'string', retry: false,
+    queryFn: () => client.get<{ archive_url: string; registry_url: string | null; manifest_url: string;
+      actual_solver: Record<string, unknown>; requested_solver: Record<string, unknown>; files: Record<string, string> }>(`/runs/${encodeURIComponent(runId)}/accepted-result`) });
+  if (!run.manifest.accepted_export_id) return null;
+  const mode = (value: unknown) => value === 'quick' ? 'быстрая проверка' : value === 'extended' ? 'расширенный поиск' : 'отдельная конфигурация';
+  return <Panel title="Готовый принятый результат" subtitle="Предыдущий проверенный комплект доступен, пока идёт новый поиск. Скачивание не запускает пересчёт.">
+    {delivery.isLoading && <LoadingState label="Проверяем сохранённые файлы…" />}
+    {delivery.error && <ErrorState error={delivery.error} onRetry={() => void delivery.refetch()} />}
+    {delivery.data && <div className="stack"><StatusBadge tone="ok">Полный комплект сохранён</StatusBadge>
+      <a className="btn btn-primary" href={delivery.data.archive_url} download><Download size={14} aria-hidden="true" />Скачать готовый результат</a>
+      <p className="small">Фактический поиск принятого решения: {mode(delivery.data.actual_solver.profile)}, лимит {String(delivery.data.actual_solver.time_limit_seconds ?? 'не записан')} с. Запрошено для прогона: {mode(delivery.data.requested_solver.profile)}, {String(delivery.data.requested_solver.time_limit_seconds ?? 'не записан')} с.</p>
+      <div className="row wrap">{delivery.data.registry_url && <a href={delivery.data.registry_url} download="buyers_top50.csv">Реестр покупателей отдельно</a>}<a href={delivery.data.manifest_url} download="manifest.json">Паспорт и контрольные суммы</a></div>
+      <Details summary="Скачать отдельные результаты"><ul>{Object.entries(delivery.data.files).filter(([name]) => !['manifest.json', 'buyers_top50.csv'].includes(name)).map(([name, url]) => <li key={name}><a href={url} download={name}>{name}</a></li>)}</ul></Details>
+    </div>}
+  </Panel>;
 }
 
 function RunStatus({ run }: { run: RunView }) {
