@@ -10,7 +10,8 @@ import time
 import traceback
 
 import pytest
-from sqlalchemy import event, select
+from sqlalchemy import event, select, text
+from sqlalchemy.exc import OperationalError
 
 from glassflow.core.db import create_database
 from glassflow.core.jobs import Coordinator, Handler, enqueue
@@ -136,6 +137,99 @@ def test_sqlite_writer_contention_keeps_same_job_and_received_result(contention_
             assert jobs[0].input["attempt_id"]
     finally:
         barrier.allow.set()
+        lock.rollback()
+        lock.close()
+        coordinator.stop()
+
+
+@pytest.mark.parametrize("phase", ["body", "commit"])
+def test_begin_retry_never_replays_body_or_commit(contention_database, tmp_path, phase):
+    _engine, factory = contention_database
+    second = tmp_path / "blocked-journal.db"
+    lock = sqlite3.connect(second, timeout=.025)
+    lock.execute("CREATE TABLE samples(value INTEGER)")
+    lock.commit()
+    if phase == "body":
+        lock.execute("BEGIN IMMEDIATE")
+    else:
+        # An actual DELETE-journal reader permits the second DB's RESERVED
+        # writer but blocks the EXCLUSIVE lock at commit. Main DB remains WAL.
+        lock.execute("BEGIN")
+        lock.execute("SELECT * FROM samples").fetchall()
+    body_calls, body_completed = [], []
+    try:
+        with pytest.raises(OperationalError) as caught:
+            with write_transaction(factory, begin_retry_seconds=.25) as session:
+                body_calls.append(1)
+                session.add(ObjectRow(dataset_id="contention-dataset", kind="body_rollback", id=phase,
+                                      version=0, data={"must_rollback": True}))
+                session.flush()
+                session.execute(text("ATTACH DATABASE :path AS blocked"), {"path": str(second)})
+                session.execute(text("INSERT INTO blocked.samples(value) VALUES(1)"))
+                body_completed.append(1)
+        assert isinstance(caught.value.orig, sqlite3.OperationalError)
+        assert caught.value.orig.sqlite_errorcode & 255 == sqlite3.SQLITE_BUSY
+        assert body_calls == [1], "A successful BEGIN must never cause body replay"
+        assert body_completed == ([1] if phase == "commit" else [])
+        if phase == "commit":
+            assert caught.value.statement is None, "Must fail at DBAPI COMMIT, not in body"
+        else:
+            assert caught.value.statement.startswith("INSERT INTO blocked.samples")
+    finally:
+        lock.rollback()
+        lock.close()
+    with factory() as session:
+        assert session.get(ObjectRow, ("contention-dataset", "body_rollback", phase)) is None
+    with sqlite3.connect(second) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM samples").fetchone()[0] == 0
+
+
+def test_authentic_busy_in_result_hook_is_not_retried(contention_database, tmp_path):
+    engine, factory = contention_database
+    second = tmp_path / "blocked-hook.db"
+    lock = sqlite3.connect(second, timeout=.025)
+    lock.execute("CREATE TABLE samples(value INTEGER)")
+    lock.commit()
+    lock.execute("BEGIN IMMEDIATE")
+    calls, native_busy = [], []
+
+    @event.listens_for(engine, "handle_error")
+    def observe_hook_busy(context):
+        original = context.original_exception
+        if (isinstance(original, sqlite3.OperationalError)
+                and getattr(original, "sqlite_errorcode", 0) & 255 == sqlite3.SQLITE_BUSY
+                and (context.statement or "").startswith("INSERT INTO blocked.samples")):
+            native_busy.append(1)
+
+    def persist(session, dataset_id, value):
+        calls.append(value)
+        session.add(ObjectRow(dataset_id=dataset_id, kind="hook_rollback", id="busy",
+                              version=0, data={"must_rollback": True}))
+        session.flush()
+        session.execute(text("ATTACH DATABASE :path AS blocked"), {"path": str(second)})
+        session.execute(text("INSERT INTO blocked.samples(value) VALUES(1)"))
+
+    coordinator = Coordinator(factory, {"contention": Handler(contention_worker)},
+                              result_hooks={"contention": persist})
+    try:
+        coordinator.start()
+        job_id = seed_job(factory)
+        deadline = time.monotonic() + 35
+        while time.monotonic() < deadline:
+            with factory() as session:
+                row = session.get(JobRow, job_id)
+                state, error_code, result = row.state, row.error_code, row.result
+            assert coordinator.healthy
+            if state == "failed":
+                break
+            assert state in {"queued", "running"}
+            time.sleep(.02)
+        assert state == "failed" and error_code == "RESULT_PERSIST_FAILED"
+        assert result is None and calls == [{"echo": "same-job-result"}]
+        assert native_busy == [1], "Authentic hook BUSY must not cause a second hook attempt"
+        with factory() as session:
+            assert session.get(ObjectRow, ("contention-dataset", "hook_rollback", "busy")) is None
+    finally:
         lock.rollback()
         lock.close()
         coordinator.stop()
