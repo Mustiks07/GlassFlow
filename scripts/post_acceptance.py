@@ -151,13 +151,15 @@ def post(client, path, body=None, **kwargs):
     return response.json()
 
 
-def import_source(client, files, name):
+def import_source(client, files, name, *, buyer_registry='independent-v2'):
+    if buyer_registry not in {'independent-v2', 'independent-v3'}:
+        raise ValueError('Choose a reviewed versioned registry')
     preview = post(client, "/imports/preview", files=[("files", (name, content)) for name, content in files.items()])
     assert not preview["errors"], preview
     source = post(client, f"/imports/{preview['import_id']}/commit", {"name": name})
     buyer = post(client, "/buyers/import", params={"dataset_id": source["dataset_id"]}, files={
-        "file": ("buyers.independent-v2.csv", (ROOT / "data/buyers/buyers.independent-v2.csv").read_bytes()),
-        "evidence": ("evidence.independent-v2.json", (ROOT / "data/buyers/evidence.independent-v2.json").read_bytes())})
+        "file": (f"buyers.{buyer_registry}.csv", (ROOT / f"data/buyers/buyers.{buyer_registry}.csv").read_bytes()),
+        "evidence": (f"evidence.{buyer_registry}.json", (ROOT / f"data/buyers/evidence.{buyer_registry}.json").read_bytes())})
     assert buyer["status"] == "verified" and buyer["count"] == 50, buyer
     return source, buyer
 
