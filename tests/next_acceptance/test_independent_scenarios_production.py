@@ -248,8 +248,16 @@ def test_D1_running_cancel_keeps_published_valid_scenario_accessible_after_reope
             time.sleep(.01)
         else:
             raise AssertionError("No published incumbent within bounded test window")
-        sid = current["last_valid_result"]["scenario"]["scenario_id"]
-        post(client, f"/jobs/{job['job_id']}/cancel?dataset_id={d}", {})
+        observed = current["last_valid_result"]["scenario"]
+        observed_scenarios = {observed["scenario_id"]: deepcopy(observed)}
+        cancelled = post(client, f"/jobs/{job['job_id']}/cancel?dataset_id={d}", {})
+        # GET observation and cancel POST are not one transaction: a newer valid
+        # sealed checkpoint may be accepted between them. The cancel response is
+        # the committed boundary; everything it has acknowledged must remain stable.
+        checkpoint_at_cancel = cancelled["last_valid_result"]
+        assert checkpoint_at_cancel is not None
+        boundary_scenario = checkpoint_at_cancel["scenario"]
+        observed_scenarios[boundary_scenario["scenario_id"]] = deepcopy(boundary_scenario)
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             stopped = client.get(API + f"/jobs/{job['job_id']}").json()
@@ -257,10 +265,12 @@ def test_D1_running_cancel_keeps_published_valid_scenario_accessible_after_reope
                 break
             time.sleep(.05)
         assert stopped["state"] == "cancelled", stopped
-        assert stopped["last_valid_result"]["scenario"]["scenario_id"] == sid
+        assert stopped["last_valid_result"] == checkpoint_at_cancel
     with TestClient(create_app(tmp_path, testing=True)) as reopened:
         reopened.get(API + "/session")
         saved_job = reopened.get(API + f"/jobs/{job['job_id']}").json()
-        assert saved_job["last_valid_result"]["scenario"]["scenario_id"] == sid
-        available = reopened.get(API + f"/cutting/scenarios/{sid}", params={"dataset_id": d})
-        assert available.status_code == 200, available.text
+        assert saved_job["last_valid_result"] == checkpoint_at_cancel
+        for sid, expected_scenario in observed_scenarios.items():
+            available = reopened.get(API + f"/cutting/scenarios/{sid}", params={"dataset_id": d})
+            assert available.status_code == 200, available.text
+            assert available.json() == expected_scenario
