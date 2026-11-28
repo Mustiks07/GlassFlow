@@ -67,6 +67,27 @@ class CatalogSearchResult(DTO):
     kb_version: str
 
 
+class CatalogIdentityResult(DTO):
+    identifier: str
+    normalized_identifier: str
+    status: Literal["present_priced", "present_price_unknown", "absent", "unresolved", "conflict"]
+    absence_basis: Literal["explicit_rule", "exhaustive_code_index"] | None = None
+    kb_version: str
+    kb_sha256: str
+    catalog_index_sha256: str
+    checked_product_count: int
+    matched_product_ids: list[str]
+    rule_ids: list[str]
+    known_price_types: list[str] = Field(default_factory=list)
+    missing_price_types: list[str] = Field(default_factory=list)
+    evidence_scope: Literal["current_kb_snapshot"] = "current_kb_snapshot"
+    lookup_version: Literal["catalog-identity-v1"] = "catalog-identity-v1"
+    opaque_mention_product_ids: list[str] = Field(default_factory=list)
+    opaque_rule_ids: list[str] = Field(default_factory=list)
+    message_ru: str
+    evidence: list[Evidence]
+
+
 class PriceVersion(DTO):
     kb_version: str
     sha256: str

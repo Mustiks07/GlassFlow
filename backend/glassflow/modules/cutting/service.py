@@ -675,6 +675,16 @@ class CuttingService:
         self._cas(row, request.expected_version, {"consumed"})
         children = []
         for child in request.children:
+            if child.remnant_id is not None:
+                from glassflow.core.models import ObjectRow
+                from glassflow.core.uow import canonical_hash
+                claim = self.session.get(ObjectRow, (request.dataset_id, "cut_output_identity", child.remnant_id))
+                if claim:
+                    slot = self.session.get(ObjectRow, (request.dataset_id, "cut_output_identity_slot", claim.data["slot_ref"]))
+                    geometry = canonical_hash({"parent": remnant_id,
+                        "output": child.model_dump(mode="json", exclude={"remnant_id"})})
+                    if slot is None or slot.data["geometry_sha256"] != geometry:
+                        raise CuttingError(409, "OUTPUT_IDENTITY_SCOPE", "Номер относится к другой физической геометрии выхода.")
             dto = self.add_remnant(NewRemnant(dataset_id=request.dataset_id, material_id=row.material_id,
                                               dimensions=child.dimensions, defect=row.defect,
                                               location_raw=child.location_raw, age_days=row.age_days,

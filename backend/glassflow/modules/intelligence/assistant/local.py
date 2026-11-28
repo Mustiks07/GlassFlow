@@ -15,6 +15,7 @@ from decimal import Decimal
 from glassflow.contracts.common import Dimensions, Evidence
 from glassflow.contracts.cutting import FindRequest
 
+from ..catalog.identity import identities_in_text, lookup_identity
 from ..catalog.kb import KnowledgeBase, Product
 from ..catalog.mapping import MappingDecision
 from ..catalog.matching import COLOR_LEXICON, MatchResult, match_products, query_features
@@ -200,6 +201,12 @@ class LocalEngine:
         unknown_intents = ex.intents & UNKNOWN_INTENTS
         handled = False
 
+        # A later KB may publish a real priced SKU for a formerly rule-only model.
+        # Its exact product must use ordinary Pricing instead of the old manager-only path.
+        if len(ex.model_codes) == 1:
+            identity = lookup_identity(self.kb, ex.model_codes[0])
+            if identity.status == "present_priced" and len(identity.matched_product_ids) == 1:
+                ex.model_codes = []
         if ex.model_codes:
             handled = True
             self._models(ex, out)
@@ -327,23 +334,13 @@ class LocalEngine:
         out.intent = "mirror_model"
         out.needs_manager = True
         out.status = "manager_handoff"
-        missing = {code: rule for code, rule in self.kb.missing_models}
         for code in dict.fromkeys(ex.model_codes):
-            label = code.upper()
-            if code in missing:
-                out.sentences.append(f"Модели {label} в каталоге нет — подобрать вариант и назвать цену поможет менеджер.")
-                out.evidence.append(self._ev(missing[code], "правило"))
-                out.facts.add("rule", f"missing:{label}", None, self._ref(missing[code], "правило"))
-                continue
-            rng = self.kb.model_range
-            number = int(re.sub(r"\D", "", code))
-            if rng and code.startswith(rng[0]) and rng[1] <= number <= rng[2]:
-                out.sentences.append("Цена этой модели зеркала в базе не указана — стоимость рассчитает менеджер.")
-                out.evidence.append(self._ev(rng[3], "правило"))
-                out.facts.add("rule", f"no_price:{label}", None, self._ref(rng[3], "правило"))
-            else:
-                out.sentences.append(f"Модели {label} нет в базе знаний — ее наличие и цену уточнит менеджер.")
-                out.facts.add("unknown", f"model:{label}", None, "policy:no_kb_fact")
+            identity = lookup_identity(self.kb, code)
+            out.sentences.append(identity.message_ru)
+            out.evidence.extend(identity.evidence)
+            kind = "catalog_absent" if identity.status == "absent" else "catalog_identity"
+            out.facts.add(kind, identity.normalized_identifier, None,
+                f"kb:{identity.kb_version}:identity:{identity.catalog_index_sha256}")
         out.sentences.append("Передам указанные параметры менеджеру для индивидуального расчета.")
 
     def _unknown_services(self, ex: Extraction, out: LocalOutcome, match: MatchResult | None) -> None:
@@ -489,10 +486,20 @@ class LocalEngine:
                 out.intent = "product_price"
                 out.status = "manager_handoff"
                 out.needs_manager = True
-                out.sentences.append("Такой позиции нет в базе KSM — ее наличие и цену уточнит менеджер.")
-                out.facts.add("unknown", "product_not_in_kb", None, "policy:not_in_kb")
+                identities = identities_in_text(self.kb, ex.text)
+                definite = [identity for identity in identities if identity.status in {"absent", "conflict"}]
+                if definite:
+                    for identity in definite:
+                        out.sentences.append(identity.message_ru)
+                        out.evidence.extend(identity.evidence)
+                        out.facts.add("catalog_absent" if identity.status == "absent" else "catalog_identity",
+                            identity.normalized_identifier, None,
+                            f"kb:{identity.kb_version}:identity:{identity.catalog_index_sha256}")
+                else:
+                    out.sentences.append("Не удалось однозначно определить эту позицию в текущей базе KSM — наличие и цену уточнит менеджер.")
+                    out.facts.add("unknown", "product_not_resolved", None, "policy:identity_unresolved")
                 out.sentences.append("Если нужно стекло или зеркало из каталога, напишите вид, цвет, толщину и размеры в мм.")
-                out.recognized = bool(ex.dimensions or ex.intents)
+                out.recognized = bool(definite or ex.dimensions or ex.intents)
                 return True
             return False
 
