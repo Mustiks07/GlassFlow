@@ -87,7 +87,7 @@ class BasketReservation(DatasetRequest):
     selection_ref: Identifier
     selection_version: NonnegativeInt
     remnant_versions: dict[str, NonnegativeInt]
-    state: Literal["active", "released", "consumed"]
+    state: Literal["active", "released", "consumed", "consumed_with_returns"]
 
 
 class Basket(BasketCreate):
