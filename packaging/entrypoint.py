@@ -1,6 +1,9 @@
 import os
 import sys
 
+# Alembic reads bundled migration source files from this installed, read-only runtime.
+sys.dont_write_bytecode = True
+
 # Windowed PyInstaller processes have no Python stdout/stderr; uvicorn still needs file-like streams.
 if sys.stdout is None:
     sys.stdout = open(os.devnull, "w", encoding="utf8")

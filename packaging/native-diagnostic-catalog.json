@@ -1,0 +1,703 @@
+{
+  "schema_version": 1,
+  "interpreter": "CPython 3.12.11 Windows AMD64",
+  "source": "Native bytes in the pinned interpreter or installed wheel, matched against the historical 92beb00 distribution and independently queried for Windows signing status.",
+  "files": {
+    "_asyncio.pyd": {
+      "input_sha256": "3141b88d5ce7402b5c33d8e57bb3c959c052ce874d4e8c950d8d588c36845a3f",
+      "output_sha256": "4a9b355810fb9d444172b6c4b25b72bfc773ac3c5964c516fdc1c3afc37cf0db",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 59392
+    },
+    "_bz2.pyd": {
+      "input_sha256": "92d7002792bd9f942463627abb7612c0069169d9d6e53b53720e22143340e2bc",
+      "output_sha256": "7f73b99a041ecc053b0e56b549b836dcb44d741bbb17f5eb24c1c28dcd45c3cd",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 73216
+    },
+    "_ctypes.pyd": {
+      "input_sha256": "9b77b58c680def0f6bf445a7c8a4ca569e5f71541861cbefad5b9d715800ed39",
+      "output_sha256": "c743ce9094a851f50ca31bd67d982aae97f2d11aad463566664a57d8f962f817",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 116224
+    },
+    "_decimal.pyd": {
+      "input_sha256": "d71edd8945bd9715efb6fe14303cee7d7566f21cafadccdd56314f7453f914c8",
+      "output_sha256": "e333d6cfa2ba581c2ce057b9e4469a5d7daced43ea0e6266ee56cd987436071a",
+      "fields": {
+        "c_source_string": 3,
+        "codeview_pdb": 1
+      },
+      "size_bytes": 247808
+    },
+    "_elementtree.pyd": {
+      "input_sha256": "1704814beffa0bdd24586c76d801add42e035919d388b6d4bb4adb16ebd54334",
+      "output_sha256": "3213f2f48483e06ba9df31e5b86688aab10d86aae08b55460e79e2bd71f45ad0",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 122368
+    },
+    "_hashlib.pyd": {
+      "input_sha256": "d93d980e9e4a98326dd7893d1c0210e3f147ef1021c9ae8a802eab931088a7b9",
+      "output_sha256": "800d371a417466bf15c7cde92600f949d15140040d99a55bc9894b951614f194",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 54784
+    },
+    "_lzma.pyd": {
+      "input_sha256": "314b9323e9339ff57479430f6135a12b87e42b7784ed44e229816015dd24e4cb",
+      "output_sha256": "f481bfe8a440abc312844c77331687f6f01a205cc19bd0b4e4d691d4508ec97c",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 146944
+    },
+    "_multiprocessing.pyd": {
+      "input_sha256": "a15837be2706cee8864bc86dd1e756617c957a8f7f4353fcd17dd59eb73ea4bf",
+      "output_sha256": "c2a156fe4e48428693d293348f87d26dea6a1107ee0d71e0c0a74d55b6147d28",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 24064
+    },
+    "_overlapped.pyd": {
+      "input_sha256": "6c756bc27b4244d5682c9045f356bc836f9479be38141763bf5d542b2f0db0ad",
+      "output_sha256": "fd6b3970810f7a9ac72ff0a401a62aaff977ba48d2962184c2b464b133860ddf",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 44032
+    },
+    "_queue.pyd": {
+      "input_sha256": "564972fce19433d8acd63488587baa81372fdcb9ad08bb69bb5427ecafda7a37",
+      "output_sha256": "6fdb46b82b55946d614456e72f7ee4098be660eb2a2c073002e9551ecc573fd7",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 20480
+    },
+    "_socket.pyd": {
+      "input_sha256": "5909819ef3c4ef5a7af015020c9875864f9f9a895c359e33e43d43d1b8f8fb25",
+      "output_sha256": "1652279574be9cea698478305f789e20395b7f6bcbb2666f9ce4162e91d445e9",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 71680
+    },
+    "_sqlite3.pyd": {
+      "input_sha256": "4327e908a61ca8f46c8da60cc9a16969aa36570164a9185479c75fd1c0146a70",
+      "output_sha256": "f15e79bd829180d0a88ef684bd4870d01f131e235d28b47353a9afaa94e7ec00",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 112128
+    },
+    "_ssl.pyd": {
+      "input_sha256": "7ce3f2890a3b1d57fc3eaef654e5706af726b0235c6370fee57c8f7a6af30179",
+      "output_sha256": "e59eaae0c5fdead6ad9ab94f96c5f39d3feab782b8f03324e4bf59fa04682258",
+      "fields": {
+        "c_source_string": 1,
+        "codeview_pdb": 1
+      },
+      "size_bytes": 165376
+    },
+    "_uuid.pyd": {
+      "input_sha256": "2133f7b675796f1a7675db6377f0a9d50136ec751e2a97e3ea01c33b14d3fb3a",
+      "output_sha256": "8d7a8ad211466926072c1111a983c99c943fb23fbd8539e796ab7bf4703f9ed2",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 13824
+    },
+    "_wmi.pyd": {
+      "input_sha256": "67c1cb72d430fe08be8a5a52aa51ff3a689c95fae4a97454bae1373ddbc130ed",
+      "output_sha256": "33e14701cbb1e50e6e9de2271f9434f29f8655a1c0fd6731d6ce5bc38df6ddff",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 25600
+    },
+    "_zoneinfo.pyd": {
+      "input_sha256": "1cdb983e423f6977407e9ab550d43cebc45a34dfd331d05a0774e2798482618e",
+      "output_sha256": "3be72b83d9730e07ea7817e14ff571b321a652de48926bba75f6be23f375fa7f",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 36352
+    },
+    "cryptography/hazmat/bindings/_rust.pyd": {
+      "input_sha256": "1d4332a447cab13dec8e3a533ad579e0e562b79e40822c931f33769758fc7156",
+      "output_sha256": "be401e245e12dbd3f1873c1f8f867c46454f6455e421c98d03ab6f7440521dee",
+      "fields": {
+        "c_source_string": 2,
+        "rust_source_slice": 153
+      },
+      "size_bytes": 9897472
+    },
+    "hypothesis/_native.cp312-win_amd64.pyd": {
+      "input_sha256": "01259ddc740be419d5043bec57b1fc54dba93d7d47ea434dbe388f78b872172e",
+      "output_sha256": "4be4f1472292be5c1c11e6e420e4773a4aa988e7655b872f46078cd932ad5880",
+      "fields": {
+        "rust_source_slice": 12
+      },
+      "size_bytes": 217600
+    },
+    "libcrypto-3-x64.dll": {
+      "input_sha256": "f5baa6baf998ca2d74857e0fe579d7bf8c0f6902bf40c292c692d52cf4ce71a2",
+      "output_sha256": "f20eda2804d0b5ae9ab4779ba15a01e270050a73d732e9a802f879125b1c0afe",
+      "fields": {
+        "c_source_string": 5,
+        "codeview_pdb": 1
+      },
+      "size_bytes": 5932544
+    },
+    "libffi-8.dll": {
+      "input_sha256": "6bce9a277067effb93f18dc7848d76e52f1e9e017f41ff4a2e8d38c287d833ed",
+      "output_sha256": "402931c0c8935c87b288965d86ab692d616f05d3903d37b734efef1610d17cc7",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 28160
+    },
+    "libssl-3-x64.dll": {
+      "input_sha256": "6233c1a5388dc66749ac39e1d02fc164393124261486835265235c4f72cca26a",
+      "output_sha256": "92f253582d5ff8fbc05cc5ededd60f566f1d06d3ffe89ad62eb575f5c8a91ab7",
+      "fields": {
+        "c_source_string": 1,
+        "codeview_pdb": 1
+      },
+      "size_bytes": 936448
+    },
+    "ortools/.libs/abseil_dll.dll": {
+      "input_sha256": "25901e72835273bac3f31799cec4fd4a84f96cfc7da4ec1ca7b72e16a4bd26cd",
+      "output_sha256": "4b66ad94a6b49b6fd3993bc65fa23eeca29825ed99014cd30eab84d922d72338",
+      "fields": {
+        "c_source_string": 30
+      },
+      "size_bytes": 2056192
+    },
+    "ortools/.libs/highs.dll": {
+      "input_sha256": "602f9367751a7168789774ce37cb2de407f5fa347ec1a6f5f8e4068a5c60f542",
+      "output_sha256": "c894fe7a34f1ca9d349dc4dd849597b15e39f2e3c0e35db4c7e40ed9a167c606",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 8519168
+    },
+    "ortools/.libs/libprotobuf.dll": {
+      "input_sha256": "788e7b63d9af71c57b03ed56bae81303e57ace12771eff61a20ba9ab452ccc8f",
+      "output_sha256": "33fb68098acd669a0d8da132b49f98d90cc57f98bb1599b751be63ddd2f4056c",
+      "fields": {
+        "c_source_string": 48
+      },
+      "size_bytes": 13575168
+    },
+    "ortools/.libs/libscip.dll": {
+      "input_sha256": "5bc15dc424b68d06960b70998547f38bedff251ad236c308069b04ae41bc75d3",
+      "output_sha256": "e0db0cff10ba6508f61b439f1fb708b433f7791d48f41e63178cc28237e1ccd0",
+      "fields": {
+        "c_source_string": 723
+      },
+      "size_bytes": 12801536
+    },
+    "ortools/.libs/ortools.dll": {
+      "input_sha256": "9705f746656b4a7b3b26058ed6eeda89f141cc6b25827ced98c1c56591c0eefe",
+      "output_sha256": "14fd81f446a00fbf4ac560f1d4d3a1f3ca118d6888c9241e39275bc99e1dcf4c",
+      "fields": {
+        "c_source_string": 400
+      },
+      "size_bytes": 34522112
+    },
+    "ortools/.libs/re2.dll": {
+      "input_sha256": "163eeb9a7f25a6b3b6c5304b65821ec5a42166b75125d336ca090a5f2ee91a0b",
+      "output_sha256": "7f4acc508201dfe773d6276589e09611f54a6fd8b31301aa3081658eb295f7ad",
+      "fields": {
+        "c_source_string": 18
+      },
+      "size_bytes": 1263104
+    },
+    "ortools/sat/python/cp_model_helper.cp312-win_amd64.pyd": {
+      "input_sha256": "6c8114648ed61c704a19ab44849013398ad2b9323c2780ab581c337a8a6c6b6f",
+      "output_sha256": "e64d3cc221740964dc33b37168812ca70c9b1ce9b757ce9b6061437b93d43b3b",
+      "fields": {
+        "c_source_string": 3
+      },
+      "size_bytes": 2235392
+    },
+    "pydantic_core/_pydantic_core.cp312-win_amd64.pyd": {
+      "input_sha256": "4e5d4f530f6b453112b1d27186c94710c275d19cf765c1f212d9285d032ed2a4",
+      "output_sha256": "ed577cecdbafc76b2e0a3a55c3250ae80bb11cd24384738392cc114a2ec8a247",
+      "fields": {
+        "rust_source_slice": 135
+      },
+      "size_bytes": 5785600
+    },
+    "pyexpat.pyd": {
+      "input_sha256": "097d250c4f46001ba84a8ad80a620d2486c3b549a40ebaef1f32561653675176",
+      "output_sha256": "c148cc8b8afbb01bd3cdcdee6fb73c8297b48f98201aa6ffad5fba637e44d657",
+      "fields": {
+        "c_source_string": 1,
+        "codeview_pdb": 1
+      },
+      "size_bytes": 192512
+    },
+    "python3.dll": {
+      "input_sha256": "4dda56607d22277dd6a203fb732afd51d9ec5a948c55d8ac770009758dba2676",
+      "output_sha256": "8baf70ad1baedd0109b63f428891669688b9e34fe7ba0dedc3d1b69be0b7efde",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 56320
+    },
+    "python312.dll": {
+      "input_sha256": "e1643b99a6f7b69410bd941f2bcd03614baa8f4d3eaf6fbe9a29929f5a3bf79e",
+      "output_sha256": "d74669f383b2cf89607747d786cfc48ca6dfac289207e238138481491c862b24",
+      "fields": {
+        "c_source_string": 32,
+        "codeview_pdb": 1,
+        "stdlib_documentation": 2
+      },
+      "size_bytes": 6974464
+    },
+    "scipy/cluster/hierarchy/_hierarchy.cp312-win_amd64.pyd": {
+      "input_sha256": "15968b75c9f81d564f8158e8651a099703b7c44981334ea80aaf67502e5920cd",
+      "output_sha256": "4aa09faa2b5b10de05f4f514ca11e84522ec157d1e25c8cf32d5c916a62a92aa",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 222720
+    },
+    "scipy/cluster/hierarchy/_optimal_leaf_ordering.cp312-win_amd64.pyd": {
+      "input_sha256": "e3d0273bec8f079e1771169e86ac11e0cf2a9d4632130c0386e75a1a779cbcd0",
+      "output_sha256": "739e17db34fcc18090986456f0f89ca6f0596783deab5a48f661639970678730",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 169984
+    },
+    "scipy/cluster/vq/_vq.cp312-win_amd64.pyd": {
+      "input_sha256": "70b06cdc4c39ce88e1d8a4c83c98f03d0c65e4834ef7e277094ed6fd00d667d4",
+      "output_sha256": "70666fe8fb0229aca494ad894a1f6dbd583eac375b957c4859ca87c525c1eb5f",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 105472
+    },
+    "scipy/interpolate/_rgi_cython.cp312-win_amd64.pyd": {
+      "input_sha256": "430673f962ef25cdfe4587915541fc843ab77c99756af741d1cdf6c9dfe12cdf",
+      "output_sha256": "5b52effa7ad1f038e7aac2d634f64469fe750e880def4df832b158d208759dbd",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 122880
+    },
+    "scipy/linalg/_decomp_interpolative.cp312-win_amd64.pyd": {
+      "input_sha256": "cd4acc7a49f36691c2aeaa128cbe2bcaa8f85ac71b8cf131ea58ef1291b00166",
+      "output_sha256": "135a6504992bd01166fdfb58b1ed80cc3fcc8c4ffacd05166dc82f807cf7d002",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 742400
+    },
+    "scipy/linalg/_decomp_update.cp312-win_amd64.pyd": {
+      "input_sha256": "2bf6c314edd1a8bf354f238415f3295ae464fde97e1f276ca7efcdc177afe546",
+      "output_sha256": "2546429c397cdc6e01a09d6d9a757c85ae958e34f88ba263d6d9f025c4b34c96",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 303616
+    },
+    "scipy/ndimage/_ni_label.cp312-win_amd64.pyd": {
+      "input_sha256": "94e09844b8a3371f1b523a0aa2ce32ada0e3627456afd1e785c5a5e67849a27a",
+      "output_sha256": "a8606747146c71b91960092a24aa2fc194fa421fe047d868edcb97d99cc7edb3",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 212480
+    },
+    "scipy/optimize/_bglu_dense.cp312-win_amd64.pyd": {
+      "input_sha256": "f1932732b5384833a4d36b4ab715e79d36c941d538ad9379445ede7dca77c7ec",
+      "output_sha256": "27dd31a6e92a9ab2a23e674b2d53d5ef80230dff7ca57b2383232719c51dcb5a",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 175616
+    },
+    "scipy/optimize/_moduleTNC.cp312-win_amd64.pyd": {
+      "input_sha256": "b6d7facc4f94f9c07bade87ad7e9a096a4b112a2ca56fea9b4bc19ded68d0959",
+      "output_sha256": "d0951b2660a23c0d80cda8ab6312526d46a57e3301a581680299ebd459a65a43",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 151040
+    },
+    "scipy/optimize/_trlib/_trlib.cp312-win_amd64.pyd": {
+      "input_sha256": "5a24ca0f7984cfce5ab7b0de61bd4d4f61593d1da1817d4cd168061cee3bc99c",
+      "output_sha256": "f1f6df84ecb142287bb317d2695603bc9be4da26cb291b368c06b5b111348f32",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 207872
+    },
+    "scipy/sparse/_csparsetools.cp312-win_amd64.pyd": {
+      "input_sha256": "aed673d21bb62c5c21448c954439522629e6aeba99e031ca60f45731358d2162",
+      "output_sha256": "5ded2d8c79525cae73f58285e1082562f495215b7063d46cf764912011352183",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 406528
+    },
+    "scipy/sparse/csgraph/_flow.cp312-win_amd64.pyd": {
+      "input_sha256": "ce057155684ca47b9d27c0f7385e272eae38ea433d642e5c357333cdc7528d04",
+      "output_sha256": "d3d087a653f23633eefdc3b055c4d3e37e2f0e15e4225fa206e29cedba5c86de",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 185856
+    },
+    "scipy/sparse/csgraph/_matching.cp312-win_amd64.pyd": {
+      "input_sha256": "9023df3bdaeb6aedb9a10803c14e10cb12afdc58c29e82c753bb364426138a6f",
+      "output_sha256": "cf55695d7bb246f532c7ebaab0bd2d21c50190580ce86512645348373860db21",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 183296
+    },
+    "scipy/sparse/csgraph/_min_spanning_tree.cp312-win_amd64.pyd": {
+      "input_sha256": "18425046fb2de5d66e0c2505ce117ffd8cdd2dc205dfa8b01764f4c2ebccc5ac",
+      "output_sha256": "143e2f5e685cfb292b66a0bf6fe4bacc8c99f2303d34446237980c3ab385c56a",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 104448
+    },
+    "scipy/sparse/csgraph/_reordering.cp312-win_amd64.pyd": {
+      "input_sha256": "573cf78e0d4a66fd11b49b2a33ed020503afb4aece6d703ad08e4830226b6418",
+      "output_sha256": "098d57715c1ee5334dcf1408f505f6d5a70242cf9daedddc49ef47e9358bf36f",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 152576
+    },
+    "scipy/sparse/csgraph/_shortest_path.cp312-win_amd64.pyd": {
+      "input_sha256": "c26246270d52776546da89396c8126c906d8b6fe9dfb9c011915e1cfa47f4a6c",
+      "output_sha256": "780ccc4141021b8bf1a46f831b8191fa7903fa32282b548d366b6db83f59be7a",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 657408
+    },
+    "scipy/sparse/csgraph/_tools.cp312-win_amd64.pyd": {
+      "input_sha256": "d0f89d2f11afeea1d8ee26b2ff68daebbef7060306e6befc05cadca870a8b09b",
+      "output_sha256": "bd545c58145804c701781eedc2ab6b43e03b8d5d98f9342cd15372e37a97855b",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 159232
+    },
+    "scipy/sparse/csgraph/_traversal.cp312-win_amd64.pyd": {
+      "input_sha256": "4051d206a9080264c95ed2c76e060abd2a7631b34f3a1a4f4fdf7cf0842ad8e1",
+      "output_sha256": "4f17fa037d8ceb8d524f5390e237aafd5ae30a7d926615765b9bf20378be83a7",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 504320
+    },
+    "scipy/spatial/_ckdtree.cp312-win_amd64.pyd": {
+      "input_sha256": "c7ba13c929c2cc4cf29bec12c35176575dfcd7ab52af3ad850d8262bce0e1cab",
+      "output_sha256": "737f981023c07ffe6c0cc84b0e13b52abbeeae0645707b21cc942a8878d2bdc7",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 863232
+    },
+    "scipy/spatial/_hausdorff.cp312-win_amd64.pyd": {
+      "input_sha256": "e475c94dbb2e89a0349135be436579c718ba51a288709e183f33ba4a3a4c4698",
+      "output_sha256": "6c30105f8303128ce8d04ea75939cc30b958a120f35dbf5910553a1ccb1ff2b9",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 94208
+    },
+    "scipy/spatial/_qhull.cp312-win_amd64.pyd": {
+      "input_sha256": "0fda7b02882cf95ac6e870b4472837366afe8bb45da148c9c7a91fe7f8678f47",
+      "output_sha256": "b0e7c43cc09d0cb838d9d12a580194c792513b1292148f56d081a6db9e9a0b65",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 871936
+    },
+    "scipy/spatial/_voronoi.cp312-win_amd64.pyd": {
+      "input_sha256": "c77df5feaf55ab9c54ef5290e6d5af51e3b92729841ea9db1c6ea9f21410cc84",
+      "output_sha256": "2676fdc27cda1b1d51d4cc19302bcc6f344597dff0993f787ebf0bcd0aaa0ad7",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 88064
+    },
+    "scipy/spatial/transform/_rigid_transform_cy.cp312-win_amd64.pyd": {
+      "input_sha256": "7243e5be688306c3c024aef4372e8b7cbcb17880edce50838815d55758eec7b1",
+      "output_sha256": "6d6236c1ed27f8b3a015e6791c49d1d692ad95ecf691f45e4b74ff6558b67493",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 236032
+    },
+    "scipy/spatial/transform/_rotation_cy.cp312-win_amd64.pyd": {
+      "input_sha256": "3f9c4835b41355056dfc8e9a0070931edd5f7866063ef9623338a20411f14cd9",
+      "output_sha256": "517e0f161f82a4cf5e09d266b89dd7ff960c4e750f301493cdd3111fcfa4285f",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 523776
+    },
+    "scipy/special/_ellip_harm_2.cp312-win_amd64.pyd": {
+      "input_sha256": "86df2b3aa07f1fb3fa2849d63a0cc133099a518bf164465360099b1f088c5fe5",
+      "output_sha256": "7e96e7311d892823bf7b5cd93705cdca72062c1e9638336cad3a8285ed327f26",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 133632
+    },
+    "scipy/special/_specfun.cp312-win_amd64.pyd": {
+      "input_sha256": "57218e37f6c0ac1da054745868e6e962e210013aa50d614c80850599a1ee9629",
+      "output_sha256": "54056f7c7b3ddaa0276e57328afcc6c7d6eabcf846a523056b3502af044c6b85",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 311296
+    },
+    "scipy/special/_ufuncs.cp312-win_amd64.pyd": {
+      "input_sha256": "4ee53d84cd5fff84e7c82292aa3e986a91f0309b1952ae800fcb2af68fb2161d",
+      "output_sha256": "034c27c8b3242eddd06f69caa568d089a4c3c7b885706893db83e1cb6ca80420",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 1434624
+    },
+    "scipy/special/_ufuncs_cxx.cp312-win_amd64.pyd": {
+      "input_sha256": "11a9cdb4608a02bfef01f68f73aa033ba0e6474a2d9527cd300f0410e9c87f46",
+      "output_sha256": "7b1f3af8eb06ef2c7b302977b64777e96cabb5bc1eb53ce668b8b8fc90e72e5a",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 2673664
+    },
+    "scipy/stats/_ansari_swilk_statistics.cp312-win_amd64.pyd": {
+      "input_sha256": "6bd2d42b8e6d22a1d4c4ec4af90aee02b8dc6fbaeb0acd62a6319c0797d4b3d5",
+      "output_sha256": "9672e6ebf393fb60fe5515235eb3b1a142666bbefb2666788b407264ce6fb7be",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 107008
+    },
+    "scipy/stats/_biasedurn.cp312-win_amd64.pyd": {
+      "input_sha256": "6cd89cd9c564e82d07576ccfc7c9447df4ed2e4efce6060228ea6198dcb5d6e7",
+      "output_sha256": "8373e945ca84ff90fc69abc755cdfdc4628f2c09c874b9f7454c092fc4370707",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 374784
+    },
+    "scipy/stats/_qmc_cy.cp312-win_amd64.pyd": {
+      "input_sha256": "46cd196028df91704be4ea927178425cb5d83b5041c8cd190163fe038c8ced29",
+      "output_sha256": "c908d3c24ead25645d2dce01a35bd470e278f3cc25e913b2a2bd90a0d6a3de90",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 1071616
+    },
+    "scipy/stats/_rcont/rcont.cp312-win_amd64.pyd": {
+      "input_sha256": "fcfeb902482d2ed3f1cf8733c0e86df4fa9210b51e18bd39b3b34b1e1bace8b9",
+      "output_sha256": "e065b15f7364f5d1d1c96bffbbda3ac1a1b18116d0f04edfd8caf52a1a01bc30",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 111616
+    },
+    "scipy/stats/_sobol.cp312-win_amd64.pyd": {
+      "input_sha256": "ee5fcd62c8d7f327aaff3d43ee84ac95d5c507ffcfa795d2eeaba615a33f504a",
+      "output_sha256": "89f3e6bd1c8bcc18ed09f035e9aaf2c0fcddb02d2bd3ab60eba71b479b0b29cc",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 168960
+    },
+    "scipy/stats/_stats.cp312-win_amd64.pyd": {
+      "input_sha256": "93d050e77912aec0db0cae5d283298a3c0c69910e7e8918a2043e877a632d3a9",
+      "output_sha256": "916dd583349e2bce85e853926252c94f57297ad1711c214cd7d5d614b332ae3d",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 453632
+    },
+    "select.pyd": {
+      "input_sha256": "279ac7ea8e3058179e5fa51eb5801036af8becc1aefe0b2d43b8d54bffaeeae3",
+      "output_sha256": "15beb6b6bd7f34aac02130a10e97e7b4f4aa01461b65e412ecd2a75cb6eb5536",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 18944
+    },
+    "sklearn/_cyutility.cp312-win_amd64.pyd": {
+      "input_sha256": "58c1f75ad76f6f6d9e70e0967c20e2a1aa5c1cea335cec240ea06a8a7391c8c6",
+      "output_sha256": "962a7d44e68c493e966fe5d71e8db3deb1a0570af23c9468ea67c9fad4850e8a",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 129024
+    },
+    "sklearn/cluster/_hdbscan/_linkage.cp312-win_amd64.pyd": {
+      "input_sha256": "6342f1b4b163fec8c1ac401a8c5488cfe7dcc578ff0ce838b0ab81c3a03c001e",
+      "output_sha256": "6e830b48e6c47686c656b924a6dd7138b10fa70ae88999331032cd4d05d86a6a",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 88064
+    },
+    "sklearn/cluster/_hdbscan/_reachability.cp312-win_amd64.pyd": {
+      "input_sha256": "038034f8e35657b98420f3410dbb0773b5cfa308e745e78eb5fd5d4ee1be204f",
+      "output_sha256": "890a2cb8d0eaf91672655a8a922a5cd277a778e3d617862e78c16e96c26279bb",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 143872
+    },
+    "sklearn/cluster/_hdbscan/_tree.cp312-win_amd64.pyd": {
+      "input_sha256": "4f6ffb9dc593df1263204fdcd48b9d729f41f036f4456e0f7da1505bb786c52d",
+      "output_sha256": "882a3f1132175913216b23544d89ba372a3061deb2d0fd05316bd47dc6463a0c",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 168448
+    },
+    "sklearn/manifold/_barnes_hut_tsne.cp312-win_amd64.pyd": {
+      "input_sha256": "3af83ff5f67d1c9a611face36dc060d80e7fb70a58a821a8976a4ff25ea7c0d8",
+      "output_sha256": "be03098032f0d6da0383c4a98927b1caeec90deffba3335c9a89de1c72afba91",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 64000
+    },
+    "sklearn/metrics/_dist_metrics.cp312-win_amd64.pyd": {
+      "input_sha256": "ca4ba8bae92df5daae7a7dbbdac15a07a93d0df0870b53ffe701ec1e02ff77ac",
+      "output_sha256": "0989266fb42f333129d72ced4a730e57f52c91670d4fa135521b5b5f8cc7d2a7",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 372736
+    },
+    "sklearn/metrics/_pairwise_distances_reduction/_radius_neighbors.cp312-win_amd64.pyd": {
+      "input_sha256": "3e0164ff762a8f060de04659c08d9575396d1bca1936e6ca00558f83d7c882ee",
+      "output_sha256": "8174dcf06fd24798c1cd2ac90c146fdc694965d692977dcef81120ce1e15a4a0",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 158208
+    },
+    "sklearn/metrics/_pairwise_distances_reduction/_radius_neighbors_classmode.cp312-win_amd64.pyd": {
+      "input_sha256": "033d718f9726ef09d26cd554e87eedb26062237f5e1141a935a617c026382780",
+      "output_sha256": "506315a92a5863a214c9d66f9d77f8da6f807abc8e570470076f4810e0eb6990",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 93696
+    },
+    "sklearn/neighbors/_ball_tree.cp312-win_amd64.pyd": {
+      "input_sha256": "fcee2186ea3fa26b6f546d6165542d5d2f49be688b236465b202c9ec886dea26",
+      "output_sha256": "9898f3b23a38cefa8534d4ed0edf44a53a0e1915b4e082a68eeeff2bd2e8b688",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 369152
+    },
+    "sklearn/neighbors/_kd_tree.cp312-win_amd64.pyd": {
+      "input_sha256": "a6c3c53b0e39a98e9698ad8dc2ee8eab4db400ffb3f8b6588a86dc12de4afe88",
+      "output_sha256": "ad90d6bcb426ba67ed6b4b78b60743cc294e594b8f5e199900f5c85ea48d8a4f",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 369152
+    },
+    "sklearn/neighbors/_quad_tree.cp312-win_amd64.pyd": {
+      "input_sha256": "ee7ac896c2a4208664b424ecb23c00a38f9e97598e88cb063ce1607540972d3e",
+      "output_sha256": "4c62cc0942ffc2acd9e6b0fa177f7674966f83908da0bc75674e6e78c04a0c4d",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 106496
+    },
+    "sklearn/tree/_criterion.cp312-win_amd64.pyd": {
+      "input_sha256": "9d54792ccfa50dac7002988bd7a9d94681eaf8df776b11a7548825a440db96b8",
+      "output_sha256": "0a0554e5cdce45dfcbadc08b8f8fd2ce647240e247a8e7b504a9f129dbadda3f",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 150528
+    },
+    "sklearn/tree/_partitioner.cp312-win_amd64.pyd": {
+      "input_sha256": "a9552713fb809cdc4d9282544c27efffb5dffa9c45f89a919f8497b3e54f29ef",
+      "output_sha256": "4a84185e53e54ed89750124dc615841efed59c68d21c6cbe01902edf5a10201a",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 111104
+    },
+    "sklearn/tree/_splitter.cp312-win_amd64.pyd": {
+      "input_sha256": "0b20944fdd733bc0acb6cb93dc9ed5ebdb945e02dc01a89d18c0ad36617f5e9d",
+      "output_sha256": "d341fe7249c4f3f7c99c19a3011b337d15e28d13f8abefd4917a99f47965a9eb",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 88064
+    },
+    "sklearn/tree/_tree.cp312-win_amd64.pyd": {
+      "input_sha256": "4fc913357d7581966366c6ab8234be39a843282083159a23a213af1bdf2d4a93",
+      "output_sha256": "8a0217d86f4bf783c3a64569dfbf6ac69b40dd3708e95e7a9aec043a02e5736f",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 279552
+    },
+    "sklearn/tree/_utils.cp312-win_amd64.pyd": {
+      "input_sha256": "ae18cb32d27315aeb872e05da7ae4aa163ef444f971ab4a872e8a018813825b3",
+      "output_sha256": "7c6e58fe7680f27ba7777eea20ed9d9f90f60ac707de65069d65ce5d946b086d",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 64000
+    },
+    "sklearn/utils/_vector_sentinel.cp312-win_amd64.pyd": {
+      "input_sha256": "9e5092c49dc2b6a9e04a13f00ee09c35a71809d068afe840ab1839f9e5675463",
+      "output_sha256": "be68de43be2ed5e6608ece3cbeaf3c22c9f376182087e7174ef987d7972036ca",
+      "fields": {
+        "c_source_string": 1
+      },
+      "size_bytes": 95232
+    },
+    "sqlite3.dll": {
+      "input_sha256": "36de53729851342743ca6a02e215efb16f28e4303f963f2097c778a4f3f5e533",
+      "output_sha256": "f43e59b01f0e1ca5ea63b2c9bc5ad96aecd0a04c8fcaaa3a12629602357ac1c3",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 1570816
+    },
+    "unicodedata.pyd": {
+      "input_sha256": "c72368519b07a559d650549b94bb2e6c2e9778a2bafc5bea25ad1d067f1ea26a",
+      "output_sha256": "ef3f4eae2eb5767753c31684a12bccc3a6666bcc8e600e47c08dbe26b1ebc497",
+      "fields": {
+        "codeview_pdb": 1
+      },
+      "size_bytes": 1126400
+    }
+  }
+}
