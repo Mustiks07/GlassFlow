@@ -367,6 +367,10 @@ test('real production UI: partial cuts survive reload, resume by history and ato
   await expect(page.getByRole('button', {name: 'Проверить фактическое исполнение', exact: true})).toBeDisabled();
   await expect(page.getByRole('button', {name: 'Подтвердить фактический расход один раз', exact: true})).toBeDisabled();
   const before = await (await page.request.get(`/api/v1/remnants/${parent.remnant_id}?dataset_id=${dataset_id}`)).json(); expect(before.status).toBe('reserved');
+  await page.getByText('Исправить складские метки выходов', {exact: true}).click(); await page.getByLabel('Складская метка выхода 1', {exact: true}).fill(parent.remnant_id);
+  await page.getByLabel('Метки выходов: сотрудник', {exact: true}).fill('UI-оператор меток'); await page.getByLabel('Метки выходов: причина', {exact: true}).fill('Синтетическая проверка конфликта метки после частичных операций'); await page.getByLabel('Я проверил метки; размеры, места и выполненные операции не меняются', {exact: true}).check();
+  const conflict = page.waitForResponse(response => response.url().endsWith('/output-identities') && response.request().method() === 'POST'); await page.getByRole('button', {name: 'Сохранить исправленные метки выходов', exact: true}).click(); expect((await conflict).status()).toBe(409);
+  await page.getByLabel('Складская метка выхода 1', {exact: true}).fill(''); await page.getByLabel('Я проверил метки; размеры, места и выполненные операции не меняются', {exact: true}).check(); await page.getByRole('button', {name: 'Сохранить исправленные метки выходов', exact: true}).click(); await expect(page.getByText('Свободные метки сохранены. Физические операции и геометрия не изменены.', {exact: true})).toBeVisible();
   await page.reload(); await page.getByText('Сохранённые исполнения и фактические операции', {exact: true}).click();
   await expect(page.getByLabel('Выбрать сохранённое исполнение', {exact: true})).toHaveValue(execution.execution_ref);
   await page.getByRole('button', {name: 'Открыть или продолжить сохранённое исполнение', exact: true}).click();
@@ -423,4 +427,37 @@ test('real actual-use UI: changed shapes need review and an untouched reserved p
   expect((await (await page.request.get(`/api/v1/remnants/UI-RETURN-A?dataset_id=${dataset_id}`)).json()).status).toBe('consumed'); expect((await (await page.request.get(`/api/v1/remnants/UI-RETURN-B?dataset_id=${dataset_id}`)).json()).status).toBe('available');
   await expect(page.getByText('Без обработки возвращены на склад: UI-RETURN-B.', {exact: false})).toBeVisible();
   await page.screenshot({path: path.resolve(__dirname, '../evidence/next-stage/actual-untouched-return.png')});
+});
+
+test('real recovery inspection UI: post-cut observation holds geometry and only an explicit verified false alarm resumes the same execution', async ({page}) => {
+  const workspace = await setup(page, 'Повторный осмотр после первого реза'); const dataset_id = workspace.dataset_id;
+  const {sheet, parent} = await handedOverOrder(page, dataset_id);
+  const body = {dataset_id, subject_type: 'order', subject_id: sheet.order_id, expected_version: sheet.version, execution_ref: 'new', execution_version: 1, operator: 'UI-оператор', note: 'Синтетический реальный HTTP setup начатого производства'};
+  const template = await post(page, '/cutting/execution-template', body); const source = await post(page, '/cutting/executions', {...body, parts: template.parts, placements: template.placements});
+  const profile = {technology: 'guillotine_rectangular', equipment_ref: 'Синтетический подтверждённый профиль осмотра', kerf_mm: 0, confirmed_by: 'UI-оператор', note: 'Явное синтетическое подтверждение нулевой модели потерь'};
+  const built = await post(page, '/cutting/cut-program', {dataset_id, execution_ref: source.execution_ref, execution_version: source.execution_version, remnant_id: parent.remnant_id, profile});
+  const execution = await post(page, `/cutting/executions/${source.execution_ref}/production`, {dataset_id, expected_version: source.execution_version, programs: [built.program], output_sets: [], operator: 'UI-оператор', note: 'Синтетический setup программы для настоящего UI-осмотра'});
+  await post(page, `/cutting/executions/${execution.execution_ref}/progress`, {dataset_id, expected_version: 0, completed_operations: {[parent.remnant_id]: 1}, operator: 'UI-оператор', note: 'Одна операторская операция, не датчик'});
+  const original = await (await page.request.get(`/api/v1/remnants/${parent.remnant_id}?dataset_id=${dataset_id}`)).json();
+  await page.getByRole('link', {name: 'Остатки и раскрой', exact: true}).click(); await page.getByText('Зарегистрировать изменение и проверить связанные действия', {exact: true}).click();
+  const panel = page.getByText('Зарегистрировать изменение и проверить связанные действия', {exact: true}).locator('..');
+  await panel.getByLabel('Наблюдаемый кусок', {exact: true}).selectOption(parent.remnant_id); await panel.getByLabel('Новая фактическая длина', {exact: true}).fill('30'); await panel.getByLabel('Новая фактическая ширина', {exact: true}).fill('20');
+  await panel.getByLabel('Сотрудник, подтвердивший наблюдение', {exact: true}).fill('UI-повторный осмотр'); await panel.getByLabel('Основание наблюдения или решения', {exact: true}).fill('Синтетическое подозрение расхождения после первого реза, требуется повторный осмотр');
+  await panel.getByLabel('Я проверил введённые сведения и подтверждаю выбранное действие', {exact: true}).check();
+  const observed = page.waitForResponse(response => response.url().endsWith('/recovery/events') && response.request().method() === 'POST'); await panel.getByRole('button', {name: 'Зафиксировать наблюдение и проверить связи', exact: true}).click(); const event = await (await observed).json();
+  expect(event.physical_reconciliation_required).toBe(true); expect(event.hold_active).toBe(true); expect(event.domain_change_applied).toBe(false);
+  await expect(panel.getByRole('button', {name: 'Применить наблюдение после освобождения резерва', exact: true})).toHaveCount(0);
+  const inspectButton = panel.getByRole('button', {name: 'Подтвердить повторный осмотр и отозвать ложное наблюдение', exact: true}); await expect(inspectButton).toBeDisabled();
+  await panel.getByLabel('Повторный осмотр: длина', {exact: true}).fill('30'); await panel.getByLabel('Повторный осмотр: ширина', {exact: true}).fill('20'); await panel.getByLabel('Повторный осмотр: дефекты', {exact: true}).selectOption(original.defect ? 'yes' : 'no');
+  await panel.getByLabel('Я повторно осмотрел материал и программу; исходное наблюдение было ошибочным', {exact: true}).check();
+  const rejected = page.waitForResponse(response => response.url().endsWith('/inspect-retract') && response.request().method() === 'POST'); await inspectButton.click(); const conflict = await rejected; expect(conflict.status()).toBe(409); expect((await conflict.json()).code).toBe('INSPECTION_GEOMETRY_CHANGED');
+  expect((await (await page.request.get(`/api/v1/remnants/${parent.remnant_id}?dataset_id=${dataset_id}`)).json()).dimensions).toEqual(original.dimensions);
+  await panel.getByLabel('Повторный осмотр: длина', {exact: true}).fill(String(original.dimensions.length_mm)); await panel.getByLabel('Повторный осмотр: ширина', {exact: true}).fill(String(original.dimensions.width_mm));
+  await panel.getByLabel('Основание наблюдения или решения', {exact: true}).fill('Синтетическая повторная проверка подтвердила старые факты и программу; первоначальный замер ошибочен'); await panel.getByLabel('Я повторно осмотрел материал и программу; исходное наблюдение было ошибочным', {exact: true}).check();
+  const resolved = page.waitForResponse(response => response.url().endsWith('/inspect-retract') && response.request().method() === 'POST'); await inspectButton.click(); const response = await resolved; expect(response.ok(), await response.text()).toBeTruthy(); const result = await response.json(); expect(result.observation_retracted).toBe(true); expect(result.hold_active).toBe(false); expect(result.dimensions).toEqual({length_mm: 30, width_mm: 20});
+  await expect(panel.getByText('Повторный осмотр подтверждён; можно продолжить сохранённое исполнение', {exact: true})).toBeVisible();
+  await page.reload(); await page.getByText('Зарегистрировать изменение и проверить связанные действия', {exact: true}).click(); await page.getByLabel('Сохранённые изменения', {exact: true}).selectOption(event.event_id);
+  await expect(page.getByText('Ложное наблюдение отозвано после осмотра.', {exact: false})).toBeVisible();
+  const saved = await (await page.request.get(`/api/v1/cutting/executions/${execution.execution_ref}/production?dataset_id=${dataset_id}`)).json(); expect(saved.progress.completed_operations[parent.remnant_id]).toBe(1); expect(saved.execution_ref).toBe(execution.execution_ref);
+  await page.screenshot({path: path.resolve(__dirname, '../evidence/next-stage/partial-observation-inspected.png')});
 });

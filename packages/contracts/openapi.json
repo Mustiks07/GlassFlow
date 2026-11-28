@@ -12448,6 +12448,155 @@
         }
       }
     },
+    "/api/v1/cutting/executions/{execution_ref}/output-identities": {
+      "post": {
+        "tags": [
+          "cutting-workflows",
+          "production"
+        ],
+        "summary": "Correct Output Identities",
+        "operationId": "correct_output_identities_api_v1_cutting_executions__execution_ref__output_identities_post",
+        "parameters": [
+          {
+            "name": "execution_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Execution Ref"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutputIdentityCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputIdentityEvidence"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/v1/baskets/{basket_id}/selection": {
       "post": {
         "tags": [
@@ -24162,6 +24311,154 @@
         }
       }
     },
+    "/api/v1/recovery/events/{event_id}/inspect-retract": {
+      "post": {
+        "tags": [
+          "recovery"
+        ],
+        "summary": "Inspect Retract",
+        "operationId": "inspect_retract_api_v1_recovery_events__event_id__inspect_retract_post",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecoveryInspectionConfirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryEvent"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/v1/recovery/events/{event_id}/solve": {
       "post": {
         "tags": [
@@ -33733,6 +34030,12 @@
           "sensor_verified": {
             "type": "boolean",
             "title": "Sensor Verified"
+          },
+          "identity_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Identity Version",
+            "default": 0
           }
         },
         "additionalProperties": false,
@@ -33961,6 +34264,12 @@
           "created_at": {
             "type": "string",
             "title": "Created At"
+          },
+          "identity_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Identity Version",
+            "default": 0
           }
         },
         "additionalProperties": false,
@@ -38696,6 +39005,125 @@
         ],
         "title": "OrderSheet"
       },
+      "OutputIdentityCommand": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Version"
+          },
+          "replacements": {
+            "items": {
+              "$ref": "#/components/schemas/OutputIdentityReplacement"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Replacements"
+          },
+          "operator": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Operator"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "expected_version",
+          "operator",
+          "note"
+        ],
+        "title": "OutputIdentityCommand"
+      },
+      "OutputIdentityEvidence": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "execution_ref": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Execution Ref"
+          },
+          "identity_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Identity Version"
+          },
+          "output_sets": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionParentOutputs"
+            },
+            "type": "array",
+            "title": "Output Sets"
+          },
+          "physical_inventory_changed": {
+            "type": "boolean",
+            "title": "Physical Inventory Changed",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "execution_ref",
+          "identity_version",
+          "output_sets"
+        ],
+        "title": "OutputIdentityEvidence"
+      },
+      "OutputIdentityReplacement": {
+        "properties": {
+          "parent_remnant_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Parent Remnant Id"
+          },
+          "child_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Child Index"
+          },
+          "remnant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remnant Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parent_remnant_id",
+          "child_index"
+        ],
+        "title": "OutputIdentityReplacement"
+      },
       "Part": {
         "properties": {
           "part_id": {
@@ -41930,6 +42358,16 @@
             ],
             "title": "Selected Candidate Id"
           },
+          "physical_reconciliation_required": {
+            "type": "boolean",
+            "title": "Physical Reconciliation Required",
+            "default": false
+          },
+          "observation_retracted": {
+            "type": "boolean",
+            "title": "Observation Retracted",
+            "default": false
+          },
           "notes": {
             "items": {
               "type": "string"
@@ -42051,6 +42489,69 @@
           "human_confirmed"
         ],
         "title": "RecoveryEventCreate"
+      },
+      "RecoveryInspectionConfirm": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Dataset Id"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Version"
+          },
+          "operator": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Operator"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "human_confirmed": {
+            "type": "boolean",
+            "const": true,
+            "title": "Human Confirmed"
+          },
+          "expected_remnant_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Remnant Version"
+          },
+          "confirmed_dimensions": {
+            "$ref": "#/components/schemas/Dimensions"
+          },
+          "confirmed_defect": {
+            "type": "boolean",
+            "title": "Confirmed Defect"
+          },
+          "observation_retracted": {
+            "type": "boolean",
+            "const": true,
+            "title": "Observation Retracted"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "expected_version",
+          "operator",
+          "note",
+          "human_confirmed",
+          "expected_remnant_version",
+          "confirmed_dimensions",
+          "confirmed_defect",
+          "observation_retracted"
+        ],
+        "title": "RecoveryInspectionConfirm"
       },
       "RecoveryRepair": {
         "properties": {
