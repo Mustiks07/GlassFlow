@@ -1,0 +1,140 @@
+"""Customer request semantics survive pricing, storage and revision boundaries."""
+
+import json
+from decimal import Decimal
+
+import pytest
+from conftest import import_dataset
+from fastapi.testclient import TestClient
+
+from glassflow.main import create_app
+from glassflow.modules.intelligence.nlu.extract import extract
+from glassflow.modules.intelligence.quality.dialogs import check_dialog
+
+
+@pytest.fixture
+def client(tmp_path):
+    with TestClient(create_app(tmp_path, testing=True)) as client:
+        client.get("/api/v1/session").raise_for_status()
+        yield client
+
+
+@pytest.mark.parametrize(("phrase", "expected"), [
+    ("сто сорок три детали", 143), ("две тысячи тридцать одна штука", 2031),
+    ("девятнадцать листов", 19), ("пара штук", 2),
+    ("две детали и еще три детали", 5), ("2 и еще 3 таких же", 5),
+    ("не пять штук, а три штуки", 3), ("количество: тридцать семь", 37),
+])
+def test_full_count_expression(phrase, expected):
+    parsed = extract(phrase)
+    assert parsed.quantity == expected and not parsed.invalid_quantity
+
+
+@pytest.mark.parametrize("phrase", [
+    "от двух до семи деталей", "две или четыре штуки", "по две детали",
+    "одна с половиной штуки", "количество: примерно четыре", "двадцать двадцать две штуки",
+    "3 детали, из них 2 штуки", "не пять штук", "1 / 3 листа",
+])
+def test_indeterminate_count_has_no_confirmable_quantity(phrase):
+    parsed = extract(phrase)
+    assert parsed.quantity is None and parsed.invalid_quantity
+
+
+@pytest.mark.parametrize(("client_text", "answer", "verdict", "correct"), [
+    ("Какова цена листа стекла серого 8 мм?", "20 000 тг", "ERROR", "90000"),
+    ("Какова цена стекла серого 8 мм за м²?", "90 000 тг", "ERROR", "20000"),
+    ("Стекло 6 мм прозрачное 500×300 мм, четырнадцать штук. Итог?", "16 800 тг", "OK", None),
+    ("Стекло 6 мм прозрачное 500×300 мм, четырнадцать штук. Итог?", "1 200 тг", "ERROR", "16800"),
+    ("Стекло 6 мм прозрачное 500×300 мм. Сколько стоит?", "8 000 тг за м²", "NEEDS_REVIEW", None),
+    ("Стекло 6 мм прозрачное 500×300 мм с редким покрытием. Общая сумма?", "1 200 тг", "NEEDS_REVIEW", None),
+    ("Стекло 6 мм прозрачное 500×300 мм, от 3 до 7 штук. Итого?", "8 400 тг", "NEEDS_REVIEW", None),
+])
+def test_reply_inherits_commercial_basis(kb, client_text, answer, verdict, correct):
+    result = check_dialog(kb, "reused-id", client_text, answer)
+    assert (result.verdict, result.correct) == (verdict, correct)
+
+
+def test_unpriced_modifier_survives_reopen_and_requires_explicit_exclusion(client, imported):
+    dataset = imported["dataset_id"]
+    request = dict(dataset_id=dataset, kb_version=imported["kb_version"], allow_ai=False, customer_id="synthetic")
+    turns = "/api/v1/assistant/turns"
+    first = client.post(turns, json=request | {"text":
+        "Стекло прозрачное 6 мм, 500×300 мм, три детали с декоративной инкрустацией. Сколько за всё?"})
+    assert first.status_code == 200, first.text
+    turn = first.json()
+    quote = turn["quote"]
+    path = f"/api/v1/quotes/{quote['quote_id']}"
+    assert quote["status"] == "needs_review" and quote["total_tg"] is None
+    assert Decimal(quote["known_subtotal_tg"]) == 3600
+    assert quote["processing"]["unpriced_services"] == ["декоративной инкрустацией"]
+    assert "инкрустаци" in turn["answer"]
+    saved = client.get(path, params={"dataset_id": dataset}).json()
+    assert saved["unknown_components"] == quote["unknown_components"]
+    def confirm(revision, key):
+        return client.post(path + "/confirm", json=dict(dataset_id=dataset, expected_revision=revision,
+                           confirmed_by="semantic-test"), headers={"Idempotency-Key": key})
+    assert confirm(1, "blocked-unknown-test").status_code == 409
+    revision = client.post(path + "/revise", json=dict(dataset_id=dataset, expected_revision=1,
+                           changes={"quantity": 4, "processing": {"kind": "none"}}))
+    assert revision.status_code == 200, revision.text
+    assert revision.json()["total_tg"] is None and Decimal(revision.json()["known_subtotal_tg"]) == 4800
+    excluded = client.post(path + "/revise", json=dict(dataset_id=dataset, expected_revision=2,
+                           changes={"processing": {"kind": "none", "unpriced_services": []}}))
+    assert excluded.status_code == 200, excluded.text
+    assert excluded.json()["status"] == "calculated" and Decimal(excluded.json()["total_tg"]) == 4800
+    assert confirm(2, "blocked-stale-test").status_code == 409
+    assert confirm(3, "confirm-revised-test").status_code == 200
+    assert confirm(3, "confirm-revised-test").status_code == 200
+
+
+def test_spoken_change_to_quantity_preserves_services_until_excluded(client, imported):
+    scope = dict(dataset_id=imported["dataset_id"], kb_version=imported["kb_version"], allow_ai=False)
+    url = "/api/v1/assistant/turns"
+    first = client.post(url, json=scope | {"text": "Стекло прозрачное 6 мм 400х500 мм, две штуки с росписью."}).json()
+    assert first["quote"]["total_tg"] is None
+    scope["conversation_id"] = first["conversation_id"]
+    second = client.post(url, json=scope | {"text": "Количество: одиннадцать штук."}).json()
+    assert second["quote"]["total_tg"] is None and Decimal(second["quote"]["known_subtotal_tg"]) == 17600
+    final = client.post(url, json=scope | {"text": "Без обработки."}).json()
+    assert final["quote"]["revision"] == 3 and Decimal(final["quote"]["total_tg"]) == 17600
+
+
+@pytest.mark.parametrize("separator", [" и ", "; ", "\n"])
+def test_multiple_product_lines_use_current_imported_prices_and_ids(client, uploads, separator):
+    transformed = []
+    for filename, content in uploads:
+        if filename == "ksm_knowledge_base.json":
+            kb = json.loads(content)
+            for index, product in enumerate(reversed(kb["товары"])):
+                product["id"] = f"synthetic-sku-{index + 12}"
+                if product["название"] == "Стекло 6 мм прозрачное":
+                    product["цена_за_м2_тг"] = 7100
+                elif product["название"] == "Стекло серое 8 мм":
+                    product["цена_за_м2_тг"] = 16000
+            kb["товары"].reverse()
+            content = json.dumps(kb, ensure_ascii=False).encode()
+        transformed.append((filename, content))
+    imported = import_dataset(client, transformed)
+    scope = dict(dataset_id=imported["dataset_id"], kb_version=imported["kb_version"])
+    first = "Стекло прозрачное 6 мм 500х300 мм, две штуки"
+    second = "стекло серое 8 мм 200х300 мм, три штуки"
+    question = first + separator + second + ". Общая стоимость?"
+    reply = client.post("/api/v1/assistant/turns", json=scope | dict(text=question, allow_ai=False)).json()
+    assert reply["status"] == "answered" and "5 010" in reply["answer"] and reply["quote"] is None
+    rows = [dict(id="changed-price-a", client=question, manager="Итого 5 010 тг."),
+            dict(id="changed-price-b", client=question, manager="Итого 6 000 тг.")]
+    batch = client.post("/api/v1/quality/batch", json=scope | dict(dialogs=rows))
+    assert batch.status_code == 200, batch.text
+    for row, expected, verdict in zip(rows, [("OK", None), ("ERROR", "5010")], batch.json()["verdicts"]):
+        single = client.post("/api/v1/quality/check", json=scope | row)
+        assert single.status_code == 200
+        assert single.json() == verdict and (verdict["verdict"], verdict["correct"]) == expected
+        assert all(item["record_id"].startswith("synthetic-sku-") for item in verdict["evidence"])
+
+def test_clarified_range_accepts_exact_quantity_without_repeating_product(engine):
+    first = engine.respond("Стекло 6 мм прозрачное 400×500 мм, от двух до пяти штук.")
+    assert first.pricing is None and first.status == "clarification"
+    second = engine.respond("Беру четыре.", first.context)
+    assert second.pricing.total == Decimal("6400.00")
+    lower_bound = engine.respond("Стекло 6 мм прозрачное 400×500 мм, от 8 штук.")
+    assert lower_bound.pricing is None and lower_bound.status == "clarification"

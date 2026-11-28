@@ -1,0 +1,124 @@
+"""Count expressions shared by request parsing, customer dialogs and catalogue-name matching."""
+
+from __future__ import annotations
+
+import re
+from decimal import Decimal, InvalidOperation
+
+from ..catalog.text import stem, stems_match, words
+
+# Inflected forms of cardinal components. Composition happens in the grammar, never by suffix match.
+_FORMS = {
+    0: "ноль нуль нуля", 1: "один одна одно одну одного одной", 2: "два две двух двум",
+    3: "три трех трем", 4: "четыре четырех четырем", 5: "пять пяти", 6: "шесть шести",
+    7: "семь семи", 8: "восемь восьми", 9: "девять девяти", 10: "десять десяти",
+    11: "одиннадцать одиннадцати", 12: "двенадцать двенадцати", 13: "тринадцать тринадцати",
+    14: "четырнадцать четырнадцати", 15: "пятнадцать пятнадцати", 16: "шестнадцать шестнадцати",
+    17: "семнадцать семнадцати", 18: "восемнадцать восемнадцати", 19: "девятнадцать девятнадцати",
+    20: "двадцать двадцати", 30: "тридцать тридцати", 40: "сорок сорока", 50: "пятьдесят пятидесяти",
+    60: "шестьдесят шестидесяти", 70: "семьдесят семидесяти", 80: "восемьдесят восьмидесяти",
+    90: "девяносто девяноста", 100: "сто ста", 200: "двести двухсот", 300: "триста трехсот",
+    400: "четыреста четырехсот", 500: "пятьсот пятисот", 600: "шестьсот шестисот", 700: "семьсот семисот",
+    800: "восемьсот восьмисот", 900: "девятьсот девятисот",
+}
+_VALUES = {word: value for value, forms in _FORMS.items() for word in forms.split()}
+_SCALE = {"тысяча", "тысячи", "тысяч", "тысячу"}
+_INEXACT = "полтора полторы дюжина десятка десятков десяток половина половину треть четверть четверти несколько пара пару пары пар приблизительно примерно около минимум максимум".split()
+_PART = "|".join(sorted(_VALUES.keys() | _SCALE | set(_INEXACT), key=len, reverse=True))
+_WORD = rf"(?:{_PART})(?![а-я])"
+_WORDS = rf"{_WORD}(?:\s+{_WORD})*"
+_DIGITS = r"(?:\(\s*)?(?:[+\-−]\s*)?\d[\d.,/e+\-− ()]*"
+_ATOM = rf"(?:{_WORDS}|{_DIGITS})"
+_EXPR = rf"(?:(?:от|до|по|не менее|не более|не|минус|около|примерно)\s+)?{_ATOM}(?:\s*(?:до|или|либо|с половиной|с четвертью|[-–])\s*(?:{_ATOM})?)?"
+_NOUN = r"(?:таких же|такие же|шт\b\.?|штук\w*|штуч\w*|детал\w*|лист(?:а|ов)?\b|изделий|изделия|зеркал(?:а|о)?\b|стек(?:ол|ла|ло)\b|полок)"
+_ADJ = r"(?:обычн\w*|прозрачн\w*|сер\w*|бронзов\w*|кален\w*|закален\w*|рифлен\w*|зеркальн\w*|черн\w*|бел\w*|матов\w*|тонированн\w*)"
+_START = r"(?:(?<![\w.,/+\-−])|(?<=[a-zа-я][.,]))"
+_COUNT = re.compile(rf"{_START}(?P<amount>{_EXPR})\s*(?:{_ADJ}\s+){{0,4}}{_NOUN}")
+_EXPLICIT = re.compile(rf"\b(?:в количестве|количеств\w*|кол-?во)\s*[:=]?\s*(?P<amount>{_EXPR}|[^\s,;.?!]+)")
+_BEFORE_NAME = re.compile(rf"{_START}(?P<amount>{_EXPR})\s+(?P<name>[а-яa-z-]+)")
+_INTEGER = re.compile(r"(?:[+\-−]\s*)?(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?")
+# An explicit lower bound can describe a conditional tariff, without choosing an order quantity.
+_THRESHOLD = re.compile(r"от\s+\d+$")
+
+
+def _under_thousand(tokens: list[str]) -> int | None:
+    if not tokens or any(word not in _VALUES for word in tokens):
+        return None
+    parts = [_VALUES[word] for word in tokens]
+    total = parts.pop(0) if parts[0] >= 100 else 0
+    if parts and parts[0] >= 100:
+        return None
+    if parts and parts[0] >= 20:
+        total += parts.pop(0)
+        if parts and not 1 <= parts[0] <= 9:
+            return None
+    if parts:
+        total += parts.pop(0)
+    return None if parts else total
+
+
+def quantity_value(raw: str) -> Decimal:
+    token = raw.strip().rstrip(".,").strip()
+    if token.startswith("(") and token.endswith(")"):
+        token = token[1:-1].strip()
+    if _INTEGER.fullmatch(token):
+        try:
+            return Decimal(token.replace(" ", "").replace(",", ".").replace("−", "-"))
+        except InvalidOperation:
+            return Decimal(0)
+    tokens = token.split()
+    scales = [index for index, word in enumerate(tokens) if word in _SCALE]
+    if not scales:
+        return Decimal(_under_thousand(tokens) or 0)
+    if len(scales) == 1:
+        idx = scales[0]
+        high = _under_thousand(tokens[:idx]) if idx else 1
+        low = _under_thousand(tokens[idx + 1:]) if idx + 1 < len(tokens) else 0
+        if high and low is not None:
+            return Decimal(1000 * high + low)
+    return Decimal(0)
+
+
+def count_in_text(value: str, product_name: str = "") -> tuple[int | None, str | None, str | None]:
+    """Return exact count, source text and unresolved expression. Overlapping markers describe one count."""
+    matches = list(_EXPLICIT.finditer(value)) + list(_COUNT.finditer(value))
+    if product_name:
+        names = {stem(w) for w in words(product_name) if len(w) > 3 and not w.isdigit()}
+        matches.extend(m for m in _BEFORE_NAME.finditer(value)
+                       if m["name"] not in {"мм", "см", "м", "шт", "м2", "тг", "тенге", "вт"}
+                       and any(stems_match(stem(m["name"]), candidate) for candidate in names))
+    spans = {}
+    for m in matches:
+        raw = m["amount"].strip()
+        if _THRESHOLD.fullmatch(raw) and not re.search(r"\bдо\b", m.group()):
+            continue
+        start = m.start("amount")
+        count = quantity_value(raw)
+        if raw.startswith("от ") and re.search(r"\bдо\b", value[m.end():m.end() + 12]):
+            count = Decimal(0)
+        if raw in {"пара", "пару"} and re.search(r"\b(?:штук|шт\b|детал|лист|стек|зеркал)", m.group()):
+            count = Decimal(2)
+        spans[start] = (m.end(), str(m.group()).strip(), count)
+    if not spans:
+        return None, None, None
+    # Unrepeated count nouns in an addition / contrast still bind the whole phrase.
+    first = min(spans)
+    prior = re.search(rf"{_START}(?P<raw>{_EXPR})\s*(?P<op>,?\s*(?:и (?:еще|плюс)|плюс|или|либо))\s*$", value[:first])
+    if prior and prior.start("raw") not in spans:
+        spans[prior.start("raw")] = (prior.end("raw"), prior["raw"], quantity_value(prior["raw"]))
+    ordered = sorted(spans.items())
+    source = " / ".join(item[1] for _, item in ordered)
+    if len(spans) == 1:
+        count = next(iter(spans.values()))[2]
+        if 0 < count <= 2_147_483_647 and count == count.to_integral():
+            return int(count), source, None
+    else:
+        connectors = [value[previous[1][0]:following[0]].strip(" ,") for previous, following in zip(ordered, ordered[1:])]
+        counts = [item[2] for _, item in ordered]
+        if all(re.fullmatch(r"(?:и\s+)?(?:еще|плюс)(?:\s+еще)?", c) for c in connectors):
+            if all(n > 0 and n == n.to_integral() for n in counts) and sum(counts) <= 2_147_483_647:
+                return int(sum(counts)), source, None
+        if len(ordered) == 2 and ordered[0][1][1].startswith("не ") and connectors[0] in {"а", ""}:
+            if counts[-1] > 0 and counts[-1] == counts[-1].to_integral():
+                return int(counts[-1]), source, None
+    return None, source, source

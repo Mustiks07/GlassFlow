@@ -16,17 +16,20 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 
 from glassflow.contracts.common import Evidence
 from glassflow.contracts.intelligence import DialogVerdict, PriceMention
 
+from ..catalog.identity import lookup_identity
 from ..catalog.kb import KnowledgeBase, Product
 from ..catalog.matching import UNSUPPORTED_IDENTIFIERS, match_products
 from ..catalog.text import normalize
 from ..nlu.extract import extract
-from ..pricing import PricingInput, calculate, pricing_input_for
+from ..nlu.lines import order_lines
+from ..nlu.quantities import count_in_text
+from ..pricing import calculate, pricing_input_for
 
 TOLERANCE = Decimal("0.5")
 _MONEY = re.compile(
@@ -79,10 +82,10 @@ def _meaning(clause: str) -> str:
         return "bulk_unit"
     if re.search(r"в розниц|розничн|за штуку|/\s*шт|за шт\b", clause):
         return "retail_unit"
-    if re.search(r"\bлист", clause):
-        return "per_sheet"
     if re.search(r"итого|всего|получится|выйдет|общая|за все|стоимость заказа|за \d+ (?:шт|штук|детал)|за детал", clause):
         return "total"
+    if re.search(r"\bлист", clause):
+        return "per_sheet"
     return "unspecified"
 
 
@@ -142,6 +145,8 @@ class _Refs:
     total_requested: bool
     client_basis: str
     bulk_context: bool
+    requested_key: str | None
+    require_total_answer: bool
 
 
 def _references(kb: KnowledgeBase, product: Product, client: str, manager: str) -> _Refs:
@@ -158,28 +163,44 @@ def _references(kb: KnowledgeBase, product: Product, client: str, manager: str) 
         evidence[entry.price_type] = ev(entry.source_field)
     formats = {product.attributes["sheet_format_mm"]} if "sheet_format_mm" in product.attributes else set()
     ex = extract(client, format_exclusions=formats)
-    total_requested = False
-    if ex.dimensions and not product.is_hardware:
-        total_requested = True
-        dims = ex.dimensions[0]
+    if product.is_hardware:
+        ex.quantity, ex.quantity_source, ex.invalid_quantity = count_in_text(ex.text, product.name)
+    order_words = bool(re.search(r"итого|за все|общая|общую|за заказ|сумм|весь заказ", ex.text))
+    piece_question = bool(re.search(r"за (?:одну |1 )?(?:деталь|штуку|шт\b)|одна деталь", ex.text))
+    total_requested = bool(ex.dimensions or ex.quantity or ex.invalid_quantity or order_words or ex.unknown_services)
+    price_basis = "unit" if product.is_hardware else ("per_sheet" if ex.price_basis == "per_sheet" else "per_m2")
+    dims = ex.dimensions[0] if len(ex.dimensions) == 1 else None
+    if total_requested:
+        count = ex.quantity if ex.quantity is not None else (1 if dims or ex.price_basis == "per_sheet" else None)
         request, edge_unknown = pricing_input_for(
-            product,
-            length_mm=dims.length_mm,
-            width_mm=dims.width_mm,
-            quantity=ex.quantity or 1,
-            processing="none" if ex.processing_negated else ex.processing,
-            edge_sides=ex.edge_sides,
-            selected_sides=ex.selected_sides,
-            price_basis="per_m2",
+            product, length_mm=dims.length_mm if dims else None, width_mm=dims.width_mm if dims else None,
+            quantity=count, processing="none" if ex.processing_negated else ex.processing,
+            edge_sides=ex.edge_sides, selected_sides=ex.selected_sides, price_basis=price_basis,
         )
-        values["total"] = None if edge_unknown else calculate(kb, request).total
-        evidence["total"] = Evidence(source="pricing", source_version=kb.version, record_id=product.product_id, field="total")
-    elif product.is_hardware and ex.quantity:
-        total_requested = True
-        values["total"] = calculate(kb, PricingInput(product, quantity=ex.quantity, price_basis="unit")).total
-        evidence["total"] = Evidence(source="pricing", source_version=kb.version, record_id=product.product_id, field="total")
+        blocked = (ex.invalid_quantity or ex.invalid_dimensions or ex.ambiguous_dimensions or len(ex.dimensions) > 1
+                   or edge_unknown or any(label not in normalize(product.name) for label in ex.unknown_services))
+        values["total"] = None if blocked else calculate(kb, request).total
+        evidence["total"] = ev_total = Evidence(source="pricing", source_version=kb.version, record_id=product.product_id, field="total")
+        if dims and not product.is_hardware:
+            values["piece"] = None if blocked else calculate(kb, replace(request, quantity=1)).total
+            evidence["piece"] = ev_total
     bulk_context = ex.tier_inquiry or bool(re.search(r"от\s+\d+\s*(?:шт|штук)|оптом", normalize(manager)))
-    return _Refs(values, evidence, total_requested, ex.price_basis, bulk_context)
+    unit_question = bool(re.search(r"за (?:1 |одну? )?(?:м2|квадрат|кв\.?\s*м)|за лист", ex.text))
+    if product.is_hardware and (piece_question or not total_requested):
+        bulk = product.price("bulk_unit")
+        use_bulk = (ex.tier_inquiry or (ex.quantity and bulk and bulk.minimum_quantity and ex.quantity >= bulk.minimum_quantity))
+        requested_key = "bulk_unit" if use_bulk else "retail_unit"
+    elif piece_question and dims:
+        requested_key = "piece"
+    elif total_requested and (order_words or not unit_question or "по цене за" in ex.text):
+        requested_key = "total"
+    elif ex.price_basis != "auto":
+        requested_key = ex.price_basis
+    else:
+        known = [key for key in ("per_m2", "per_sheet") if values.get(key) is not None]
+        requested_key = known[0] if len(known) == 1 else None
+    return _Refs(values, evidence, total_requested, ex.price_basis, bulk_context, requested_key,
+                 requested_key == "total" and (order_words or bool(dims)))
 
 
 @dataclass
@@ -218,17 +239,20 @@ def bulk_price_scope(product: Product, client: str, claim: str) -> str:
 
 def _candidates_for(mention: _Mention, refs: _Refs, product: Product) -> tuple[list[str], str | None]:
     """Reference keys a mention may legitimately mean, and the key that defines its correction."""
-    values = refs.values
-    if mention.meaning in {"per_m2", "per_sheet", "retail_unit", "bulk_unit", "total"}:
-        return [mention.meaning], mention.meaning
-    if product.is_hardware:
-        keys = ["retail_unit"] + (["bulk_unit"] if refs.bulk_context else []) + (["total"] if refs.total_requested else [])
-        return keys, "total" if refs.total_requested else "retail_unit"
-    if refs.total_requested:
-        return ["total", "per_m2"], "total"
-    keys = ["per_sheet", "per_m2"] if refs.client_basis == "per_sheet" else ["per_m2", "per_sheet"]
-    correction = next((k for k in keys if values.get(k) is not None), None)
-    return keys, correction
+    if mention.meaning == "total" and product.is_hardware is False and "piece" in refs.values and "за детал" in mention.clause:
+        return ["piece"], "piece"
+    if mention.meaning == "retail_unit" and not product.is_hardware and "piece" in refs.values:
+        return ["piece"], "piece"
+    if mention.meaning == "unspecified":
+        if refs.requested_key is None:
+            # Without a stated basis a true catalogue interpretation is admissible,
+            # but we cannot pick an arbitrary correction to an unlabelled claim.
+            return ["per_m2", "per_sheet"], None
+        return [refs.requested_key], refs.requested_key
+    if (mention.meaning == "retail_unit" and "розни" not in mention.clause
+            and refs.requested_key == "bulk_unit"):
+        return ["bulk_unit"], "bulk_unit"
+    return [mention.meaning], mention.meaning
 
 
 def _evaluate(kb: KnowledgeBase, product: Product, client: str, manager: str) -> _Evaluation:
@@ -239,6 +263,7 @@ def _evaluate(kb: KnowledgeBase, product: Product, client: str, manager: str) ->
     error_reason = None
     unresolved = False
     unresolved_reason = None
+    accepted_keys = []
     for mention in mentions:
         keys, correction_key = _candidates_for(mention, refs, product)
         if "bulk_unit" in keys:
@@ -261,6 +286,7 @@ def _evaluate(kb: KnowledgeBase, product: Product, client: str, manager: str) ->
         known = [(k, refs.values[k]) for k in keys if refs.values.get(k) is not None]
         hit = next((k for k, value in known if _close(mention.amount, value)), None)
         if hit is not None:
+            accepted_keys.append(hit)
             evidence.append(refs.evidence[hit])
             continue
         correct = refs.values.get(correction_key) if correction_key else None
@@ -274,13 +300,10 @@ def _evaluate(kb: KnowledgeBase, product: Product, client: str, manager: str) ->
         return _Evaluation("ERROR", error[0], error[1], evidence, mentions, error_reason)
     if unresolved:
         return _Evaluation("UNRESOLVED", None, None, evidence, mentions, unresolved_reason)
-    key = None
-    if mentions:
-        for k in ("retail_unit", "per_m2", "total", "per_sheet", "bulk_unit"):
-            if refs.values.get(k) is not None and _close(mentions[0].amount, refs.values[k]):
-                key = k
-                break
-    return _Evaluation("OK", None, key, evidence, mentions)
+    if mentions and refs.require_total_answer and "total" not in accepted_keys:
+        if not ("piece" in accepted_keys and refs.values.get("piece") == refs.values.get("total")):
+            return _Evaluation("UNRESOLVED", None, None, evidence, mentions, "requested_total_missing")
+    return _Evaluation("OK", None, accepted_keys[0] if accepted_keys else None, evidence, mentions)
 
 
 def _views(mentions: list[_Mention]) -> list[PriceMention]:
@@ -304,7 +327,9 @@ def _from_evaluation(dialog_id: str, product: Product, evaluation: _Evaluation, 
     if evaluation.verdict == "UNRESOLVED":
         return DialogVerdict(
             verdict="NEEDS_REVIEW", evidence=evaluation.evidence, reason_code=evaluation.reason_code or "price_not_in_kb",
-            explanation_ru=("Не подтверждено количество или условие оптового порога; уточните применимость тарифа."
+            explanation_ru=("Указанная ставка верна. Клиент спросил общий итог; в ответе его нет."
+                            if evaluation.reason_code == "requested_total_missing" else
+                            "Не подтверждено количество или условие оптового порога; уточните применимость тарифа."
                             if evaluation.reason_code in {"bulk_threshold_unconfirmed", "bulk_condition_not_supported"} else
                             "Цены для этого смысла числа нет в базе; проверить может только менеджер."), **base,
         )
@@ -316,7 +341,17 @@ def _from_evaluation(dialog_id: str, product: Product, evaluation: _Evaluation, 
 
 def check_dialog(kb: KnowledgeBase, dialog_id: str, client: str, manager: str) -> DialogVerdict:
     digest = hashlib.sha256(f"{client}\x1f{manager}".encode("utf-8")).hexdigest()
-    if extract(f"{client} {manager}").model_codes:
+    lines = order_lines(kb, client)
+    if len(lines) > 1:
+        return _basket_verdict(kb, dialog_id, lines, manager, digest)
+    codes = extract(f"{client} {manager}").model_codes
+    if codes and len(codes) == 1:
+        identity = lookup_identity(kb, codes[0])
+        if identity.status == "present_priced" and len(identity.matched_product_ids) == 1:
+            product = kb.product(identity.matched_product_ids[0])
+            return _from_evaluation(dialog_id, product, _evaluate(kb, product, client, manager),
+                                    "price_matches_kb", digest)
+    if codes:
         return _model_code_verdict(kb, dialog_id, client, manager, digest)
     client_match = match_products(kb, client)
     if client_match.reason_code in UNSUPPORTED_IDENTIFIERS:
@@ -344,6 +379,34 @@ def check_dialog(kb: KnowledgeBase, dialog_id: str, client: str, manager: str) -
                              reason_code="no_price_claim", explanation_ru="В ответе нет цены, проверять нечего.")
     return _needs_review(dialog_id, manager, digest, f"client_{client_match.status}",
                          "Не удалось однозначно определить товар по базе знаний.")
+
+
+def _basket_verdict(kb, dialog_id, lines, manager, digest):
+    mentions = extract_price_mentions(manager, None)
+    if not mentions:
+        return DialogVerdict(id=dialog_id, verdict="OK", evidence=[], mentions=[], input_sha256=digest,
+                             reason_code="no_price_claim", explanation_ru="В ответе нет цены.")
+    evidence = []
+    total = Decimal(0)
+    for line in lines:
+        match = match_products(kb, line)
+        if match.status != "exact":
+            break
+        refs = _references(kb, match.product, line, manager)
+        if refs.values.get("total") is None or refs.requested_key != "total":
+            break
+        total += refs.values["total"]
+        evidence.append(refs.evidence["total"])
+    else:
+        if len(mentions) == 1 and mentions[0].meaning in {"total", "unspecified"}:
+            correct = _close(mentions[0].amount, total)
+            return DialogVerdict(id=dialog_id, verdict="OK" if correct else "ERROR",
+                correct=None if correct else money_string(total), reference_tg=money_string(total),
+                reference_meaning="total", mentions=_views(mentions), evidence=evidence, input_sha256=digest,
+                reason_code="basket_total_matches" if correct else "basket_total_mismatch",
+                explanation_ru=f"Итого по указанным позициям по текущему прайсу: {money_string(total)} ₸.")
+    return _needs_review(dialog_id, manager, digest, "basket_scope_uncertain",
+                         "Уточните состав и цены строк, чтобы проверить итог многопозиционного заказа.", evidence=evidence)
 
 
 def _needs_review(dialog_id: str, manager: str, digest: str, reason: str, explanation: str, **extra) -> DialogVerdict:

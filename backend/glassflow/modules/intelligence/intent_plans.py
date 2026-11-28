@@ -87,8 +87,8 @@ class IntentPlanService:
             if line.quote is None:
                 line.quote = self.intelligence.prepare_quote(line.request)
             line.clarification = line.quote.clarification
-            if line.quote.total_tg is not None:
-                known.append(Decimal(line.quote.total_tg))
+            if line.quote.known_subtotal_tg is not None:
+                known.append(Decimal(line.quote.known_subtotal_tg))
             if (line.quote.total_tg is None or line.quote.status not in {"calculated", "ready", "confirmed"}
                     or line.clarification):
                 missing.append(f"{line.line_id}: {line.clarification or 'Проверьте неизвестные параметры.'}")
@@ -194,6 +194,8 @@ class IntentPlanService:
         if (body.request.kb_version != self.intelligence.catalog_for(body.dataset_id).kb.version
                 or body.request.kb_version != plan.kb_version):
             raise AppError(409, "INTENT_KB_STALE", "Прайс изменился; сначала обновите план.")
+        if line.request and "unpriced_services" not in body.request.processing.model_fields_set:
+            body.request.processing.unpriced_services = list(line.request.processing.unpriced_services)
         line.request, line.text, line.clarification, line.quote = body.request, body.text, None, None
         plan.kb_version = body.request.kb_version
         self.price(plan)

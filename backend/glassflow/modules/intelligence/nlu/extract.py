@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
 from ..catalog.text import normalize
+from .quantities import count_in_text
 
 UNIT_FACTORS = {"mm": Decimal(1), "cm": Decimal(10), "m": Decimal(1000)}
 _UNIT_WORDS = [
@@ -24,17 +25,6 @@ _SEP = r"\s*(?:[x×х*]|на)\s*"
 _PAIR = re.compile(rf"(?<![\d.,x+\-−])({_NUMBER})\s*({_UNIT})?{_SEP}({_NUMBER})\s*({_UNIT})?(?!\d|[.,]\d|\s*x\s*\d)")
 _TRIPLE = re.compile(r"\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?")
 
-WORD_NUMBERS = {
-    "ноль": 0, "нуль": 0, "полтора": Decimal("1.5"), "полторы": Decimal("1.5"),
-    "один": 1, "одна": 1, "одну": 1, "одно": 1, "два": 2, "две": 2, "три": 3, "четыре": 4, "пять": 5,
-    "шесть": 6, "семь": 7, "восемь": 8, "девять": 9, "десять": 10, "двадцать": 20, "сто": 100,
-}
-_COUNT_NOUN = r"(?:шт\b\.?|штук\w*|штуч\w*|детал\w*|лист(?:а|ов)?\b|изделий|изделия|зеркал(?:а|о)?\b|стек(?:ол|ла|ло)|полок)"
-_COUNT_ADJECTIVE = r"(?:обычн\w*|прозрачн\w*|сер\w*|бронзов\w*|кален\w*|закален\w*|рифлен\w*|зеркальн\w*|черн\w*|бел\w*|матов\w*|тонированн\w*)"
-_COUNT_NUMBER = r"(?:\(\s*)?(?:[+\-−]\s*)?\d[\d.,/e+\-− ()]*"
-_QUANTITY = re.compile(rf"(?:(?<![\w.,/+\-−])|(?<=[a-zа-яё][.,]))({_COUNT_NUMBER})\s*(?:{_COUNT_ADJECTIVE}\s+){{0,3}}{_COUNT_NOUN}")
-_QUANTITY_WORD = re.compile(rf"\b((?:минус\s+)?(?:{'|'.join(WORD_NUMBERS)}))\s+(?:{_COUNT_ADJECTIVE}\s+){{0,3}}{_COUNT_NOUN}")
-_QUANTITY_EXPLICIT = re.compile(rf"(?:в количестве|количеств\w*|кол-?во)\s*[:=]?\s*({_COUNT_NUMBER}|(?:минус\s+)?(?:{'|'.join(WORD_NUMBERS)}))(?![\w])")
 _THRESHOLD = re.compile(r"\bот\s+(\d+)\s*(?:шт|штук)|\bопт(?:ом|ов\w*)?\b|оптов")
 _THICKNESS = re.compile(r"(?<![\dx.,])(\d{1,2})\s*-?\s*(?:мм|миллиметр\w*)\b")
 
@@ -67,6 +57,8 @@ class Extraction:
     edge_sides: str | None = None  # all | selected | None (not stated)
     selected_sides: tuple[str, ...] = ()
     processing_negated: bool = False
+    clear_services: bool = False
+    excluded_services: list[str] = field(default_factory=list)
     price_basis: str = "auto"
     intents: set[str] = field(default_factory=set)
     model_codes: list[str] = field(default_factory=list)
@@ -179,6 +171,65 @@ _UNKNOWN_SERVICES = [
     ("шлифовка", r"шлифов|полиров"),
     ("гибка стекла", r"гнут|гибк"),
 ]
+# A modifier attached by an order operator is commercially significant even when its name
+# has never occurred in the catalogue. Stop at the next operator, question, or sentence.
+_MODIFIER = re.compile(
+    r"(?<!\w)(?P<op>с|со|плюс|а также|дополнительно|нанесите|включите|добав(?:ить|ьте)|без|исключ(?:ить|ите)|уб(?:ерите|рать))\s+"
+    r"(?P<label>[^,;.!?\n]+?)(?=\s+(?:и|плюс|а также|без|сколько|почем|общая стоимость|за все)\b|[,;.!?\n]|$)"
+)
+_KNOWN_MODIFIER = re.compile(
+    r"^(?:(?:евро[- ]?)?кромк|обработк\w* (?:кромк|по)|всех сторон|всем сторонам|"
+    r"размер|толщин|количеств|учетом|расчет|цен|эти[мх]|таки[мх]|половин|четверт|"
+    r"каталог|прайс|подтвержден|менеджер|оплат|самовывоз|налич|розниц|скидк|сайт|порога|периметр)"
+)
+
+
+def _service_scope(value: str, result: Extraction) -> None:
+    active, excluded = [], []
+    covered = []
+    # A standalone service noun after a conjunction/comma also denotes an order component.
+    verbs = r"(?:нанес\w*|накле\w*|прикле\w*|обкле\w*|ламинир\w*|упаков\w*|декорир\w*)"
+    operations = r"(?:\w+(?:ировк\w*|аци[яиюей]+|ировани\w*|покрыти\w*)|покрыти\w*|роспис\w*|пленк\w*)"
+    tails = re.compile(rf"(?:,\s*|\bи\s+)(?P<label>(?:{verbs}\s+[^,;.?!]+|(?:[а-я]+\s+){{0,2}}{operations}))(?!\w)")
+    for match in _MODIFIER.finditer(value):
+        label = match["label"].strip(" :-")
+        if not label:
+            continue
+        negated = match["op"].startswith(("без", "исключ", "уб"))
+        if negated and re.fullmatch(r"(?:всей |любой |дополнительной )?обработк[иу]|(?:дополнительных )?услуг", label):
+            result.clear_services = result.processing_negated = True
+            covered.append(match.span("label"))
+            continue
+        # If a known service has a domain operation, that operation accounts for it.
+        known = [name for name, pattern in _UNKNOWN_SERVICES if re.search(pattern, label)]
+        if not known and _KNOWN_MODIFIER.search(label):
+            continue
+        # A comma-free catalogue item can contain «с ...» as part of its name. The caller
+        # filters catalogue-owned phrases when the selected product is known.
+        target = excluded if negated else active
+        if known and len(known) == 1 and known[0] in {"фацет", "пескоструйная обработка"}:
+            target.extend(known)
+        else:
+            target.append(label)
+        covered.append(match.span("label"))
+    for match in tails.finditer(value):
+        if not any(left < match.end("label") and match.start("label") < right for left, right in covered):
+            label = match["label"].strip()
+            if not re.search(r"\b(?:без|не)\b", label):
+                active.append(label)
+                covered.append(match.span("label"))
+    for name, pattern in _UNKNOWN_SERVICES:
+        for match in re.finditer(pattern, value):
+            if any(left <= match.start() < right for left, right in covered):
+                continue
+            end = re.match(r"\w*", value[match.end():]).end() + match.end()
+            label = name if name in {"фацет", "пескоструйная обработка"} else value[match.start():end]
+            negated = re.search(r"\b(?:не (?:нужн\w*|надо)|без|не)\s+$", value[:match.start()])
+            (excluded if negated else active).append(label)
+    result.unknown_services = list(dict.fromkeys(active))
+    result.excluded_services = list(dict.fromkeys(excluded))
+
+
 _MODEL = re.compile(r"\b([a-z]{1,3})\s?-?(\d{3,5})\b")
 
 
@@ -190,28 +241,10 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
 
     threshold = _THRESHOLD.search(value)
     result.tier_inquiry = bool(threshold)
-    explicit = _QUANTITY_EXPLICIT.search(value)
-    numeric = [m for m in _QUANTITY.finditer(value) if not value[max(0, m.start() - 3) : m.start()].endswith("от ")]
-    count = None
-    raw_count = None
-    if explicit:
-        raw_count, result.quantity_source = explicit.group(1), explicit.group(0)
-    elif numeric:
-        raw_count, result.quantity_source = numeric[0].group(1), numeric[0].group(0)
-        if re.search(r"\bминус\s*$", value[:numeric[0].start()]):
-            raw_count = "-" + raw_count
-            result.quantity_source = "минус " + result.quantity_source
-    else:
-        word = _QUANTITY_WORD.search(value)
-        if word:
-            raw_count, result.quantity_source = word.group(1), word.group(0)
-    if raw_count is not None:
-        count = quantity_value(raw_count)
-    if count is not None:
-        if count <= 0 or count != count.to_integral():
-            result.invalid_quantity = result.quantity_source
-        else:
-            result.quantity = int(count)
+    result.quantity, result.quantity_source, result.invalid_quantity = count_in_text(value)
+    if result.quantity_source is None and dims and threshold and threshold.group().startswith("от "):
+        # In an actual cut order a lower bound does not choose a quantity.
+        result.quantity_source = result.invalid_quantity = threshold.group()
 
     result.thickness_mm = {int(t) for t in _THICKNESS.findall(re.sub(r"\d+(?:x\d+)+", " ", value))}
 
@@ -248,37 +281,13 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
     for intent, pattern in _INTENT_PATTERNS:
         if re.search(pattern, value):
             result.intents.add(intent)
-    for label, pattern in _UNKNOWN_SERVICES:
-        if re.search(pattern, value):
-            result.unknown_services.append(label)
+    _service_scope(value, result)
+    if result.processing in {"facet", "sandblast"}:
+        name = "фацет" if result.processing == "facet" else "пескоструйная обработка"
+        if name in result.excluded_services and name not in result.unknown_services:
+            result.processing, result.processing_negated = "none", True
     result.model_codes = [f"{prefix}{number}" for prefix, number in _MODEL.findall(value) if prefix in {"ab"}]
     return result
-
-
-def quantity_value(raw: str) -> Decimal:
-    """Validate the entire numeric span before removing valid thousands separators.
-
-    Unsupported expressions and malformed grouping must not expose a valid
-    suffix (``1 / 2`` → ``2``) or become a different integer (``2 3`` → ``23``).
-    Zero is the existing invalid-count sentinel, never a default order quantity.
-    """
-    token = raw.removeprefix("минус ").strip()
-    # A sentence/clause terminator is not a decimal digit. All remaining content
-    # must still match one number; separators inside expressions are never removed.
-    if token.endswith(('.', ',')):
-        token = token[:-1]
-    if token.startswith('(') and token.endswith(')') and token.count('(') == token.count(')') == 1:
-        token = token[1:-1].strip()
-    try:
-        if token in WORD_NUMBERS:
-            value = Decimal(WORD_NUMBERS[token])
-        elif re.fullmatch(_NUMBER, token):
-            value = Decimal(token.replace(" ", "").replace(",", ".").replace("−", "-"))
-        else:
-            return Decimal(0)
-    except InvalidOperation:
-        return Decimal(0)
-    return -value if raw.startswith("минус ") else value
 
 
 _ONE = r"(?:одн(?:ой|у|а)|1)\s+"

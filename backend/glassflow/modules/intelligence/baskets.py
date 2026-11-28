@@ -2,13 +2,13 @@
 
 import base64
 import json
-import re
 
 from glassflow.contracts.baskets import BasketLineDraft, BasketParseResult
 from glassflow.contracts.common import Dimensions
 from glassflow.contracts.intelligence import QuoteRequest
 from glassflow.modules.intelligence.assistant.local import LocalEngine, TurnContext
 from glassflow.modules.intelligence.catalog.kb import parse_knowledge_base
+from glassflow.modules.intelligence.nlu.lines import order_lines
 from glassflow.modules.intelligence.service import _processing_from
 
 
@@ -16,7 +16,7 @@ def parse_basket(snapshot, context):
     kb = parse_knowledge_base(base64.b64decode(snapshot["kb_bytes_b64"]) if snapshot.get("kb_bytes_b64")
                               else json.dumps(snapshot["kb"], ensure_ascii=False).encode("utf-8"))
     engine = LocalEngine(kb, {}, dataset_id=snapshot["dataset_id"])
-    fragments = [p.strip() for p in re.split(r"[;\n]+", snapshot["request_text"]) if p.strip()]
+    fragments = order_lines(kb, snapshot["request_text"])
     lines, warnings = [], []
     for index, fragment in enumerate(fragments or [snapshot["request_text"]]):
         context.progress("parsing", index, len(fragments) or 1)
