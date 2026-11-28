@@ -21,7 +21,11 @@ from .conftest import make_snapshot, register
 
 @pytest.fixture()
 def scenario_runtime(tmp_path):
+    from glassflow.modules.cutting.proofs import solve_area_proof, store_area_proof, validate_area_proof
+
     services = domain_services()
+    services.job_handlers["cutting.area-proof"] = Handler(solve_area_proof, validate=validate_area_proof)
+    services.result_hooks["cutting.area-proof"] = store_area_proof
     services.job_handlers["cutting.scenarios"] = Handler(solve_scenarios, validate=validate_scenarios)
     services.result_hooks["cutting.scenarios"] = store_scenarios
     app = create_app(tmp_path, services=services, testing=True)
@@ -339,3 +343,46 @@ def test_durable_tempered_job_honors_rotated_required_part(scenario_runtime):
     assert plan["metrics"]["covered_area_mm2"] == 68 * 99
     required = next(row for row in plan["placements"] if row["part_id"] == "p")
     assert required["remnant_id"] == "sheet" and required["rot"] == 1
+
+
+def test_area_proof_background_job_persists_verified_minimum(scenario_runtime):
+    from glassflow.contracts.cutting import SolverConfig, SolveRequest
+    from glassflow.core.models import ObjectRow
+    from glassflow.modules.cutting.engine import CuttingEngine
+    from glassflow.modules.cutting.proofs import create_certificate, store_area_proof
+    from glassflow.modules.cutting.service import CuttingService
+
+    app, client = scenario_runtime
+    dataset = "decision-new"
+    with write_transaction(app.state.session_factory) as session:
+        service = CuttingService(session)
+        task = service.solve_input(SolveRequest(dataset_id=dataset, config=SolverConfig(
+            minimum_free_remnants=0, profile="quick", time_limit_seconds=2)))
+        plan = service.store_solver_plan(dataset, CuttingEngine().solve(task))
+    path = f"/api/v1/plans/{plan.plan_id}/quality-certificate"
+    body = {"dataset_id": dataset, "revision": plan.revision, "budget_seconds": 1}
+    started = client.post(path + "/jobs", json=body, headers={"Idempotency-Key": "tighten-once"})
+    assert started.status_code == 202, started.text
+    assert client.post(path + "/jobs", json=body,
+        headers={"Idempotency-Key": "tighten-once"}).json()["job_id"] == started.json()["job_id"]
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        job = client.get(f"/api/v1/jobs/{started.json()['job_id']}").json()
+        if job["state"] not in {"queued", "running"}:
+            break
+        time.sleep(.05)
+    assert job["state"] == "completed", job
+    result = client.get(path, params={"dataset_id": dataset}).json()
+    assert result["certificate"] == job["result"]["certificate"]
+    assert result["report"]["certified_area_optimal"]
+    with write_transaction(app.state.session_factory) as session:
+        service = CuttingService(session)
+        data, _ = service.quality_snapshot(dataset, plan.plan_id, plan.revision)
+        weaker = create_certificate(data)
+        for row in weaker.constraints:
+            row.dual_numerator *= 2
+        weaker.upper_bound_numerator_mm2 *= 2
+        store_area_proof(session, dataset, {"cutting_snapshot": data.model_dump(mode="json"),
+                                           "certificate": weaker.model_dump(mode="json")})
+        entry = session.get(ObjectRow, (dataset, "cut_area_certificate", weaker.snapshot_sha256))
+        assert entry.version == 1 and entry.data == result["certificate"]

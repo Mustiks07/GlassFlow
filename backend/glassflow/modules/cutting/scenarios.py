@@ -476,6 +476,19 @@ def get_scenario(session, dataset_id, scenario_id):
             fresh = None
         if fresh is None or fresh["snapshot"] != row.data["capture"]["snapshot"]:
             scenario.state = "stale"  # Read model only; history is not rewritten.
+    from .proofs import stored_certificate
+
+    data = SolveInput.model_validate(row.data["capture"]["cutting_snapshot"])
+    cached = stored_certificate(session, data)
+    if cached is not None:
+        for alternative in scenario.alternatives:
+            if alternative.plan is None:
+                continue
+            report = verify_certificate(data, cached, alternative.plan)
+            old = alternative.proof
+            if (old is None or report.upper_bound_numerator_mm2 * old.denominator
+                    < old.upper_bound_numerator_mm2 * report.denominator):
+                alternative.proof = report
     return scenario
 
 

@@ -135,7 +135,7 @@ class AssignmentColumn(DTO):
 
 
 class DualInequality(DTO):
-    kind: Literal["part", "expanded_area", "tempered_piece", "clique"]
+    kind: Literal["part", "expanded_area", "tempered_piece", "clique", "strip_x", "strip_y"]
     object_id: Identifier
     coefficients: dict[str, NonnegativeInt]
     rhs: NonnegativeInt
@@ -173,6 +173,11 @@ class AreaProofReport(DTO):
 class QualityCertificateEvidence(DTO):
     certificate: AreaCertificate
     report: AreaProofReport
+
+
+class AreaProofJobRequest(DatasetRequest):
+    revision: NonnegativeInt | None = None
+    budget_seconds: int = Field(default=5, ge=1, le=60)
 
 
 class CertificateVerifyRequest(DatasetRequest):

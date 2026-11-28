@@ -190,3 +190,49 @@ def test_http_certificate_no_false_optimum_when_free_original_lost(app_client):
     after = client.get(path, params={"dataset_id": dataset}).json()
     assert after["report"]["feasible_area_mm2"] is None and not after["report"]["certified_area_optimal"]
     assert initial["certificate"]["snapshot_sha256"] != after["certificate"]["snapshot_sha256"]
+
+
+def test_strip_relaxation_strict_tiny_gain_and_tamper():
+    # Usable 11×4 stock and three 3×3 squares. Two fit side by side;
+    # every three require 15 mm including two 3 mm gaps on x.
+    data = input_from_snapshot(make_snapshot([("r", "clear-4", 21, 14, False)],
+        [(f"p{i}", f"o{i}", "clear-4", 3, 3, False) for i in range(3)]),
+        config=SolverConfig(minimum_free_remnants=0))
+    plain = create_certificate(data, seconds=1)
+    tight = create_certificate(data, seconds=1, strips=True)
+    assert tight.denominator == plain.denominator
+    assert tight.upper_bound_numerator_mm2 < plain.upper_bound_numerator_mm2
+    assert tiny_optimum(make_snapshot([("r", "clear-4", 21, 14, False)],
+        [(f"p{i}", f"o{i}", "clear-4", 3, 3, False) for i in range(3)])) == 18
+    assert 18 * tight.denominator <= tight.upper_bound_numerator_mm2
+    for attack in ("coefficient", "subset", "capacity", "change_axis"):
+        bad = tight.model_copy(deep=True)
+        strip = next(r for r in bad.constraints if r.kind == "strip_x")
+        index = next(iter(strip.coefficients))
+        if attack == "coefficient":
+            strip.coefficients[index] += 1
+        elif attack == "subset":
+            del strip.coefficients[index]
+        elif attack == "capacity":
+            strip.rhs += 1
+        else:
+            strip.kind = "strip_y"
+        with pytest.raises(ValueError):
+            verify_certificate(data, bad)
+
+
+def test_strip_tests_every_feasible_rotation_and_excludes_tempered():
+    from glassflow.contracts.cutting import DualInequality
+    from glassflow.modules.cutting.proofs import bound_snapshot, columns_for, expected_coefficients
+
+    data = input_from_snapshot(make_snapshot([("r", "clear-4", 26, 20, False), ("t", "temp-6", 100, 90, False)],
+        [("turnable", "o1", "clear-4", 3, 9, False), ("tall", "o2", "clear-4", 7, 8, False),
+         ("tempered", "o3", "temp-6", 102, 91, False)]))
+    snap = bound_snapshot(data)
+    columns = columns_for(data, snap)
+    row = DualInequality(kind="strip_x", object_id="r", coefficients={}, rhs=19, dual_numerator=0)
+    assert expected_coefficients(row, columns, snap) == {
+        str(i): 10 for i, c in enumerate(columns) if c.part_id == "tall"}
+    row.object_id = "t"
+    with pytest.raises(ValueError, match="ordinary"):
+        expected_coefficients(row, columns, snap)
