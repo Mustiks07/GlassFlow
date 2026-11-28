@@ -237,20 +237,34 @@ class Study:
             old = self.rows()
             if old[target].remnant_id != NEW:
                 continue
-            pieces = set(self.eligible[target][:max_pieces])
-            frontier = set(pieces)
-            for _ in range(hops):
-                blockers = [pid for pid, row in old.items() if row.remnant_id in frontier and pid not in self.locks]
-                alternates = sorted({rid for pid in blockers for rid in self.eligible[pid]} - pieces)
-                frontier = set(alternates[:max_pieces - len(pieces)])
-                pieces.update(frontier)
-            inside = {pid for pid, row in old.items() if row.remnant_id in pieces} | {target}
-            if not pieces or len(inside) > max_parts:
-                continue
-            model, _, coords = self.model_window(pieces, inside, geometry=True, hints=hints)
-            solver, status = self.run_model(model, deadline, "h02_window")
-            if status in OK:
-                self.commit_window(inside, self.selected_placements(solver, coords), "H02")
+            homes = self.eligible[target]
+            # Keep space for blocker-specific homes even if the target itself fits many sheets.
+            root_count = max(1, max_pieces // 2)
+            for offset in range(0, len(homes), root_count):
+                if time.monotonic() >= deadline or self.rows()[target].remnant_id != NEW:
+                    break
+                old = self.rows()
+                pieces = set(homes[offset:offset + root_count])
+                frontier = set(pieces)
+                used = {p.remnant_id for p in old.values()}
+                for depth in range(hops):
+                    blockers = [pid for pid, row in old.items() if row.remnant_id in frontier and pid not in self.locks]
+                    alternates = {rid for pid in blockers for rid in self.eligible[pid]} - pieces
+                    ordered = sorted(alternates, key=lambda rid: (rid in homes, rid in used, rid))
+                    slots = max_pieces - len(pieces)
+                    take = slots if depth + 1 == hops else (slots + 1) // 2
+                    frontier = set(ordered[:take])
+                    if not frontier:
+                        break
+                    pieces.update(frontier)
+                inside = {pid for pid, row in old.items() if row.remnant_id in pieces} | {target}
+                if len(inside) > max_parts:
+                    continue
+                self.stats["h02_blocker_only_homes"] += len(pieces - set(homes))
+                model, _, coords = self.model_window(pieces, inside, geometry=True, hints=hints)
+                solver, status = self.run_model(model, deadline, "h02_window")
+                if status in OK:
+                    self.commit_window(inside, self.selected_placements(solver, coords), "H02")
 
     def exchange(self, deadline, *, deletion=True):
         """Global master chooses at most one coordinate pattern per piece and optionally removes unlocked rows."""

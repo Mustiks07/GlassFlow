@@ -74,3 +74,18 @@ def test_h03_pattern_deletion_combines_two_complete_witnesses():
     study.exchange(time.monotonic() + 1, deletion=True)
     assert study.best.metrics.covered_area_mm2 == 1200 and study.best.metrics.fully_covered_orders == 1
     assert study.stats["invalid_candidates"] == 0
+
+
+def test_h02_keeps_a_frontier_slot_if_target_fits_many_sheets():
+    # Five long sheets are all occupied by equal square blockers. The sixth sheet
+    # fits a square blocker only. Sorting all five targets into the window first
+    # would erase the extra hop even with hops=2.
+    stocks = [(f"r{i}", "clear-4", 90, 51, False) for i in range(5)]
+    stocks += [("z-square", "clear-4", 51, 51, False)]
+    demand = [(f"b{i}", "o", "clear-4", 41, 41, False) for i in range(5)]
+    demand += [("target", "o", "clear-4", 80, 10, False)]
+    layout = {f"b{i}": (f"r{i}", 5, 5) for i in range(5)}
+    study = experiment(stocks, demand, layout)
+    study.h02(time.monotonic() + 1, hops=2, max_pieces=5)
+    assert study.best.metrics.covered_area_mm2 == 5 * 1681 + 800
+    assert study.best.metrics.fully_covered_orders == 1
