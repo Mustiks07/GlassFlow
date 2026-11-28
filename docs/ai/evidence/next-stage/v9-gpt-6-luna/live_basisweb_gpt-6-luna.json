@@ -1,0 +1,179 @@
+{
+  "generated_at": "2026-11-28T17:27:55.522406+00:00",
+  "kind": "live_online_path_evaluation",
+  "strategy": "ai_first",
+  "acceptance": {
+    "status": "FAIL",
+    "reasons": [
+      "online accuracy 0.000 < 0.95",
+      "1 model answers rejected by the verifier (deterministic fallback shown)"
+    ],
+    "online_runs": 1,
+    "online_ok": 0,
+    "online_accuracy": 0.0,
+    "verifier_rejected_model_answers": 1,
+    "not_run": 10
+  },
+  "preflight": {
+    "ok": null,
+    "skipped": true
+  },
+  "planned_runs": 12,
+  "stopped_early": "selected model unavailable for 60 s (breaker after quota/overload; last error: timeout: Тайм-аут запроса к модели.)",
+  "pacing": {
+    "max_wait_s": 0,
+    "waits_s": [],
+    "note": "evaluation waits out short breaker cooldowns; not counted in turn latency"
+  },
+  "selected_models": [
+    "gpt-6-luna"
+  ],
+  "paths": {
+    "llm_tools": 0,
+    "fallback": 2,
+    "deterministic": 0,
+    "cache_hits": 0
+  },
+  "latency_basis": "model_call_latency_ms: successful calls of the selected models only; turn latency includes RPM queue",
+  "failed_calls": 1,
+  "profile": {
+    "mode": "free_only",
+    "primary": "basisweb:gpt-6-luna",
+    "fallbacks": [],
+    "rpm": 12,
+    "max_tool_iterations": 6,
+    "max_retries": 0
+  },
+  "prompt_version": "assistant-v9-reference-composition-2026-11-28",
+  "kb_version": "kb-f464c67fb8633008",
+  "runs": 2,
+  "ok": 2,
+  "accuracy": 1.0,
+  "answered_by_model": 0,
+  "model_answer_share": 0.0,
+  "model_answers_ok": 0,
+  "fallbacks_to_deterministic": 2,
+  "verifier_rejections": 1,
+  "unsupported_claims_shown": 0,
+  "tool_errors": 0,
+  "model_calls": 6,
+  "provider_errors": {
+    "timeout": 1
+  },
+  "models_answered": [
+    "gpt-6-luna"
+  ],
+  "tokens": {
+    "input": 9077,
+    "output": 179,
+    "thought": 0
+  },
+  "cost_usd_reported": "0",
+  "calls_with_unknown_cost": 6,
+  "turn_latency_ms": {
+    "n": 2,
+    "p50": 25640.5,
+    "p95": 29641.0
+  },
+  "turn_latency_without_queue_ms": {
+    "n": 2,
+    "p50": 25640.0,
+    "p95": 29640.0
+  },
+  "queue_ms_total": 0,
+  "model_call_latency_ms": {
+    "n": 5,
+    "p50": 7405,
+    "p95": 8922
+  },
+  "results": [
+    {
+      "id": "E026",
+      "group": "compute",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 6 мм прозрачное, 450×370 мм: 0,1665 м² × 8 000 ₸ = 1 332 ₸. Евро-кромка по всем 4 сторонам: 1,64 м × 400 ₸ = 656 ₸. Итого предварительно 1 988 ₸; окончательную стоимость подтверждает менеджер.",
+      "answer_path": "fallback",
+      "verifier_status": "unsupported_replaced",
+      "mode": "online",
+      "model_id": null,
+      "seconds": 21.64,
+      "model_attempts": 3,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 21592,
+      "input_tokens": 5675,
+      "output_tokens": 116,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "verifier_rejected",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": false,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    },
+    {
+      "id": "E027",
+      "group": "compute",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 6 мм прозрачное, 451×370 мм: 0,16687 м² × 8 000 ₸ = 1 334,96 ₸. Евро-кромка по всем 4 сторонам: 1,642 м × 400 ₸ = 656,80 ₸. Итого предварительно 1 991,76 ₸; окончательную стоимость подтверждает менеджер.",
+      "answer_path": "fallback",
+      "verifier_status": "not_applicable",
+      "mode": "local_limited",
+      "model_id": null,
+      "seconds": 29.64,
+      "model_attempts": 3,
+      "provider_errors": [
+        "timeout"
+      ],
+      "provider_error_messages": [
+        "Тайм-аут запроса к модели."
+      ],
+      "queue_ms": 0,
+      "provider_ms": 29607,
+      "input_tokens": 3402,
+      "output_tokens": 63,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "search_catalog",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "provider_error",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": false,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": false
+    }
+  ]
+}

@@ -22,6 +22,7 @@ from glassflow.contracts.intelligence import (
     AssistantChoice,
     AssistantReply,
     AssistantTurn,
+    CatalogIdentityResult,
     CatalogProduct,
     CatalogRule,
     CatalogSearchResult,
@@ -209,6 +210,14 @@ def list_catalog(request: Request, dataset_id: str, kb_version: str | None = Non
 @router.get("/catalog/search", response_model=CatalogSearchResult)
 def search_catalog(request: Request, dataset_id: str, q: str):
     return _run(service_for(request).search_catalog, dataset_id, q[:200])
+
+
+@router.get("/catalog/identity", response_model=CatalogIdentityResult)
+def lookup_catalog_identity(request: Request, dataset_id: str, identifier: str, kb_version: str | None = None):
+    if not 1 <= len(identifier) <= 128:
+        from glassflow.core.errors import AppError
+        raise AppError(422, "IDENTITY_INVALID", "Нужен точный идентификатор длиной до 128 символов.")
+    return _run(service_for(request).catalog_identity, dataset_id, identifier, kb_version)
 
 
 @router.get("/catalog/versions", response_model=list[PriceVersion])

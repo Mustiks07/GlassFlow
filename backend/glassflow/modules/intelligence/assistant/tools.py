@@ -20,6 +20,7 @@ from glassflow.contracts.common import Dimensions
 from glassflow.contracts.crm import RankRequest, ReminderRequest
 from glassflow.contracts.cutting import FindRequest
 
+from ..catalog.identity import identities_in_text, lookup_identity
 from ..catalog.kb import KnowledgeBase, Product
 from ..catalog.mapping import MappingDecision
 from ..catalog.matching import match_products
@@ -39,6 +40,10 @@ class _Args(BaseModel):
 class SearchCatalogArgs(_Args):
     query: str = Field(min_length=1, max_length=200)
     kind: Literal["material", "hardware", "any"] = "any"
+
+
+class CatalogIdentityArgs(_Args):
+    identifier: str = Field(min_length=1, max_length=128)
 
 
 class GetRulesArgs(_Args):
@@ -118,6 +123,10 @@ class ToolContext:
     remnant_checked: bool = False
     products_seen: set[str] = field(default_factory=set)
     last_quote: Any = None
+    required_quote: bool = False
+    catalog_identities: dict[str, Any] = field(default_factory=dict)
+    required_identity_references: list[str] = field(default_factory=list)
+    identity_reference_keys: set[str] = field(default_factory=set)
 
 
 @dataclass(frozen=True)
@@ -159,12 +168,33 @@ def _remember_prices(ctx: ToolContext, product: Product) -> None:
             ctx.facts.add("threshold", price.minimum_quantity, "шт", f"kb:{ctx.kb.version}:{product.product_id}:{price.source_field}")
 
 
+def remember_identity(ctx: ToolContext, result, *, required=False):
+    key = result.normalized_identifier
+    ctx.catalog_identities[key] = result
+    if result.status in {"absent", "present_price_unknown", "conflict"}:
+        reference = f"identity_{key}"
+        if reference not in ctx.facts.commercial_claims:
+            ctx.facts.add("catalog_identity", key, None, f"kb:{result.kb_version}:identity:{result.catalog_index_sha256}")
+            ctx.facts.claim(result.message_ru, reference,
+                source_ref=f"renderer:kb:{result.kb_version}:identity:{result.catalog_index_sha256}")
+        signed = f"[[{reference}]]"
+        ctx.identity_reference_keys.add(reference)
+        if required and result.status == "absent" and signed not in ctx.required_identity_references:
+            ctx.required_identity_references.append(signed)
+    return result.model_dump(mode="json")
+
+
+def _identity(ctx: ToolContext, args: CatalogIdentityArgs) -> dict[str, Any]:
+    return remember_identity(ctx, lookup_identity(ctx.kb, args.identifier))
+
+
 def _search(ctx: ToolContext, args: SearchCatalogArgs) -> dict[str, Any]:
     kinds = None if args.kind == "any" else {args.kind}
     result = match_products(ctx.kb, args.query, kinds=kinds)
     for candidate in result.candidates[:6]:
         _remember_prices(ctx, candidate.product)
-    return {"status": result.status, "candidates": [_product_view(c.product) for c in result.candidates[:6]]}
+    return {"status": result.status, "candidates": [_product_view(c.product) for c in result.candidates[:6]],
+            "identities": [remember_identity(ctx, identity) for identity in identities_in_text(ctx.kb, args.query)]}
 
 
 def _rules(ctx: ToolContext, args: GetRulesArgs) -> dict[str, Any]:
@@ -358,6 +388,8 @@ TOOLS: dict[str, Tool] = {
         Tool("search_catalog", "Найти позиции каталога KSM по тексту; возвращает id, названия и цены из KB.",
              _schema({"query": _STR, "kind": {"type": "string", "enum": ["material", "hardware", "any"]}}, ["query"]),
              SearchCatalogArgs, "read", _search),
+        Tool("check_catalog_identity", "Точно проверить артикул по текущей KB: товар есть, цена неизвестна, доказанное отсутствие или неоднозначность. Это не проверка физического склада.",
+             _schema({"identifier": _STR}, ["identifier"]), CatalogIdentityArgs, "read", _identity),
         Tool("get_rules", "Правила компании из KB по теме (монтаж, оплата, доставка, скидки, кромка, модели AB).",
              _schema({"topic": {"type": "string", "enum": list(GetRulesArgs.model_fields["topic"].annotation.__args__)}}, ["topic"]),
              GetRulesArgs, "read", _rules),
@@ -395,7 +427,7 @@ TOOLS: dict[str, Tool] = {
     ]
 }
 ASSISTANT_TOOLSET = [
-    "search_catalog", "get_rules", "calculate_quote", "resolve_material", "find_remnants",
+    "search_catalog", "check_catalog_identity", "get_rules", "calculate_quote", "resolve_material", "find_remnants",
     "recommend_accessories", "rank_followups", "draft_reminder", "compare_scenario", "verify_answer", "submit_answer",
 ]
 

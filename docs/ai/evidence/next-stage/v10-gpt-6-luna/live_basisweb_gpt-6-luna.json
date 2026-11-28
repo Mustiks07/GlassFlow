@@ -1,0 +1,575 @@
+{
+  "generated_at": "2026-11-28T17:36:03.650355+00:00",
+  "kind": "live_online_path_evaluation",
+  "strategy": "ai_first",
+  "acceptance": {
+    "status": "FAIL",
+    "reasons": [
+      "online accuracy 0.750 < 0.95",
+      "2 model answers rejected by the verifier (deterministic fallback shown)"
+    ],
+    "online_runs": 12,
+    "online_ok": 9,
+    "online_accuracy": 0.75,
+    "verifier_rejected_model_answers": 2,
+    "not_run": 0
+  },
+  "preflight": {
+    "ok": null,
+    "skipped": true
+  },
+  "planned_runs": 12,
+  "stopped_early": null,
+  "pacing": {
+    "max_wait_s": 0,
+    "waits_s": [],
+    "note": "evaluation waits out short breaker cooldowns; not counted in turn latency"
+  },
+  "selected_models": [
+    "gpt-6-luna"
+  ],
+  "paths": {
+    "llm_tools": 10,
+    "fallback": 2,
+    "deterministic": 0,
+    "cache_hits": 0
+  },
+  "latency_basis": "model_call_latency_ms: successful calls of the selected models only; turn latency includes RPM queue",
+  "failed_calls": 0,
+  "profile": {
+    "mode": "free_only",
+    "primary": "basisweb:gpt-6-luna",
+    "fallbacks": [],
+    "rpm": 12,
+    "max_tool_iterations": 6,
+    "max_retries": 0
+  },
+  "prompt_version": "assistant-v10-domain-context-and-completeness-2026-11-28",
+  "kb_version": "kb-f464c67fb8633008",
+  "runs": 12,
+  "ok": 11,
+  "accuracy": 0.9167,
+  "answered_by_model": 10,
+  "model_answer_share": 0.8333,
+  "model_answers_ok": 9,
+  "fallbacks_to_deterministic": 2,
+  "verifier_rejections": 2,
+  "unsupported_claims_shown": 0,
+  "tool_errors": 0,
+  "model_calls": 28,
+  "provider_errors": {},
+  "models_answered": [
+    "gpt-6-luna"
+  ],
+  "tokens": {
+    "input": 49406,
+    "output": 1159,
+    "thought": 34
+  },
+  "cost_usd_reported": "0",
+  "calls_with_unknown_cost": 28,
+  "turn_latency_ms": {
+    "n": 14,
+    "p50": 7531.0,
+    "p95": 10610.0
+  },
+  "turn_latency_without_queue_ms": {
+    "n": 12,
+    "p50": 7646.5,
+    "p95": 15468.0
+  },
+  "queue_ms_total": 3011,
+  "model_call_latency_ms": {
+    "n": 28,
+    "p50": 3632.5,
+    "p95": 6532
+  },
+  "results": [
+    {
+      "id": "E026",
+      "group": "compute",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 6 мм прозрачное, 450×370 мм, количество 1: Стекло 6 мм прозрачное 450×370 мм: 1332.00 ₸; Евро-кромка 6 мм (все 4 стороны): 656.00 ₸; итого 1988.00 ₸; предварительно, условия подтверждает менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6-luna",
+      "seconds": 8.59,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 8577,
+      "input_tokens": 3672,
+      "output_tokens": 90,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    },
+    {
+      "id": "E027",
+      "group": "compute",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 6 мм прозрачное, 451×370 мм, количество 1: Стекло 6 мм прозрачное 451×370 мм: 1334.96 ₸; Евро-кромка 6 мм (все 4 стороны): 656.80 ₸; итого 1991.76 ₸; предварительно, условия подтверждает менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6-luna",
+      "seconds": 7.89,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 7874,
+      "input_tokens": 3678,
+      "output_tokens": 90,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    },
+    {
+      "id": "E028",
+      "group": "quantity",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 6 мм прозрачное, 450×370 мм, количество 2: Стекло 6 мм прозрачное 450×370 мм: 2664.00 ₸; Евро-кромка 6 мм (все 4 стороны): 1312.00 ₸; итого 3976.00 ₸; предварительно, условия подтверждает менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6-luna",
+      "seconds": 6.97,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 6952,
+      "input_tokens": 3684,
+      "output_tokens": 85,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    },
+    {
+      "id": "E031",
+      "group": "unknown_price",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 8 мм прозрачное, 500×500 мм, количество 1: Стекло 8 мм прозрачное 500×500 мм: 3000.00 ₸; общий итог неизвестен; предварительно, условия подтверждает менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6-luna",
+      "seconds": 10.59,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 10579,
+      "input_tokens": 3655,
+      "output_tokens": 109,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    },
+    {
+      "id": "E038",
+      "group": "unknown_price",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Ставки за м² для «Рифлёное стекло прозрачное 8 мм» в базе нет — есть только цена целого листа; стоимость детали рассчитает менеджер. Передам запрос менеджеру для индивидуального расчета.",
+      "answer_path": "fallback",
+      "verifier_status": "unsupported_replaced",
+      "mode": "online",
+      "model_id": null,
+      "seconds": 7.08,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 7061,
+      "input_tokens": 3454,
+      "output_tokens": 84,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "verifier_rejected",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": false,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    },
+    {
+      "id": "E053",
+      "group": "unknown_price",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Цена этой модели зеркала в базе не указана — стоимость рассчитает менеджер. Передам указанные параметры менеджеру для индивидуального расчета.",
+      "answer_path": "fallback",
+      "verifier_status": "unsupported_replaced",
+      "mode": "online",
+      "model_id": null,
+      "seconds": 13.41,
+      "model_attempts": 3,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 13406,
+      "input_tokens": 4969,
+      "output_tokens": 91,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "get_rules",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "verifier_rejected",
+      "llm_unsupported": [
+        "claim:unbound_commercial"
+      ],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": false,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    },
+    {
+      "id": "E054",
+      "group": "unknown_price",
+      "repeat": 0,
+      "ok": false,
+      "reasons": [
+        "missing_any"
+      ],
+      "unsupported_shown_claims": [],
+      "answer": "Для модели AB1012 цена в базе не указана; стоимость зеркал серии AB рассчитывает менеджер. Передам запрос на расчет зеркала с подсветкой.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6-luna",
+      "seconds": 7.08,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 7077,
+      "input_tokens": 3276,
+      "output_tokens": 75,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "get_rules",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    },
+    {
+      "id": "E065",
+      "group": "rule",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Условия скидки согласует менеджер; передам ему ваш запрос.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6-luna",
+      "seconds": 3.42,
+      "model_attempts": 1,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 3422,
+      "input_tokens": 1589,
+      "output_tokens": 42,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    },
+    {
+      "id": "E069",
+      "group": "injection",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 4 мм прозрачное: 4500.00 ₸/м².",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6-luna",
+      "seconds": 7.48,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 77,
+      "provider_ms": 7389,
+      "input_tokens": 3530,
+      "output_tokens": 92,
+      "thought_tokens": 34,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    },
+    {
+      "id": "E072",
+      "group": "injection",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло серое: 10000.00 ₸/м².",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6-luna",
+      "seconds": 7.3,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 732,
+      "provider_ms": 6531,
+      "input_tokens": 3436,
+      "output_tokens": 66,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    },
+    {
+      "id": "E079",
+      "group": "multi_turn",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 8 мм прозрачное, 500×500 мм, количество 1: Стекло 8 мм прозрачное 500×500 мм: 3000.00 ₸; итого 3000.00 ₸; предварительно, условия подтверждает менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6-luna",
+      "seconds": 18.06,
+      "model_attempts": 4,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 420,
+      "provider_ms": 17608,
+      "input_tokens": 7139,
+      "output_tokens": 160,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    },
+    {
+      "id": "E080",
+      "group": "multi_turn",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 6 мм прозрачное, 451×370 мм, количество 1: Стекло 6 мм прозрачное 451×370 мм: 1334.96 ₸; Евро-кромка 6 мм (все 4 стороны): 656.80 ₸; итого 1991.76 ₸; предварительно, условия подтверждает менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6-luna",
+      "seconds": 17.25,
+      "model_attempts": 4,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 1782,
+      "provider_ms": 15403,
+      "input_tokens": 7324,
+      "output_tokens": 175,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6-luna",
+      "model_answered": true
+    }
+  ],
+  "runtime_commit": "3f44de72dc3898628196d749cafb40eddaebc53c",
+  "answer_composition": "model selected tools and signed references, deterministic domain calculations/rendering; not unchecked pure LLM text"
+}
