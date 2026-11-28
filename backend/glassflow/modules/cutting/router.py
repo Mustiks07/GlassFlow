@@ -29,6 +29,7 @@ from glassflow.contracts.cutting import (
     ConsumeRequest,
     CutPlan,
     DecisionScenario,
+    DecisionScenarioSummary,
     DraftRequest,
     DraftResult,
     FindRequest,
@@ -281,6 +282,12 @@ def create_scenario_job(request: Request, body: ScenarioSolveRequest, idempotenc
 def decision_scenario(request: Request, scenario_id: str, dataset_id: str):
     from .scenarios import get_scenario
     return _run(request, lambda service: get_scenario(service.session, dataset_id, scenario_id), write=False)
+
+
+@router.get("/cutting/scenarios", response_model=list[DecisionScenarioSummary])
+def decision_scenarios(request: Request, dataset_id: str, limit: Annotated[int, Query(ge=1, le=100)] = 20):
+    from .scenarios import list_scenarios
+    return _run(request, lambda service: list_scenarios(service.session, dataset_id, limit), write=False)
 
 
 @router.post("/cutting/scenarios/{scenario_id}/confirm", response_model=DecisionScenario)

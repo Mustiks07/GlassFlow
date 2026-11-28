@@ -14,6 +14,7 @@ from glassflow.contracts.cutting import (
     CommitPlan,
     CutPlan,
     DecisionScenario,
+    DecisionScenarioSummary,
     DecisionSnapshot,
     ScenarioAlternative,
     ScenarioConfirmRequest,
@@ -200,6 +201,8 @@ def solve_scenarios(payload, context):
     deadline = start + request.config.time_limit_seconds
     bridge = _NoIncumbent(context)
     baseline = CutPlan.model_validate(payload["baseline"]) if payload.get("baseline") else None
+    comparison_reference = None if baseline is None else baseline.model_copy(deep=True)
+    reference_current = baseline is not None and canonical_candidate(data, baseline) is not None
     if baseline is None or not CuttingEngine().validate(data, baseline).valid:
         task = data.model_copy(deep=True)
         task.config.time_limit_seconds = max(1, request.config.time_limit_seconds // 3)
@@ -214,8 +217,8 @@ def solve_scenarios(payload, context):
         remaining = deadline - time.perf_counter()
         if strategy in {"max_area", "min_changes"}:
             candidate = baseline.model_copy(deep=True)
-            explanation = ("Принятый допустимый план по площади; глобальный максимум требует сертификата."
-                if strategy == "max_area" else "Исходный план сохраняет все назначения: ноль изменений относительно него.")
+            explanation = ("Текущий допустимый план по площади; глобальный максимум требует сертификата."
+                if strategy == "max_area" else "Стабильный кандидат среди найденных полных планов; изменения сравниваются с явно указанным исходным планом.")
         elif remaining > .1 and not bridge.cancelled():
             task = data.model_copy(deep=True)
             task.config.time_limit_seconds = max(1, int(remaining / max(1, len(request.strategies) - len(alternatives))))
@@ -251,9 +254,9 @@ def solve_scenarios(payload, context):
             valid = False
         if not valid:
             candidate = None
-        before = {p.part_id: p for p in baseline.placements}
+        before = {p.part_id: p for p in (comparison_reference or baseline).placements}
         changed = [] if candidate is None else [a.part_id for a in candidate.placements
-            if (a.remnant_id, a.x_mm, a.y_mm, a.rot) != (before[a.part_id].remnant_id,
+            if a.part_id not in before or (a.remnant_id, a.x_mm, a.y_mm, a.rot) != (before[a.part_id].remnant_id,
                 before[a.part_id].x_mm, before[a.part_id].y_mm, before[a.part_id].rot)]
         alternatives.append(ScenarioAlternative(candidate_id=uid(), strategy=strategy,
             status="not_found" if candidate is None else ("available" if changed else "same_as_baseline"),
@@ -262,6 +265,25 @@ def solve_scenarios(payload, context):
             delta_fully_covered_orders=0 if candidate is None else candidate.metrics.fully_covered_orders - baseline.metrics.fully_covered_orders,
             changed_part_ids=changed, new_part_ids=[] if candidate is None else [p.part_id for p in candidate.placements if p.remnant_id == NEW],
             free_original_remnant_ids=[] if candidate is None else candidate.free_original_remnant_ids))
+    # Stability is evaluated against the preserved approved/historical reference,
+    # never against a silently substituted repaired baseline.
+    reference = {p.part_id: p for p in (comparison_reference or baseline).placements}
+    def changed_from_reference(plan):
+        return [p.part_id for p in plan.placements if p.part_id not in reference or
+            (p.remnant_id, p.x_mm, p.y_mm, p.rot) != (reference[p.part_id].remnant_id,
+                reference[p.part_id].x_mm, reference[p.part_id].y_mm, reference[p.part_id].rot)]
+    options = [a.plan for a in alternatives if a.plan and a.plan.metrics.covered_area_mm2 >=
+               baseline.metrics.covered_area_mm2 - request.area_concession_mm2]
+    for alternative in alternatives:
+        if alternative.strategy == "min_changes" and options:
+            alternative.plan = min(options, key=lambda p: (len(changed_from_reference(p)), -p.metrics.covered_area_mm2)).model_copy(deep=True)
+            alternative.changed_part_ids = changed_from_reference(alternative.plan)
+            alternative.status = "available" if alternative.changed_part_ids else "same_as_baseline"
+            alternative.delta_covered_area_mm2 = alternative.plan.metrics.covered_area_mm2 - baseline.metrics.covered_area_mm2
+            alternative.delta_fully_covered_orders = alternative.plan.metrics.fully_covered_orders - baseline.metrics.fully_covered_orders
+            alternative.free_original_remnant_ids = alternative.plan.free_original_remnant_ids
+            alternative.new_part_ids = [p.part_id for p in alternative.plan.placements if p.remnant_id == NEW]
+            alternative.explanation_ru = "Наименьшее число изменений среди найденных допустимых полных вариантов; глобальный минимум не доказан."
     # One independently verified global area certificate, explicitly scoped away
     # from whole-order/stability optimality. Failure cannot erase a valid plan.
     certificate = create_certificate(data, seconds=max(.001, min(.2, deadline - time.perf_counter())))
@@ -270,6 +292,7 @@ def solve_scenarios(payload, context):
             alternative.proof = verify_certificate(data, certificate, alternative.plan)
     scenario = DecisionScenario(dataset_id=request.dataset_id, scenario_id=uid(), version=0, state="ready",
         snapshot=DecisionSnapshot.model_validate(payload["snapshot"]), baseline=baseline, alternatives=alternatives,
+        comparison_reference=comparison_reference, reference_is_current_feasible=reference_current,
         request=request, stop_reason="cancelled" if bridge.cancelled() else ("time_limit" if time.perf_counter() >= deadline else "completed"),
         created_at=now())
     return {"scenario": scenario.model_dump(mode="json"), "capture": payload, "certificate": certificate.model_dump(mode="json")}
@@ -282,6 +305,8 @@ def validate_scenarios(payload, result):
         if (result["capture"] != payload or scenario.snapshot != DecisionSnapshot.model_validate(payload["snapshot"])
                 or scenario.request != ScenarioSolveRequest.model_validate(payload["request"])
                 or scenario.dataset_id != data.dataset_id):
+            return False
+        if (scenario.comparison_reference.model_dump(mode="json") if scenario.comparison_reference else None) != payload.get("baseline"):
             return False
         if canonical_candidate(data, scenario.baseline) != scenario.baseline:
             return False
@@ -310,6 +335,12 @@ def validate_scenarios(payload, result):
                     after[pid].model_dump(exclude={"lock_kind"}) for pid in before if order_of[pid] in request.protected_order_ids):
                     return False
             if alternative.delta_covered_area_mm2 != candidate.metrics.covered_area_mm2 - scenario.baseline.metrics.covered_area_mm2:
+                return False
+            reference = {p.part_id: p for p in (scenario.comparison_reference or scenario.baseline).placements}
+            changed = [p.part_id for p in candidate.placements if p.part_id not in reference or
+                (p.remnant_id, p.x_mm, p.y_mm, p.rot) != (reference[p.part_id].remnant_id,
+                    reference[p.part_id].x_mm, reference[p.part_id].y_mm, reference[p.part_id].rot)]
+            if changed != alternative.changed_part_ids:
                 return False
         return True
     except (KeyError, ValueError, TypeError):
@@ -342,6 +373,15 @@ def get_scenario(session, dataset_id, scenario_id):
         if fresh is None or fresh["snapshot"] != row.data["capture"]["snapshot"]:
             scenario.state = "stale"  # Read model only; history is not rewritten.
     return scenario
+
+
+def list_scenarios(session, dataset_id, limit=20):
+    rows = session.scalars(select(ObjectRow).where(ObjectRow.dataset_id == dataset_id,
+        ObjectRow.kind == "decision_scenario").order_by(
+            ObjectRow.data["scenario"]["created_at"].as_string().desc()).limit(limit)).all()
+    scenarios = [get_scenario(session, dataset_id, row.id) for row in rows]
+    return [DecisionScenarioSummary(dataset_id=dataset_id, scenario_id=s.scenario_id, version=s.version,
+        state=s.state, profile=s.snapshot.profile, strategies=s.request.strategies, created_at=s.created_at) for s in scenarios]
 
 
 def confirm_scenario(session, scenario_id, body: ScenarioConfirmRequest):
