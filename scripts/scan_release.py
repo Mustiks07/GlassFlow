@@ -9,8 +9,8 @@ PATTERNS = [
     re.compile(rb"AIza[0-9A-Za-z_-]{35}"),
     re.compile(rb"sk-or-v1-[0-9a-fA-F]{64}"),
     re.compile(rb"sk-pl-[0-9a-fA-F]{64}"),
-    re.compile(rb"gh[pousr]_[A-Za-z0-9]{30,}"),
-    re.compile(rb"github_pat_[A-Za-z0-9_]{40,}"),
+    re.compile(rb"(?<![A-Za-z0-9_])gh[pousr]_[A-Za-z0-9]{30,}"),
+    re.compile(rb"(?<![A-Za-z0-9_])github_pat_[A-Za-z0-9_]{40,}"),
     re.compile(rb"https?://api\.basisweb\.ru/g/[A-Za-z0-9_-]{24,}"),
     re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
 ]

@@ -27,3 +27,15 @@ def test_release_scan_rejects_account_tokens_and_private_group_links_without_ech
         errors = module.scan(tmp_path)
         assert errors == ["Possible credential in client.js; value redacted"]
         assert value.decode() not in " ".join(errors)
+
+
+def test_account_prefix_inside_native_highs_symbol_is_not_a_credential(tmp_path):
+    path = Path(__file__).resolve().parents[1] / "scripts" / "scan_release.py"
+    spec = importlib.util.spec_from_file_location("release_native_symbol_scan", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    artifact = tmp_path / "vendor.pyd"
+    artifact.write_bytes(b"_Z17highs_" + b"Callback" * 6 + b"__cxx1112basic_string")
+    assert module.scan(tmp_path) == []
+    artifact.write_bytes(b"Authorization: Bearer " + b"gh" + b"s_" + b"a" * 36)
+    assert module.scan(tmp_path) == ["Possible credential in vendor.pyd; value redacted"]
