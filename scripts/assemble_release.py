@@ -23,7 +23,8 @@ PUBLIC_DOCS = {
     "docs/release/frontend-licenses.json", "docs/release/python-licenses.json",
     "docs/architecture/CONTRACTS.md", "docs/architecture/API_OPERATIONS.md",
     "docs/architecture/NIGHT_RELEASE_CONTRACT.md",
-    "docs/release/MORNING_RUN_V3_RU.md", "docs/economics/NIGHT_V3_SCENARIO_ASSUMPTIONS.json",
+    "docs/release/MORNING_RUN_V3_RU.md", "docs/release/MORNING_CHECKLIST_ONE_PAGE_RU.txt",
+    "docs/release/MORNING_CHECKLIST_ONE_PAGE_RU.pdf", "docs/economics/NIGHT_V3_SCENARIO_ASSUMPTIONS.json",
 }
 BUILD_SCRIPTS = {
     "assemble_release.py", "scan_release.py", "build_windows.ps1", "build_reports.py",

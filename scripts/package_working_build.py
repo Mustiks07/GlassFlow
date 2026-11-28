@@ -78,6 +78,8 @@ def main():
     (target / "НАЧАТЬ ЗДЕСЬ.txt").write_text(guide, encoding="utf-8-sig")
     (target / "FIRST_RUN_SIMPLE_RU.txt").write_text(guide, encoding="utf-8-sig")
     shutil.copy2(ROOT / "docs/release/MORNING_RUN_V3_RU.md", target / "Утренний конкурсный прогон.md")
+    shutil.copy2(ROOT / "docs/release/MORNING_CHECKLIST_ONE_PAGE_RU.txt", target / "Утренний чек-лист.txt")
+    shutil.copy2(ROOT / "docs/release/MORNING_CHECKLIST_ONE_PAGE_RU.pdf", target / "Утренний чек-лист.pdf")
     errors = scan(target)
     if errors:
         raise ValueError("\n".join(errors))
