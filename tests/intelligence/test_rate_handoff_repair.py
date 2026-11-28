@@ -83,4 +83,3 @@ def test_repair_cannot_change_quote_add_claims_or_restart_budget(app_client, las
     assert result["origin"] == "fallback" and result["status"] == "manager_handoff"
     assert result["verifier_repair_count"] == 0 and result["verifier_reject_count"] >= 1
     assert len(provider.requests) == 3 and "Доставим" not in result["answer"]
-
