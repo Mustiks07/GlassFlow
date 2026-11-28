@@ -142,7 +142,9 @@ def create_issue_sheet(session, body, services, correlation):
         if subject.state not in {"confirmed", "reserved", "checked", "handed_over"} or not subject.binding:
             raise AppError(409, "BASKET_NOT_READY", "Нужна актуальная подтверждённая корзина.")
         facts = baskets.capture(session, subject, subject.binding, services)
-    if canonical_hash(facts.model_dump(mode="json")) != subject.facts_hash:
+    fresh = (orders.same_authoritative_facts(subject.facts, facts, subject.facts_hash)
+             if body.subject_type == "order" else canonical_hash(facts.model_dump(mode="json")) == subject.facts_hash)
+    if not fresh:
         raise AppError(409, "ISSUE_SOURCE_STALE", "Расчёт или склад изменились; обновите задание.")
     snapshot = subject.model_dump(mode="json")
     snapshot["material_names"] = material_names(session, body.dataset_id)

@@ -130,9 +130,13 @@ def test_recovery_uses_real_scenario_worker_then_canonical_confirm_and_semantic_
         owner_context="test-recovery-portfolio", operator="test", note="Explicit plan choice", human_confirmed=True)
     result = rt.post(client, f"/recovery/events/{event['event_id']}/confirm", body, key="repair-confirm")
     assert result["selected_candidate_id"] == candidate["candidate_id"]
-    # The portfolio is repaired, but a quote's alternative availability has changed.
-    # Keep the remaining explicit rebind visible instead of claiming all work complete.
-    assert result["status"] == "needs_human"
-    assert next(r for r in result["dependencies"] if r["subject_id"] == sheet["order_id"])["state_after"] == "stale"
+    # The selected commitment remains valid. A change in other suggestions
+    # is discovery information and must not stale this unchanged order.
+    assert result["status"] == "resolved"
+    assert next(r for r in result["dependencies"] if r["subject_id"] == sheet["order_id"])["state_after"] == "confirmed"
+    current = client.get(f"/api/v1/order-sheets/{sheet['order_id']}", params={"dataset_id": d}).json()
+    assert current["quote_state"] == "confirmed"
+    assert current["reservation"] == sheet["reservation"]
+    assert current["facts"]["remnant"] == sheet["facts"]["remnant"]
     assert rt.post(client, f"/recovery/events/{event['event_id']}/confirm", body, key="new-http-key") == result
     assert scenario["baseline"]["metrics"]["invalid"] == 0

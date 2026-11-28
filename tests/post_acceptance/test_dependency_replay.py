@@ -52,7 +52,7 @@ def test_failed_budget_cutting_schedules_one_dependency_result_per_attempt_acros
     assert count_cards() == 2
 
 
-def completed_before_tick(factory, dataset_id, *, cards=False, budget=True):
+def completed_before_tick(factory, dataset_id, *, cards=False, budget=True, validated=False):
     run_id = uid()
     data = {"modules": ["cutting", "assistant", "quality", "crm", "cards"], "buyer_registry_version": "test-registry"}
     if budget:
@@ -66,6 +66,7 @@ def completed_before_tick(factory, dataset_id, *, cards=False, budget=True):
                 {"cutting_job_id": cutting_id} if kind == "cards" else {"cutting_snapshot": {}, "solver_config": {}}, run_id)
             job.state, job.stopped, job.result = "completed", True, {"metrics": {"covered_area_mm2": 10}}
             if kind == "cutting":
+                job.result = {**job.result, "validated": validated}
                 cutting_id = job.id
             refs[kind] = {"job_id": job.id, "state": "completed"}
     return run_id, refs
@@ -115,7 +116,7 @@ def test_impossible_card_progress_is_not_eternally_running(client, imported, rea
 def test_only_expected_improvement_dispatch_keeps_accepted_run_polling(client, imported, phase):
     client.app.state.coordinator.stop()
     factory = client.app.state.session_factory
-    run_id, refs = completed_before_tick(factory, imported["dataset_id"], cards=True)
+    run_id, refs = completed_before_tick(factory, imported["dataset_id"], cards=True, validated=True)
     with write_transaction(factory) as session:
         run = session.get(ObjectRow, (imported["dataset_id"], "run", run_id))
         budget = run.data["budget"]

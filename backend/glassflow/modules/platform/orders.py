@@ -119,6 +119,13 @@ def authoritative_facts(facts):
     return facts.model_dump(mode="json", exclude={"alternative_remnant_ids"})
 
 
+def same_authoritative_facts(saved, current, saved_hash):
+    """Verify old/new snapshot seals and compare the chosen commitment only."""
+    return (saved_hash in {canonical_hash(authoritative_facts(saved)),
+                           canonical_hash(saved.model_dump(mode="json"))}
+            and authoritative_facts(saved) == authoritative_facts(current))
+
+
 def recheck(session, sheet, services, correlation):
     if not sheet.facts or sheet.quote_state == "stale" or sheet.lifecycle != "open":
         return project(sheet)

@@ -1,0 +1,58 @@
+{
+  "scope": "Плановый сценарий команды от 29.11.2026; не смета KSM, не реальные трудозамеры и не прибыль",
+  "comparison": "Два настоящих сравнимых OPEN-плана финальной сборки; точные refs/config/hash подставляются API проекции",
+  "assumed_saved_seconds": null,
+  "labor_assumption_basis": "Labor excluded until real paired measurements and an hourly rate are available",
+  "assumptions": {
+    "monthly_dataset_multiplier": "1",
+    "monthly_operations": "0",
+    "hourly_rate_tg": "0",
+    "hourly_rate_basis": "Ставка неизвестна и не применяется: эффект труда исключён.",
+    "monthly_volume_basis": "Трудовые операции не учитываются. Условие материала: один такой набор в месяц; объём KSM не подтверждён.",
+    "ai_monthly_tg": "0",
+    "ai_cost_basis": "Локальный режим: 0 вызовов модели и внешнего хостинга. Поддержка — плановая гипотеза 2 ч/мес × 2 500 ₸/ч = 5 000 ₸; по 0,5 ч на backup, справочник, вопросы, журнал. Электричество и износ неизвестны и не оценены.",
+    "hosting_monthly_tg": "0",
+    "support_monthly_tg": "5000",
+    "implementation_tg": "50000",
+    "implementation_basis": "Плановая гипотеза команды 29.11.2026: 20 ч × условные 2 500 ₸/ч = 50 000 ₸. Установка/backup 2 ч; каталог 4; склад 4; обучение 4; приёмка 4; передача 2. Это допущение, не измерение или счёт KSM.",
+    "material_use_fraction": "0.5",
+    "material_use_basis": "Один открытый набор за условный месяц; реализовано 50% прироста, диапазон 0–100%. Сравниваются два режима GlassFlow, не ручной процесс. Покупки и спрос не подтверждены.",
+    "sensitivity": {
+      "monthly_dataset_multiplier": {
+        "low": "1",
+        "high": "4"
+      },
+      "material_use_fraction": {
+        "low": "0",
+        "high": "1"
+      }
+    }
+  },
+  "unknowns": [
+    "Actual KSM monthly workload and cost per hour",
+    "Real implementation, support, electricity, equipment and provider costs",
+    "Ten actual paired labor observations",
+    "Whether improved material use actually replaces a planned purchase",
+    "Confirmed buyer demand and actual sales",
+    "Утверждение состава работ, плановых часов и условной ставки 2 500 ₸/ч владельцем пилота"
+  ],
+  "interpretation": "A conditional material-only effect above assumed budget, not actual company profit. A negative low sensitivity scenario must remain visible. The final document must bind both real plan references and the accepted final run.",
+  "budget_work_breakdown": {
+    "source": "Внутренняя инженерная гипотеза Vtiposhniki от 29.11.2026; часы и ставка не измерены, не рыночная котировка; должны быть согласованы на пилоте",
+    "assumed_rate_tg_per_hour": "2500",
+    "implementation_hours": {
+      "Установка и резервное копирование": "2",
+      "Сверка каталога и импорта": "4",
+      "Сверка склада и мест": "4",
+      "Обучение менеджера": "4",
+      "Приёмка настоящих заказов": "4",
+      "Передача инструкции и восстановление": "2"
+    },
+    "monthly_support_hours": {
+      "Проверка резервной копии": "0.5",
+      "Сверка обновлений справочника": "0.5",
+      "Разбор вопросов менеджера": "0.5",
+      "Контроль журнала и восстановления": "0.5"
+    }
+  }
+}

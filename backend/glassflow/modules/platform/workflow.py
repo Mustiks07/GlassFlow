@@ -27,7 +27,7 @@ def order_item(session, row, services):
     elif sheet.facts:
         try:
             current = orders.capture(session, sheet, services)
-            stale = canonical_hash(current.model_dump(mode="json")) != sheet.facts_hash
+            stale = not orders.same_authoritative_facts(sheet.facts, current, sheet.facts_hash)
             if sheet.reservation and sheet.reservation.state == "active":
                 stale = stale or not orders.same_reservation(sheet.reservation, orders.source(services).reservation(
                     session, sheet.dataset_id, sheet.reservation.reservation_id))

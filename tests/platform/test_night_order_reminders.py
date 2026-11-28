@@ -33,6 +33,13 @@ def test_alternative_reservation_preserves_original_commitment_through_actual_us
     post(client, f'/remnants/{alternative}/reserve', dict(dataset_id=d,
         expected_version=other['version'], owner_context='second-manager', material_id=q['material_id'],
         dimensions=sheet['facts']['requested_dimensions']))
+    queue = client.get('/api/v1/workflow/queue', params={'dataset_id': d})
+    assert queue.status_code == 200, queue.text
+    own_item = next(row for row in queue.json()['items'] if row['subject_id'] == sheet['order_id'])
+    assert own_item['reason_code'] == 'WAREHOUSE_CHECK_REQUIRED'
+    issued = post(client, '/warehouse-documents', dict(dataset_id=d, subject_type='order',
+        subject_id=sheet['order_id'], expected_version=sheet['version'], operator='manager'))
+    assert issued['snapshot']['reservation']['reservation_id'] == reservation_id
     for operation in ('warehouse-check', 'handover'):
         sheet = action(client, sheet, operation)
         assert sheet['reservation']['reservation_id'] == reservation_id
