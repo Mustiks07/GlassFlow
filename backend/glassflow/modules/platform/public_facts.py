@@ -88,7 +88,7 @@ def check_summary(text, facts):
         return "needs_review", "Добавьте проверенный блок чисел выбранного прогона в README."
     start, end = text.index(BEGIN), text.index(END) + len(END)
     actual = text[start:end].replace("\r\n", "\n")
-    if actual != facts.readme_summary:
+    if " ".join(actual.split()) != " ".join(facts.readme_summary.split()):
         return "mismatch", "Числа, версия или смысл оценки материала отличаются от принятого прогона."
     return "ready", "Публичный блок сверён по исходным CSV, геометрии, числам и смыслу оценки."
 

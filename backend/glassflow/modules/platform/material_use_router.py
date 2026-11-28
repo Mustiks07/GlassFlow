@@ -20,15 +20,15 @@ def preview(body: MaterialUseRequest, request: Request):
         return material_use.preview(session, body, request.app.state.services)
 
 
-@router.post("", response_model=MaterialUseRecord)
+@router.post("", response_model=MaterialUseRecord, response_model_exclude_unset=True)
 def confirm(body: MaterialUseRequest, request: Request, idempotency_key: str | None = Header(None)):
     with write_transaction(request.app.state.session_factory) as session:
         return idempotent(session, body.dataset_id, f"material_use:{body.subject_type}:{body.subject_id}",
-            idempotency_key, body.model_dump(mode="json"),
+            idempotency_key, body.idempotency_payload(),
             lambda: material_use.confirm(session, body, request.app.state.services, request.state.correlation_id))
 
 
-@router.get("", response_model=list[MaterialUseRecord])
+@router.get("", response_model=list[MaterialUseRecord], response_model_exclude_unset=True)
 def listing(dataset_id: str, request: Request, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200)):
     with request.app.state.session_factory() as session:
         return material_use.listing(session, dataset_id, offset, limit)
@@ -40,7 +40,7 @@ def summary(dataset_id: str, request: Request):
         return material_use.summary(session, dataset_id)
 
 
-@router.get("/{usage_id}", response_model=MaterialUseRecord)
+@router.get("/{usage_id}", response_model=MaterialUseRecord, response_model_exclude_unset=True)
 def get(usage_id: str, dataset_id: str, request: Request):
     with request.app.state.session_factory() as session:
         row = session.get(MaterialUseRow, usage_id)
