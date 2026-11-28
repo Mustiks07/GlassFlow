@@ -12,6 +12,7 @@ from pypdf.errors import PyPdfError
 
 from glassflow.contracts.economics import EconomicInputs
 from glassflow.contracts.release import ReleaseCheck, ReleaseCheckItem, ReleaseSourceCheck
+from glassflow.core.artifact_safety import artifact_findings
 from glassflow.core.errors import AppError
 from glassflow.modules.platform.economics import serialized_result
 
@@ -36,11 +37,18 @@ def read_bundle(raw):
 def check_bundle(raw, expected_manifest, public_facts=None, *, open_resolver=None,
                  open_manifest=None, open_public_facts=None):
     files = read_bundle(raw)
+    unsafe = any(artifact_findings(name, content) for name, content in files.items())
+    safety_item = ReleaseCheckItem(name="Безопасность комплекта", status="mismatch",
+        message="Уберите локальные данные, секреты и личные пути из публичной копии комплекта.")
     if "release-descriptor.json" in files:
-        return check_two_sources(files, expected_manifest, public_facts,
-                                 open_resolver=open_resolver, open_manifest=open_manifest,
-                                 open_public_facts=open_public_facts)
-    items = []
+        result = check_two_sources(files, expected_manifest, public_facts,
+                                   open_resolver=open_resolver, open_manifest=open_manifest,
+                                   open_public_facts=open_public_facts)
+        if unsafe:
+            result.items.append(safety_item)
+            result.files_coherent = False
+        return result
+    items = [safety_item] if unsafe else []
 
     def item(name, status, message):
         items.append(ReleaseCheckItem(name=name, status=status, message=message))
@@ -129,18 +137,23 @@ def check_two_sources(files, expected_manifest, public_facts=None, *, open_resol
 
     try:
         descriptor = descriptor_from_files(files)
+        sources.append(ReleaseSourceCheck(role="open", scope="open",
+                       run_id=descriptor.open_source.run_id,
+                       export_id=descriptor.open_source.export_id, status="needs_review"))
+        if descriptor.contest_source:
+            sources.append(ReleaseSourceCheck(role="contest", scope=descriptor.contest_source.scope,
+                           run_id=descriptor.contest_source.run_id,
+                           export_id=descriptor.contest_source.export_id, status="needs_review"))
         if open_resolver is not None:
             open_manifest, open_public_facts = open_resolver(descriptor.open_source.run_id)
         if open_manifest is None:
             raise ValueError("OPEN must be checked against its independently accepted manifest")
         opened = manifest_for_source(files, descriptor.open_source, "open", open_manifest)
-        sources.append(ReleaseSourceCheck(role="open", scope="open", run_id=opened["run_id"],
-                       export_id=opened["export_id"], status="ready"))
+        sources[0].status = "ready"
         selected = None
         if descriptor.contest_source is not None:
             selected = manifest_for_source(files, descriptor.contest_source, "contest", expected_manifest)
-            sources.append(ReleaseSourceCheck(role="contest", scope=descriptor.contest_source.scope,
-                           run_id=selected["run_id"], export_id=selected["export_id"], status="ready"))
+            sources[1].status = "ready"
         common_runtime(descriptor, opened, selected)
         item("Источники OPEN и CONTEST", "ready", "Месяц для экономики и отдельный результат проверены по собственным принятым паспортам.")
         item("CSV и версии прогона", "ready" if selected else "missing",
@@ -215,6 +228,9 @@ def check_two_sources(files, expected_manifest, public_facts=None, *, open_resol
     except (KeyError, ValueError, TypeError, PyPdfError):
         # Do not expose filesystem/provider values from an untrusted archive.
         item("Согласованность поставки", "mismatch", "Проверьте роли источников, принятые версии, файлы и источники PDF.")
+    for source in sources:
+        if source.status == "needs_review":
+            source.status = "mismatch"
     coherent = bool(items) and all(i.status == "ready" for i in items)
     item("Закрытый набор и внешняя приёмка", "needs_review",
          "Согласованность файлов не подтверждает получение официальных входов, время создания на Диске, измерения людей или подачу проекта.")

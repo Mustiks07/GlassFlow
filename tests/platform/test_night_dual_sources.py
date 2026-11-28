@@ -143,6 +143,20 @@ def test_trusted_source_errors_are_visible_without_masking_system_failure(status
         assert "private operational detail" not in result.model_dump_json()
 
 
+@pytest.mark.parametrize("member,content", [
+    ("release-manifest.json", b'{"local":"C:/Users/' + b'private-name/project"}'),
+    ("code/.env", b"LOCAL_CONFIG=private"),
+    ("logs/host.log", b"credential=" + b"sk-proj-" + b"x" * 40),
+])
+def test_release_api_scans_all_members_including_logs_and_final_manifest(member, content):
+    files, a, b, fa, fb = package()
+    files[member] = content
+    result = checked(files, a, b, fa, fb)
+    assert not result.files_coherent
+    assert any(row.name == "Безопасность комплекта" for row in result.items)
+    assert "private-name" not in result.model_dump_json()
+
+
 def test_receipt_cannot_claim_future_official_publication_or_different_input_bytes():
     files, a, b, fa, fb = package()
     descriptor = ReleaseDescriptor.model_validate_json(files["release-descriptor.json"])
