@@ -125,6 +125,52 @@ class ChildRemnantsRequest(DatasetRequest):
     note: str = ""
 
 
+class AssignmentColumn(DTO):
+    part_id: Identifier
+    remnant_id: Identifier
+
+
+class DualInequality(DTO):
+    kind: Literal["part", "expanded_area", "tempered_piece", "clique"]
+    object_id: Identifier
+    coefficients: dict[str, NonnegativeInt]
+    rhs: NonnegativeInt
+    dual_numerator: NonnegativeInt
+
+
+class AreaCertificate(DatasetRequest):
+    schema_version: Literal["assignment-dual-v1"] = "assignment-dual-v1"
+    snapshot_sha256: str
+    rules_sha256: str
+    objective: Literal["covered_part_area_mm2"] = "covered_part_area_mm2"
+    direction: Literal["maximize"] = "maximize"
+    lexicographic_stage: Literal["primary_area"] = "primary_area"
+    denominator: NonnegativeInt = Field(gt=0)
+    columns: list[AssignmentColumn]
+    constraints: list[DualInequality]
+    upper_bound_numerator_mm2: NonnegativeInt
+
+
+class AreaProofReport(DTO):
+    certificate_verified: bool
+    snapshot_sha256: str
+    objective: str
+    direction: str = "maximize"
+    lexicographic_stage: str = "primary_area"
+    feasible_area_mm2: NonnegativeInt | None = None
+    upper_bound_numerator_mm2: NonnegativeInt
+    denominator: NonnegativeInt
+    certified_area_optimal: bool = False
+    absolute_gap_numerator_mm2: NonnegativeInt | None = None
+    bound_by_material_numerator_mm2: dict[str, NonnegativeInt]
+    scope_ru: str
+
+
+class CertificateVerifyRequest(DatasetRequest):
+    certificate: AreaCertificate
+    base_plan_id: str | None = None
+
+
 class Part(DTO):
     part_id: Identifier
     order_id: Identifier
