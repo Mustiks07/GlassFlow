@@ -212,6 +212,8 @@ def physical_snapshot(session, scope, parts):
     remnants = {}
     for rid, version in scope.remnant_versions.items():
         row = service._remnant_row(scope.dataset_id, rid)
+        if service._has_recovery_hold(row):
+            raise AppError(409, "RECOVERY_HOLD", "Нельзя подтвердить исполнение куска с неразрешённым изменением.")
         res = service._active_reservation(row.id)
         owner = f"{scope.subject_type}:{scope.subject_id}:{scope.subject_revision}"
         if (res is None or res.owner_context != owner or live.remnants[rid].version != version

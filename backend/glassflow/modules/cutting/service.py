@@ -248,15 +248,18 @@ class CuttingService:
     def _remnant_dto(self, row: CutRemnant) -> Remnant:
         reservation = self._active_reservation(row.id) if row.status == "reserved" else None
         parent = self.session.get(CutRemnant, row.parent_id) if row.parent_id else None
+        reason = row.status_reason
+        if row.status in {"available", "reserved"} and self._has_recovery_hold(row):
+            reason = "Кусок ожидает решения по изменению или повреждению; доступность и расход заблокированы."
+        elif row.status == "available" and not self._child_verified(row):
+            reason = "Дочерний остаток требует проверки фактической геометрии и происхождения."
         return Remnant(dataset_id=row.dataset_id, remnant_id=row.remnant_id, material_id=row.material_id,
                        dimensions=Dimensions(length_mm=row.length_mm, width_mm=row.width_mm), age_days=row.age_days,
                        defect=row.defect, location_raw=row.location_raw, status=self._effective_status(row), version=row.version,
                        internal_id=row.id, origin=row.origin, original=row.original, rack=row.rack, cell=row.cell,
                        parent_remnant_id=parent.remnant_id if parent else None,
                        active_reservation_id=reservation.id if reservation else None,
-                       status_reason=("Дочерний остаток требует проверки фактической геометрии и происхождения."
-                                      if row.status == "available" and self._effective_status(row) == "withdrawn"
-                                      else row.status_reason))
+                       status_reason=reason)
 
     def _output_event(self, parent_id: str):
         return self.session.scalar(select(CutAuditEvent).where(
@@ -288,9 +291,17 @@ class CuttingService:
     def _effective_status(self, row: CutRemnant) -> str:
         # Legacy children have no physical geometry evidence. Quarantine availability
         # without rewriting historical reservations/consumption; audit exposes raw state.
+        if row.status in {"available", "reserved"} and self._has_recovery_hold(row):
+            return "withdrawn"
         if row.status == "available" and not self._child_verified(row):
             return "withdrawn"
         return row.status
+
+    def _has_recovery_hold(self, row: CutRemnant) -> bool:
+        from glassflow.core.models import ObjectRow
+
+        hold = self.session.get(ObjectRow, (row.dataset_id, "recovery_hold", row.remnant_id))
+        return bool(hold is not None and hold.data.get("active"))
 
     def get_remnant(self, dataset_id: str, remnant_id: str) -> Remnant:
         return self._remnant_dto(self._remnant_row(dataset_id, remnant_id))
@@ -329,7 +340,7 @@ class CuttingService:
             query = query.where(CutRemnant.remnant_id.like(like) | CutRemnant.location_raw.like(like))
         column = self.SORTS[sort]
         order = column.desc() if descending else column.asc()
-        if status in {"available", "withdrawn"} or sort == "status":
+        if status or sort == "status":
             rows = self.session.scalars(query.order_by(order, CutRemnant.remnant_id)).all()
             if status:
                 rows = [r for r in rows if self._effective_status(r) == status]
@@ -381,6 +392,8 @@ class CuttingService:
 
     def _cas(self, row: CutRemnant, expected_version: int, allowed: set[str], **values) -> None:
         """Compare-and-set: bump version only if the stored version and status still match."""
+        if values.get("status") in {"reserved", "consumed"} and self._has_recovery_hold(row):
+            raise CuttingError(409, "RECOVERY_HOLD", "Кусок ожидает решения по изменению или повреждению; резерв и расход заблокированы.")
         try:
             result = self.session.execute(
                 update(CutRemnant)
@@ -466,6 +479,8 @@ class CuttingService:
         row = self._remnant_row(request.dataset_id, remnant_id)
         if not self._child_verified(row):
             raise CuttingError(409, "CHILD_GEOMETRY_UNVERIFIED", "Сначала подтвердите геометрию и происхождение дочернего остатка.")
+        if self._has_recovery_hold(row):
+            raise CuttingError(409, "RECOVERY_HOLD", "Восстановление доступности требует разрешения события изменения.")
         before = row.version
         self._cas(row, request.expected_version, {"withdrawn"}, status="available", status_reason=None)
         event = self._audit(request.dataset_id, "remnant.restored", "remnant", remnant_id, before, row.version,
