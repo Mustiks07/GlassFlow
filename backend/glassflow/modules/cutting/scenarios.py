@@ -297,14 +297,25 @@ def solve_scenarios(payload, context):
             candidate = baseline.model_copy(deep=True)
             explanation = ("Текущий допустимый план по площади; глобальный максимум требует сертификата."
                 if strategy == "max_area" else "Стабильный кандидат среди найденных полных планов; изменения сравниваются с явно указанным исходным планом.")
+        elif strategy == "whole_orders":
+            # The complete validated baseline is already a feasible point of
+            # this objective, even when no search time remains. A timeout must
+            # not turn an existing valid alternative into `not_found`.
+            candidate = baseline.model_copy(deep=True)
+            explanation = "Проверенный базовый вариант сохранён; улучшение числа целых заказов за оставшийся бюджет не найдено."
+            if remaining > .1 and not bridge.cancelled():
+                task = data.model_copy(deep=True)
+                task.config.time_limit_seconds = max(1, int(remaining / max(1, len(request.strategies) - len(alternatives))))
+                attempted = _whole_order_candidate(task, baseline, min(remaining, task.config.time_limit_seconds),
+                                                   context, request.area_concession_mm2)
+                checked = canonical_candidate(data, attempted)
+                if checked is not None and robust_valid(data, request, checked) and checked.metrics.covered_area_mm2 >= baseline.metrics.covered_area_mm2 - request.area_concession_mm2:
+                    candidate = checked
+                    explanation = f"Поиск целых заказов с допустимой уступкой площади до {request.area_concession_mm2} мм². Оптимальность не доказана."
         elif remaining > .1 and not bridge.cancelled():
             task = data.model_copy(deep=True)
             task.config.time_limit_seconds = max(1, int(remaining / max(1, len(request.strategies) - len(alternatives))))
-            if strategy == "whole_orders":
-                candidate = _whole_order_candidate(task, baseline, min(remaining, task.config.time_limit_seconds),
-                                                     context, request.area_concession_mm2)
-                explanation = f"Поиск целых заказов с допустимой уступкой площади до {request.area_concession_mm2} мм². Оптимальность не доказана."
-            elif strategy == "free_original" and request.free_remnant_ids:
+            if strategy == "free_original" and request.free_remnant_ids:
                 known = {r.remnant_id for r in data.remnants if r.original}
                 if not set(request.free_remnant_ids) <= known:
                     raise ValueError("Free targets must be existing original remnants")
