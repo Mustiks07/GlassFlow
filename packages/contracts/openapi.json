@@ -13672,6 +13672,153 @@
         }
       }
     },
+    "/api/v1/catalog/identity": {
+      "get": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Lookup Catalog Identity",
+        "operationId": "lookup_catalog_identity_api_v1_catalog_identity_get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "identifier",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "kb_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kb Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogIdentityResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/v1/catalog/versions": {
       "get": {
         "tags": [
@@ -28951,6 +29098,141 @@
           "buyer_registry_version"
         ],
         "title": "CardsRequest"
+      },
+      "CatalogIdentityResult": {
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "title": "Identifier"
+          },
+          "normalized_identifier": {
+            "type": "string",
+            "title": "Normalized Identifier"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "present_priced",
+              "present_price_unknown",
+              "absent",
+              "unresolved",
+              "conflict"
+            ],
+            "title": "Status"
+          },
+          "absence_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "explicit_rule",
+                  "exhaustive_code_index"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Absence Basis"
+          },
+          "kb_version": {
+            "type": "string",
+            "title": "Kb Version"
+          },
+          "kb_sha256": {
+            "type": "string",
+            "title": "Kb Sha256"
+          },
+          "catalog_index_sha256": {
+            "type": "string",
+            "title": "Catalog Index Sha256"
+          },
+          "checked_product_count": {
+            "type": "integer",
+            "title": "Checked Product Count"
+          },
+          "matched_product_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Matched Product Ids"
+          },
+          "rule_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rule Ids"
+          },
+          "known_price_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Known Price Types"
+          },
+          "missing_price_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Price Types"
+          },
+          "evidence_scope": {
+            "type": "string",
+            "const": "current_kb_snapshot",
+            "title": "Evidence Scope",
+            "default": "current_kb_snapshot"
+          },
+          "lookup_version": {
+            "type": "string",
+            "const": "catalog-identity-v1",
+            "title": "Lookup Version",
+            "default": "catalog-identity-v1"
+          },
+          "opaque_mention_product_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Opaque Mention Product Ids"
+          },
+          "opaque_rule_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Opaque Rule Ids"
+          },
+          "message_ru": {
+            "type": "string",
+            "title": "Message Ru"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "identifier",
+          "normalized_identifier",
+          "status",
+          "kb_version",
+          "kb_sha256",
+          "catalog_index_sha256",
+          "checked_product_count",
+          "matched_product_ids",
+          "rule_ids",
+          "message_ru",
+          "evidence"
+        ],
+        "title": "CatalogIdentityResult"
       },
       "CatalogPrice": {
         "properties": {

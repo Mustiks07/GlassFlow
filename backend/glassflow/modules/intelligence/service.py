@@ -30,6 +30,7 @@ from glassflow.contracts.intelligence import (
     AnswerRow,
     AssistantReply,
     AssistantTurn,
+    CatalogIdentityResult,
     CatalogPrice,
     CatalogProduct,
     CatalogRule,
@@ -346,6 +347,10 @@ class IntelligenceService:
             clarification=clarification,
             kb_version=catalog.kb.version,
         )
+
+    def catalog_identity(self, dataset_id: str, identifier: str, kb_version: str | None = None) -> CatalogIdentityResult:
+        from .catalog.identity import lookup_identity
+        return lookup_identity(self._current(dataset_id, kb_version).kb, identifier)
 
     def list_rules(self, dataset_id: str) -> list[CatalogRule]:
         kb = self.catalog_for(dataset_id).kb

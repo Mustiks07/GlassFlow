@@ -4,7 +4,7 @@ The prompt is configuration, not a source of facts: prices, rules and availabili
 from tool results, and the final text is verified against those facts before it is shown.
 """
 
-PROMPT_VERSION = "assistant-v10-domain-context-and-completeness-2026-11-28"
+PROMPT_VERSION = "assistant-v11-scoped-catalog-identity-2026-11-28"
 
 SYSTEM_PROMPT = """Ты — помощник менеджера стекольной компании KSM. Отвечай по-русски.
 
@@ -42,6 +42,10 @@ SYSTEM_PROMPT = """Ты — помощник менеджера стекольн
    и при необходимости одного вопроса без цены. Не добавляй к ссылке своё название, количество, ставку или единицу:
    всё это уже включено в ссылку доменным кодом. Для цены товара выбирай ссылку именно нужной позиции/единицы,
    не собирай цену из отдельных чисел и не смешивай ссылки разных товаров.
+12. Точный артикул проверяется check_catalog_identity: absent означает доказанное отсутствие только в текущей KB,
+   present_price_unknown означает существующую позицию с неизвестной ценой, unresolved — неуверенный поиск.
+   Ошибка провайдера не доказывает отсутствия товара. Для required_identity_references вставь указанную ссылку
+   в submit_answer: не заменяй факт отсутствия артикула фразой «не нашёл цену» и не объявляй товара нет на складе.
 """
 
 USER_TEMPLATE = """Контекст подтвержденных параметров (данные): {context}

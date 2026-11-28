@@ -59,3 +59,11 @@ v9 comparison завершён: LUNA2/12,TERRA7/12 до timeout breaker, ост�
 - v10 live: LUNA28calls0errors,9/12strict,2fallback;Terra28calls0errors,11/12strict,0fallback. E054 не сообщает явно об отсутствии артикула, rawFAIL сохранён.0unsupportedshown,0cache. Подробный triage в LIVE_REVIEW, JSON привязан к3f44de7.
 - Дополнительный debit upper bound237415≤1млн (comparison counters234796 +proposal≤2619); paid false. Provider sessions закончены. Evidence secret scan без ключей.
 - Следующий шаг root: независимые D4/modelproposal/D1/race/restore проверки, C1 integration/browser/EXE. Дальнейшие AI изменения только по конкретному неполному absent-catalog факту и независимому протоколу;≥95 не объявлять по этой regression.
+
+## Wave3 — точный absent-catalog факт по отдельному поручению root
+
+После сохранения immutable v10 evidence в90d5e8a root поручил закрыть предметную неполноту отсутствующего артикула. Добавлены CatalogIdentityResult/API/read-only tool и общий exact lookup. Неточный текст не объявляется отсутствием; opaque поля/правила→unresolved; явное отрицательное правило против реального product→conflict; существующая модель без цены→present_price_unknown. Все выводы привязаны к полной текущей KB/индексу/evidence, не к списку известных ответов. Наличие на физическом складе не утверждается.
+
+Default hybrid показывает доказанный локальный факт; ai_first должен включить signed identity reference. Несостоявшийся полный ответ учитывается как verifier rejection, а не исчезает из online знаменателя; цена другого SKU остаётся запрещена. Критерии frozen/verifier не менялись. Позднее появившийся в изменённой KB priced model передаётся обычному Pricing, не старому manager-only правилу.
+
+Проверки:12 новых identity PASS (включая настоящий HTTP/SQLite KB upload/stale и неизменность исходных байтов);94 targeted прежних catalog/local/unknown-identity/live-acceptance PASS на этапе до последней добавочной ветки priced model. Эта ветка покрыта последним12-case запуском. Ruff PASS. Общий final suite и bounded real provider probe/regression — следующим checkpoint; v10 numbers не переписаны.

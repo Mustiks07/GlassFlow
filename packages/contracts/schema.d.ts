@@ -1585,6 +1585,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/identity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lookup Catalog Identity */
+        get: operations["lookup_catalog_identity_api_v1_catalog_identity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/versions": {
         parameters: {
             query?: never;
@@ -3899,6 +3916,56 @@ export interface components {
              * @default 0.50
              */
             factor?: string;
+        };
+        /** CatalogIdentityResult */
+        CatalogIdentityResult: {
+            /** Identifier */
+            identifier: string;
+            /** Normalized Identifier */
+            normalized_identifier: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "present_priced" | "present_price_unknown" | "absent" | "unresolved" | "conflict";
+            /** Absence Basis */
+            absence_basis?: ("explicit_rule" | "exhaustive_code_index") | null;
+            /** Kb Version */
+            kb_version: string;
+            /** Kb Sha256 */
+            kb_sha256: string;
+            /** Catalog Index Sha256 */
+            catalog_index_sha256: string;
+            /** Checked Product Count */
+            checked_product_count: number;
+            /** Matched Product Ids */
+            matched_product_ids: string[];
+            /** Rule Ids */
+            rule_ids: string[];
+            /** Known Price Types */
+            known_price_types?: string[];
+            /** Missing Price Types */
+            missing_price_types?: string[];
+            /**
+             * Evidence Scope
+             * @default current_kb_snapshot
+             * @constant
+             */
+            evidence_scope?: "current_kb_snapshot";
+            /**
+             * Lookup Version
+             * @default catalog-identity-v1
+             * @constant
+             */
+            lookup_version?: "catalog-identity-v1";
+            /** Opaque Mention Product Ids */
+            opaque_mention_product_ids?: string[];
+            /** Opaque Rule Ids */
+            opaque_rule_ids?: string[];
+            /** Message Ru */
+            message_ru: string;
+            /** Evidence */
+            evidence: components["schemas"]["Evidence"][];
         };
         /** CatalogPrice */
         CatalogPrice: {
@@ -19373,6 +19440,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CatalogSearchResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    lookup_catalog_identity_api_v1_catalog_identity_get: {
+        parameters: {
+            query: {
+                dataset_id: string;
+                identifier: string;
+                kb_version?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogIdentityResult"];
                 };
             };
             /** @description Bad Request */
