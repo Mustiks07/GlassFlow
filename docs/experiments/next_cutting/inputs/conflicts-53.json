@@ -1,0 +1,1229 @@
+{
+  "input_sha256": "86c50789e57d09346d282609eb0864eea84094cce00ed962fb1f531de63e1a01",
+  "snapshot": {
+    "dataset_id": "H1-conflicts-53",
+    "materials": [
+      {
+        "material_id": "clear",
+        "name": "",
+        "thickness_mm": 0,
+        "unit_price_tg": "4500",
+        "tempered": false
+      },
+      {
+        "material_id": "mirror",
+        "name": "",
+        "thickness_mm": 0,
+        "unit_price_tg": "9500",
+        "tempered": false
+      }
+    ],
+    "remnants": [
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-7",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 925,
+          "width_mm": 500
+        },
+        "age_days": 3,
+        "defect": true,
+        "location_raw": "Synthetic rack 0",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-26",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 700,
+          "width_mm": 525
+        },
+        "age_days": 4,
+        "defect": false,
+        "location_raw": "Synthetic rack 1",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-45",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 800,
+          "width_mm": 475
+        },
+        "age_days": 5,
+        "defect": false,
+        "location_raw": "Synthetic rack 2",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-64",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 650,
+          "width_mm": 625
+        },
+        "age_days": 6,
+        "defect": false,
+        "location_raw": "Synthetic rack 3",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-83",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 700,
+          "width_mm": 625
+        },
+        "age_days": 7,
+        "defect": false,
+        "location_raw": "Synthetic rack 0",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-102",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 750,
+          "width_mm": 550
+        },
+        "age_days": 8,
+        "defect": false,
+        "location_raw": "Synthetic rack 1",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-121",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 850,
+          "width_mm": 450
+        },
+        "age_days": 9,
+        "defect": false,
+        "location_raw": "Synthetic rack 2",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-140",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 875,
+          "width_mm": 375
+        },
+        "age_days": 10,
+        "defect": false,
+        "location_raw": "Synthetic rack 3",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-159",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 800,
+          "width_mm": 550
+        },
+        "age_days": 11,
+        "defect": false,
+        "location_raw": "Synthetic rack 0",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-178",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 825,
+          "width_mm": 600
+        },
+        "age_days": 12,
+        "defect": false,
+        "location_raw": "Synthetic rack 1",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-197",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 700,
+          "width_mm": 375
+        },
+        "age_days": 13,
+        "defect": false,
+        "location_raw": "Synthetic rack 2",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-216",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 825,
+          "width_mm": 425
+        },
+        "age_days": 14,
+        "defect": true,
+        "location_raw": "Synthetic rack 3",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-235",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 650,
+          "width_mm": 400
+        },
+        "age_days": 15,
+        "defect": false,
+        "location_raw": "Synthetic rack 0",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-254",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 650,
+          "width_mm": 550
+        },
+        "age_days": 16,
+        "defect": false,
+        "location_raw": "Synthetic rack 1",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-273",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 650,
+          "width_mm": 375
+        },
+        "age_days": 17,
+        "defect": false,
+        "location_raw": "Synthetic rack 2",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-292",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 775,
+          "width_mm": 475
+        },
+        "age_days": 18,
+        "defect": false,
+        "location_raw": "Synthetic rack 3",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-311",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 700,
+          "width_mm": 625
+        },
+        "age_days": 19,
+        "defect": false,
+        "location_raw": "Synthetic rack 0",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-330",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 675,
+          "width_mm": 375
+        },
+        "age_days": 20,
+        "defect": false,
+        "location_raw": "Synthetic rack 1",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-349",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 950,
+          "width_mm": 475
+        },
+        "age_days": 21,
+        "defect": false,
+        "location_raw": "Synthetic rack 2",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-368",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 925,
+          "width_mm": 450
+        },
+        "age_days": 22,
+        "defect": false,
+        "location_raw": "Synthetic rack 3",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-387",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 900,
+          "width_mm": 550
+        },
+        "age_days": 23,
+        "defect": false,
+        "location_raw": "Synthetic rack 0",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-406",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 675,
+          "width_mm": 525
+        },
+        "age_days": 24,
+        "defect": false,
+        "location_raw": "Synthetic rack 1",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-425",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 850,
+          "width_mm": 575
+        },
+        "age_days": 25,
+        "defect": true,
+        "location_raw": "Synthetic rack 2",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      },
+      {
+        "dataset_id": "H1-conflicts-53",
+        "remnant_id": "H1-conflicts-53-piece-444",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 675,
+          "width_mm": 400
+        },
+        "age_days": 26,
+        "defect": false,
+        "location_raw": "Synthetic rack 3",
+        "status": "available",
+        "version": 0,
+        "internal_id": null,
+        "origin": "source",
+        "original": true,
+        "rack": null,
+        "cell": null,
+        "parent_remnant_id": null,
+        "active_reservation_id": null,
+        "status_reason": null
+      }
+    ],
+    "parts": [
+      {
+        "part_id": "H1-conflicts-53-part-13",
+        "order_id": "H1-conflicts-53-order-0",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 725,
+          "width_mm": 180
+        },
+        "premium": true,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-36",
+        "order_id": "H1-conflicts-53-order-0",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 300,
+          "width_mm": 460
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-59",
+        "order_id": "H1-conflicts-53-order-1",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 220,
+          "width_mm": 180
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-82",
+        "order_id": "H1-conflicts-53-order-1",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 775,
+          "width_mm": 170
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-105",
+        "order_id": "H1-conflicts-53-order-2",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 360,
+          "width_mm": 480
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-128",
+        "order_id": "H1-conflicts-53-order-2",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 240,
+          "width_mm": 200
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-151",
+        "order_id": "H1-conflicts-53-order-3",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 825,
+          "width_mm": 170
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-174",
+        "order_id": "H1-conflicts-53-order-3",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 500,
+          "width_mm": 360
+        },
+        "premium": true,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-197",
+        "order_id": "H1-conflicts-53-order-4",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 100,
+          "width_mm": 300
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-220",
+        "order_id": "H1-conflicts-53-order-4",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 1000,
+          "width_mm": 130
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-243",
+        "order_id": "H1-conflicts-53-order-5",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 420,
+          "width_mm": 400
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-266",
+        "order_id": "H1-conflicts-53-order-5",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 100,
+          "width_mm": 220
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-289",
+        "order_id": "H1-conflicts-53-order-6",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 950,
+          "width_mm": 180
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-312",
+        "order_id": "H1-conflicts-53-order-6",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 380,
+          "width_mm": 400
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-335",
+        "order_id": "H1-conflicts-53-order-7",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 240,
+          "width_mm": 180
+        },
+        "premium": true,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-358",
+        "order_id": "H1-conflicts-53-order-7",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 1025,
+          "width_mm": 140
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-381",
+        "order_id": "H1-conflicts-53-order-8",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 460,
+          "width_mm": 340
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-404",
+        "order_id": "H1-conflicts-53-order-8",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 300,
+          "width_mm": 260
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-427",
+        "order_id": "H1-conflicts-53-order-9",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 875,
+          "width_mm": 170
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-450",
+        "order_id": "H1-conflicts-53-order-9",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 340,
+          "width_mm": 440
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-473",
+        "order_id": "H1-conflicts-53-order-10",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 160,
+          "width_mm": 180
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-496",
+        "order_id": "H1-conflicts-53-order-10",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 725,
+          "width_mm": 170
+        },
+        "premium": true,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-519",
+        "order_id": "H1-conflicts-53-order-11",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 340,
+          "width_mm": 300
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-542",
+        "order_id": "H1-conflicts-53-order-11",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 160,
+          "width_mm": 140
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-565",
+        "order_id": "H1-conflicts-53-order-12",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 875,
+          "width_mm": 140
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-588",
+        "order_id": "H1-conflicts-53-order-12",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 360,
+          "width_mm": 340
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-611",
+        "order_id": "H1-conflicts-53-order-13",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 240,
+          "width_mm": 240
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-634",
+        "order_id": "H1-conflicts-53-order-13",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 1050,
+          "width_mm": 120
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-657",
+        "order_id": "H1-conflicts-53-order-14",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 440,
+          "width_mm": 340
+        },
+        "premium": true,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-680",
+        "order_id": "H1-conflicts-53-order-14",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 120,
+          "width_mm": 240
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-703",
+        "order_id": "H1-conflicts-53-order-15",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 850,
+          "width_mm": 120
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-726",
+        "order_id": "H1-conflicts-53-order-15",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 340,
+          "width_mm": 320
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-749",
+        "order_id": "H1-conflicts-53-order-16",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 200,
+          "width_mm": 220
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-772",
+        "order_id": "H1-conflicts-53-order-16",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 725,
+          "width_mm": 180
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-795",
+        "order_id": "H1-conflicts-53-order-17",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 320,
+          "width_mm": 320
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-818",
+        "order_id": "H1-conflicts-53-order-17",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 160,
+          "width_mm": 240
+        },
+        "premium": true,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-841",
+        "order_id": "H1-conflicts-53-order-18",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 900,
+          "width_mm": 110
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-864",
+        "order_id": "H1-conflicts-53-order-18",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 460,
+          "width_mm": 440
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-887",
+        "order_id": "H1-conflicts-53-order-19",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 160,
+          "width_mm": 200
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-910",
+        "order_id": "H1-conflicts-53-order-19",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 875,
+          "width_mm": 180
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-933",
+        "order_id": "H1-conflicts-53-order-20",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 320,
+          "width_mm": 320
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-956",
+        "order_id": "H1-conflicts-53-order-20",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 240,
+          "width_mm": 300
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-979",
+        "order_id": "H1-conflicts-53-order-21",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 900,
+          "width_mm": 110
+        },
+        "premium": true,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1002",
+        "order_id": "H1-conflicts-53-order-21",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 500,
+          "width_mm": 360
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1025",
+        "order_id": "H1-conflicts-53-order-22",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 220,
+          "width_mm": 220
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1048",
+        "order_id": "H1-conflicts-53-order-22",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 975,
+          "width_mm": 180
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1071",
+        "order_id": "H1-conflicts-53-order-23",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 340,
+          "width_mm": 420
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1094",
+        "order_id": "H1-conflicts-53-order-23",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 120,
+          "width_mm": 200
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1117",
+        "order_id": "H1-conflicts-53-order-24",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 950,
+          "width_mm": 150
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1140",
+        "order_id": "H1-conflicts-53-order-24",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 420,
+          "width_mm": 500
+        },
+        "premium": true,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1163",
+        "order_id": "H1-conflicts-53-order-25",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 220,
+          "width_mm": 260
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1186",
+        "order_id": "H1-conflicts-53-order-25",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 975,
+          "width_mm": 170
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1209",
+        "order_id": "H1-conflicts-53-order-26",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 340,
+          "width_mm": 480
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1232",
+        "order_id": "H1-conflicts-53-order-26",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 100,
+          "width_mm": 180
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1255",
+        "order_id": "H1-conflicts-53-order-27",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 1025,
+          "width_mm": 180
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1278",
+        "order_id": "H1-conflicts-53-order-27",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 420,
+          "width_mm": 380
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1301",
+        "order_id": "H1-conflicts-53-order-28",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 260,
+          "width_mm": 100
+        },
+        "premium": true,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1324",
+        "order_id": "H1-conflicts-53-order-28",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 775,
+          "width_mm": 160
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1347",
+        "order_id": "H1-conflicts-53-order-29",
+        "material_id": "clear",
+        "dimensions": {
+          "length_mm": 340,
+          "width_mm": 500
+        },
+        "premium": false,
+        "product_type": ""
+      },
+      {
+        "part_id": "H1-conflicts-53-part-1370",
+        "order_id": "H1-conflicts-53-order-29",
+        "material_id": "mirror",
+        "dimensions": {
+          "length_mm": 300,
+          "width_mm": 220
+        },
+        "premium": false,
+        "product_type": ""
+      }
+    ],
+    "locks": [],
+    "config": {
+      "profile": "standard",
+      "seed": 42,
+      "time_limit_seconds": 60,
+      "workers": 1,
+      "minimum_free_remnants": 5,
+      "fixed_work": false,
+      "max_pool_patterns": 80000
+    },
+    "unavailable_remnant_ids": [],
+    "occupied_remnant_ids": [],
+    "previous_placements": [],
+    "base_plan_id": null,
+    "base_revision": null
+  }
+}

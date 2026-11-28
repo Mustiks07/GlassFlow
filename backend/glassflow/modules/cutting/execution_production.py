@@ -30,7 +30,7 @@ from glassflow.core.uow import audit, canonical_hash, get_object, idempotent, wr
 
 from .conversion import to_assignment
 from .domain import PartSpec
-from .outputs import recorded_rectangles, validate_outputs
+from .outputs import physically_used_remnants, recorded_rectangles, validate_outputs
 from .production import build_program, production_alternative, replay_program
 from .service import CuttingError, CuttingService
 
@@ -66,6 +66,7 @@ def validate_execution_production(session, data, *, final=False):
             raise AppError(422, "PROGRAM_INVALID", str(exc)) from exc
     seen = set()
     balances = {}
+    physically_used = physically_used_remnants(service, data)
     for group in data.get("output_sets", []):
         from glassflow.contracts.cutting import ExecutionParentOutputs
         output = ExecutionParentOutputs.model_validate(group)
@@ -73,6 +74,8 @@ def validate_execution_production(session, data, *, final=False):
         if rid in seen or rid not in snapshot.remnants:
             raise AppError(422, "OUTPUT_PARENT_INVALID", "Повтор или посторонний родитель выходов.")
         seen.add(rid)
+        if rid not in physically_used and output.children:
+            raise AppError(422, "UNUSED_PARENT_OUTPUTS", "Нетронутый возвращаемый кусок не может одновременно создавать дочерний материал.")
         parent = service._remnant_row(snapshot.dataset_id, rid)
         if snapshot.is_tempered(parent.material_id) and output.children:
             raise AppError(422, "TEMPERED_CHILDREN_FORBIDDEN", "Закалённый кусок не режется.")

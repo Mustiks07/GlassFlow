@@ -16,6 +16,7 @@ from glassflow.modules.cutting.metrics import compute_metrics
 from glassflow.modules.cutting.workflows import (
     ensure_execution_continuation,
     physical_snapshot,
+    pinned_order_request,
     selection_input,
 )
 from glassflow.modules.platform import baskets
@@ -56,8 +57,7 @@ def record_execution(body: ExecutionCreate, request: Request, idempotency_key: s
             # may differ with an explicit discrepancy reason at confirmation;
             # omitted copies or downgraded premium/material cannot disappear.
             if scope.subject_type == "order":
-                from glassflow.core.domain_sources import quote_facts
-                _, original, _ = quote_facts(session, scope.dataset_id, subject.facts.quote.quote_id)
+                original = pinned_order_request(session, scope.dataset_id, subject.facts)
                 if (len(body.parts) != subject.facts.quantity or any(
                         p.material_id != subject.facts.quote.material_id or (original.premium and not p.premium)
                         for p in body.parts)):
@@ -102,7 +102,7 @@ def record_execution(body: ExecutionCreate, request: Request, idempotency_key: s
                   operator=body.operator, note=body.note, source_hash=canonical_hash(value))
             return {"execution_ref": ref, "execution_version": 1, "actual_area_mm2": metrics.covered_area_mm2,
                     "actual_material_value_tg": metrics.replacement_value_tg}
-        return idempotent(session, body.dataset_id, "cut.execution", idempotency_key, body.model_dump(mode="json"), action)
+        return idempotent(session, body.dataset_id, "cut.execution", idempotency_key, body.idempotency_payload(), action)
 
 
 @router.post("/cutting/execution-template")
@@ -119,8 +119,7 @@ def execution_template(body: MaterialUseRequest, request: Request):
             placements = data["plan"]["placements"]
         else:
             facts = subject.facts
-            from glassflow.core.domain_sources import quote_facts
-            _, original, _ = quote_facts(session, scope.dataset_id, facts.quote.quote_id)
+            original = pinned_order_request(session, scope.dataset_id, facts)
             parts = [Part(part_id=f"actual:{i}", order_id=scope.subject_id, material_id=facts.quote.material_id,
                 dimensions=facts.requested_dimensions, premium=original.premium).model_dump(mode="json") for i in range(facts.quantity)]
             snapshot = physical_snapshot(session, scope, {p["part_id"]: PartSpec(p["part_id"], scope.subject_id,

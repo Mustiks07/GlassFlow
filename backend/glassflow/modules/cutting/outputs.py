@@ -23,6 +23,17 @@ def overlaps(a, b):
     return ax < bx + bw and bx < ax + aw and ay < by + bh and by < ay + ah
 
 
+def physically_used_remnants(service, data):
+    """A parent with observed cuts is used even if no finished part is assigned to it."""
+    used = {p["remnant_id"] for p in data["actual_plan"]["placements"] if p["remnant_id"] != "NEW"}
+    scope = data["scope"]
+    for rid in scope["remnant_versions"]:
+        row = service._remnant_row(scope["dataset_id"], rid)
+        if any(p.data.get("completed_operations", {}).get(rid, 0) > 0 for p in service._production_progress(row)):
+            used.add(rid)
+    return used
+
+
 def confirmed_rectangles(service, parent, execution_ref, execution_version):
     """Return actual rectangles for this parent, or reject stale/foreign/unconfirmed execution."""
     from .service import CuttingError
