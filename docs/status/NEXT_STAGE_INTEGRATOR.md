@@ -31,6 +31,20 @@
 
 Принять первый F0 commit с независимыми регрессиями; подключить новую проекцию к настоящему UI; реализовать recovery/NEW поверх canonical services. Все A–G/D1–D6 остаются по единому плану, частично выполненный checkpoint не означает завершения этапа.
 
+## F0 / независимая повторная проверка
+
+Интегрированы b3381ac, cbee832, переносимый тест889c695, recovery holds dac01e0 и новые tokens d0b0931. Исправлены баланс/геометрия/один output-set, неизвестные дети остаются withheld; проверяется вся цепочка предков, legacy availability quarantine сохраняет raw историю. Root нашёл при ревью обход через старого непроверенного предка и непереносимый test import; оба исправлены агентом, тесты не отключались.
+
+На runtime defd980 повторён `uv run python tests/next_acceptance/run_frozen_http.py --output docs/release/next-stage/independent/after-f0-http.json`: assistant30/30 deterministic0model, QA8/8, F0 physical2/2 PASS. Это раскрытая HTTP-регрессия, не новый blind/live/EXE экзамен. Десять скрытых workflow-протоколов и product small-oracle до проверки остаются not_run; runner дополнен явным счётчиком withheld, чтобы открытый срез не скрывал этот остаток.
+
+## D2 — события изменений и защита обязательств
+
+Добавлены `/recovery/events` и `/{id}/resolve-hold`: подтверждённый замер/дефект/недоступность либо пересмотр зависимостей после внешнего изменения. Используются canonical C2 mutations, orders/baskets recheck и локальные reminders. Записаны before/after inventory tokens, KB version, прежние/новые версии/состояния зависимостей и неизменяемые обязательства.
+
+Недоступность/дефект зарезервированного куска не снимает резерв: активный hold блокирует новый подбор, резерв, восстановление и U06 расход. Владелец явно освобождает допустимый резерв, затем оператор применяет наблюдённое изменение. Переданное/завершённое не переписывается, остаётся needs_human. Подтверждённые оператором интервалы сохраняются; их impact не объявляется найденным robust-планом. Подключение полного solve/confirm идёт после C2 D1 helpers.
+
+`uv run pytest tests/platform/test_recovery_events.py -q`: 3 PASS, настоящий import/KB/order/reservation/HTTP/SQLite, measurement→stale, unaffected draft, hold→no consume/no silent release, immutable handed-over, explicit owner release→defect. Ruff/diffcheck PASS. Новые browser/full-repair сценарии ещё not_run.
+
 ## D6 — подтверждённые форматы и поступление
 
 Добавлены `/procurement/catalog` (версионированные форматы с отдельным основанием цены листа), `/procurement/plans` (потребность NEW из реального плана C2, общие MaxRects/independent geometry validation) и `/procurement/plans/{id}/receive`. План — эвристическое предложение, не минимум листов и не заказ поставщику. Готовое закалённое допускается только по явной записи каталога с точными размерами, без раскроя. Отсутствующие форматы/цены дают needs_data/null; площадь оставшегося материала не объявляется доступным ребёнком или измеренным отходом.
