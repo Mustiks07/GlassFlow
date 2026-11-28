@@ -21,7 +21,7 @@ from ..catalog.kb import KnowledgeBase, Product
 from ..catalog.mapping import MappingDecision
 from ..catalog.matching import COLOR_LEXICON, MatchResult, match_products, query_features
 from ..catalog.text import format_decimal, format_money, normalize, stem, stems_match, words
-from ..nlu.extract import Extraction, extract
+from ..nlu.extract import Extraction, extract, unpriced_services_for
 from ..nlu.lines import order_lines
 from ..nlu.quantities import count_in_text, quantity_value
 from ..ports_consumed import InventoryPort, ServiceUnavailable
@@ -293,10 +293,9 @@ class LocalEngine:
             if match.reason_code:
                 context.product_id = None
             if match.status == "exact":
-                product_name = normalize(match.product.name)
-                ex.unknown_services = [name for name in ex.unknown_services if name not in product_name]
+                ex.unknown_services = unpriced_services_for(match.product.name, ex.unknown_services)
             if match.status == "exact" and match.product.is_hardware:
-                ex.quantity, ex.quantity_source, ex.invalid_quantity = count_in_text(ex.text, match.product.name)
+                ex.quantity, ex.quantity_source, ex.invalid_quantity = count_in_text(text, match.product.name)
             out.tool_calls.append(
                 ToolTrace(
                     "search_catalog",
@@ -314,7 +313,7 @@ class LocalEngine:
             )
         )
         service_only = bool(ex.unknown_services) and (service_focus or (not ex.dimensions and context.length_mm is None)) and not (
-            match and match.status == "exact" and ex.price_basis != "auto" and not service_focus
+            match and match.status == "exact" and (ex.price_basis != "auto" or ex.quantity_source) and not service_focus
         )
         edge_only = (
             ex.processing == "euro_edge" and not ex.dimensions and context.length_mm is None and not ex.unknown_services

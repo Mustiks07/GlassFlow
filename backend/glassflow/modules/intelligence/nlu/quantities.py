@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from decimal import Decimal, InvalidOperation
 
-from ..catalog.text import stem, stems_match, words
+from ..catalog.text import normalize, stem, stems_match, words
 
 # Inflected forms of cardinal components. Composition happens in the grammar, never by suffix match.
 _FORMS = {
@@ -81,6 +81,7 @@ def quantity_value(raw: str) -> Decimal:
 
 def count_in_text(value: str, product_name: str = "") -> tuple[int | None, str | None, str | None]:
     """Return exact count, source text and unresolved expression. Overlapping markers describe one count."""
+    value = normalize(re.sub(r"(?<=\s)[—–](?=\s)", " ", value))
     matches = list(_EXPLICIT.finditer(value)) + list(_COUNT.finditer(value))
     if product_name:
         names = {stem(w) for w in words(product_name) if len(w) > 3 and not w.isdigit()}

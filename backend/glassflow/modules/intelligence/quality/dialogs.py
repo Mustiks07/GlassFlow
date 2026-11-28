@@ -26,7 +26,7 @@ from ..catalog.identity import lookup_identity
 from ..catalog.kb import KnowledgeBase, Product
 from ..catalog.matching import UNSUPPORTED_IDENTIFIERS, match_products
 from ..catalog.text import normalize
-from ..nlu.extract import extract
+from ..nlu.extract import extract, unpriced_services_for
 from ..nlu.lines import order_lines
 from ..nlu.quantities import count_in_text
 from ..pricing import calculate, pricing_input_for
@@ -163,8 +163,9 @@ def _references(kb: KnowledgeBase, product: Product, client: str, manager: str) 
         evidence[entry.price_type] = ev(entry.source_field)
     formats = {product.attributes["sheet_format_mm"]} if "sheet_format_mm" in product.attributes else set()
     ex = extract(client, format_exclusions=formats)
+    ex.unknown_services = unpriced_services_for(product.name, ex.unknown_services)
     if product.is_hardware:
-        ex.quantity, ex.quantity_source, ex.invalid_quantity = count_in_text(ex.text, product.name)
+        ex.quantity, ex.quantity_source, ex.invalid_quantity = count_in_text(client, product.name)
     order_words = bool(re.search(r"итого|за все|общая|общую|за заказ|сумм|весь заказ", ex.text))
     piece_question = bool(re.search(r"за (?:одну |1 )?(?:деталь|штуку|шт\b)|одна деталь", ex.text))
     total_requested = bool(ex.dimensions or ex.quantity or ex.invalid_quantity or order_words or ex.unknown_services)
@@ -178,7 +179,7 @@ def _references(kb: KnowledgeBase, product: Product, client: str, manager: str) 
             edge_sides=ex.edge_sides, selected_sides=ex.selected_sides, price_basis=price_basis,
         )
         blocked = (ex.invalid_quantity or ex.invalid_dimensions or ex.ambiguous_dimensions or len(ex.dimensions) > 1
-                   or edge_unknown or any(label not in normalize(product.name) for label in ex.unknown_services))
+                   or edge_unknown or ex.unknown_services)
         values["total"] = None if blocked else calculate(kb, request).total
         evidence["total"] = ev_total = Evidence(source="pricing", source_version=kb.version, record_id=product.product_id, field="total")
         if dims and not product.is_hardware:
@@ -198,7 +199,10 @@ def _references(kb: KnowledgeBase, product: Product, client: str, manager: str) 
         requested_key = ex.price_basis
     else:
         known = [key for key in ("per_m2", "per_sheet") if values.get(key) is not None]
-        requested_key = known[0] if len(known) == 1 else None
+        # A plain catalogue price inquiry uses the material selling unit (m²).
+        # Explicit sheet, piece or order questions were already resolved above.
+        ordinary_inquiry = re.search(r"\b(?:почем|сколько стоит|какая цена|по какой цене)\b", ex.text)
+        requested_key = known[0] if known and (len(known) == 1 or ordinary_inquiry) else None
     return _Refs(values, evidence, total_requested, ex.price_basis, bulk_context, requested_key,
                  requested_key == "total" and (order_words or bool(dims)))
 

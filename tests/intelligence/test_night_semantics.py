@@ -138,3 +138,36 @@ def test_clarified_range_accepts_exact_quantity_without_repeating_product(engine
     assert second.pricing.total == Decimal("6400.00")
     lower_bound = engine.respond("Стекло 6 мм прозрачное 400×500 мм, от 8 штук.")
     assert lower_bound.pricing is None and lower_bound.status == "clarification"
+
+
+def test_catalog_feature_and_additional_service_remain_distinct(kb, engine):
+    name = "Сенсорный переключатель с источником питания YZKJ-Y1-36TC"
+    query = f"Сколько стоит {name} в розницу?"
+    expected = next(p for p in kb.products if p.name == name).price("retail_unit").amount
+    answer = engine.respond(query)
+    assert answer.status == "answered" and not answer.context.unpriced_services
+    assert check_dialog(kb, "plain", query, f"{expected} тг.").verdict == "OK"
+    labelled = engine.respond(f"Нужно две штуки: {name} с дополнительной маркировкой. Общая стоимость?")
+    assert labelled.pricing.known_subtotal == expected * 2 and labelled.pricing.total is None
+    assert "маркировк" in labelled.answer
+    denied = check_dialog(kb, "extra", f"{name}, две штуки с дополнительной маркировкой. Общая стоимость?",
+                          f"Итого {expected * 2} тг.")
+    assert denied.verdict == "NEEDS_REVIEW"
+
+
+def test_typographic_separator_preserves_quantity_and_a_real_minus_still_blocks(engine):
+    product = "Полкодержатель 13x15x14 мм"
+    positive = engine.respond(f"{product} — 17 шт")
+    assert positive.pricing.confirmed_parameters["quantity"] == "17"
+    for sign in ("-", "−", "минус "):
+        negative = engine.respond(f"{product}, {sign}17 шт")
+        assert negative.pricing is None and "quantity" in negative.missing_parameters
+
+
+def test_unspecified_tariff_question_preserves_uncertainty(kb):
+    generic = "Стекло серое 8 мм"
+    assert check_dialog(kb, "unspecified", generic, "73000 тг").correct is None
+    unit = check_dialog(kb, "sale-unit", f"Сколько стоит {generic}?", "73000 тг")
+    assert (unit.verdict, unit.correct, unit.reference_meaning) == ("ERROR", "20000", "per_m2")
+    sheet = check_dialog(kb, "whole", f"Сколько стоит целый лист: {generic}?", "73000 тг")
+    assert (sheet.verdict, sheet.correct, sheet.reference_meaning) == ("ERROR", "90000", "per_sheet")

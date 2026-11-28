@@ -306,7 +306,7 @@ def _score(product: Product, features: list[Feature], query: QueryFeatures, kb_f
 def match_products(kb: KnowledgeBase, text: str, *, kinds: set[str] | None = None, limit: int = 6) -> MatchResult:
     query = query_features(text)
     catalogue_text = " ".join(_matching_text(product.name) for product in kb.products)
-    brands = re.findall(r"\b(?:бренд\w*|марк[аи]|производител[ья])\s*[:—-]?\s*[«\"]?([a-zа-я][a-zа-я0-9-]*)", query.text)
+    brands = re.findall(r"\b(?:бренд\w*|марк[аи]|производител[ья])\b\s*[:—-]?\s*[«\"]?([a-zа-я][a-zа-я0-9-]*)", query.text)
     if any(not re.search(rf"\b{re.escape(brand)}\b", catalogue_text) for brand in brands):
         return MatchResult("not_found", [], "unknown_catalog_brand")
     coded_products = {

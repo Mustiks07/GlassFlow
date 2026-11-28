@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
-from ..catalog.text import normalize
+from ..catalog.text import normalize, stem, words
 from .quantities import count_in_text
 
 UNIT_FACTORS = {"mm": Decimal(1), "cm": Decimal(10), "m": Decimal(1000)}
@@ -175,13 +175,21 @@ _UNKNOWN_SERVICES = [
 # has never occurred in the catalogue. Stop at the next operator, question, or sentence.
 _MODIFIER = re.compile(
     r"(?<!\w)(?P<op>с|со|плюс|а также|дополнительно|нанесите|включите|добав(?:ить|ьте)|без|исключ(?:ить|ите)|уб(?:ерите|рать))\s+"
-    r"(?P<label>[^,;.!?\n]+?)(?=\s+(?:и|плюс|а также|без|сколько|почем|общая стоимость|за все)\b|[,;.!?\n]|$)"
+    r"(?P<label>[^,;.!?\n]+?)(?=\s+(?:и|плюс|а также|без|с|со|в розницу|оптом|при заказе|сколько|почем|общая стоимость|за все)\b|[,;.!?\n]|$)"
 )
 _KNOWN_MODIFIER = re.compile(
     r"^(?:(?:евро[- ]?)?кромк|обработк\w* (?:кромк|по)|всех сторон|всем сторонам|"
     r"размер|толщин|количеств|учетом|расчет|цен|эти[мх]|таки[мх]|половин|четверт|"
     r"каталог|прайс|подтвержден|менеджер|оплат|самовывоз|налич|розниц|скидк|сайт|порога|периметр)"
 )
+
+
+def unpriced_services_for(product_name: str, labels: list[str]) -> list[str]:
+    """A named catalogue feature is part of its SKU price. Retain unmatched order modifiers."""
+    name = normalize(product_name)
+    features = {stem(word) for word in words(name)}
+    return [label for label in labels if label not in name
+            and not all(stem(word) in features for word in words(label))]
 
 
 def _service_scope(value: str, result: Extraction) -> None:
@@ -241,7 +249,7 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
 
     threshold = _THRESHOLD.search(value)
     result.tier_inquiry = bool(threshold)
-    result.quantity, result.quantity_source, result.invalid_quantity = count_in_text(value)
+    result.quantity, result.quantity_source, result.invalid_quantity = count_in_text(text)
     if result.quantity_source is None and dims and threshold and threshold.group().startswith("от "):
         # In an actual cut order a lower bound does not choose a quantity.
         result.quantity_source = result.invalid_quantity = threshold.group()
