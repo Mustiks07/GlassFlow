@@ -14,6 +14,8 @@ from glassflow.contracts.cutting import (
     ExecutionProgressRequest,
     ExecutionSummary,
     Part,
+    PlanProductionProgramRequest,
+    PlanProductionReplayRequest,
     ProductionAttachmentEvidence,
     ProductionProgram,
     ProductionProgramEvidence,
@@ -131,6 +133,51 @@ def verify_program(body: ProductionReplayRequest, request: Request):
         return replay_program(body.program, snapshot.remnants[body.remnant_id], snapshot.parts, placements,
                               tempered=snapshot.is_tempered(snapshot.remnants[body.remnant_id].material_id))
     except (ValueError, KeyError) as exc:
+        raise AppError(422, "PROGRAM_INVALID", str(exc)) from exc
+
+
+def capture_plan_geometry(session, dataset_id, plan_id, revision, remnant_id):
+    service = CuttingService(session)
+    row = service._plan_row(dataset_id, plan_id, revision)
+    snapshot, placements = service.load_snapshot(dataset_id), service._assignments(row)
+    report = service._validate(dataset_id, row, placements, snapshot)
+    if not report.valid:
+        raise AppError(409, "PLAN_GEOMETRY_STALE", "Исходный план недопустим на текущем складе; сначала восстановите его.")
+    if remnant_id not in {a.remnant_id for a in placements if a.remnant_id != "NEW"}:
+        raise AppError(422, "PROGRAM_PARENT_MISMATCH", "Выберите используемый физический кусок этого плана.")
+    parent = service._remnant_row(dataset_id, remnant_id)
+    if any(p.data.get("completed_operations", {}).get(remnant_id, 0) > 0 for p in service._production_progress(parent)):
+        raise AppError(409, "PHYSICAL_EXECUTION_STARTED", "Начатые резы доступны в истории исполнения, а не в новом предложении.")
+    return service._validation_snapshot(snapshot), placements, row.revision
+
+
+@router.post("/plans/{plan_id}/cut-program", response_model=ProductionProgramEvidence)
+def propose_plan_program(plan_id: str, body: PlanProductionProgramRequest, request: Request):
+    with request.app.state.session_factory() as session:
+        snapshot, placements, revision = capture_plan_geometry(session, body.dataset_id, plan_id,
+                                                              body.plan_revision, body.remnant_id)
+    parent = snapshot.remnants[body.remnant_id]
+    program = build_program(body.dataset_id, parent, snapshot.parts, placements, body.profile,
+                            tempered=snapshot.is_tempered(parent.material_id))
+    replay = None if program.status != "certified_sequence" else replay_program(program, parent,
+        snapshot.parts, placements, tempered=snapshot.is_tempered(parent.material_id))
+    alternative = None if replay else production_alternative(snapshot, placements, body.remnant_id, body.profile)
+    return {"program": program, "replay": replay, "alternative": alternative,
+            "source_plan": {"plan_id": plan_id, "revision": revision}, "physical_execution_confirmed": False}
+
+
+@router.post("/plans/{plan_id}/cut-program/verify", response_model=ProductionReplayEvidence)
+def verify_plan_program(plan_id: str, body: PlanProductionReplayRequest, request: Request):
+    if (body.program.dataset_id != body.dataset_id or body.program.profile != body.profile
+            or body.program.remnant_id != body.remnant_id):
+        raise AppError(422, "PROGRAM_SCOPE_CHANGED", "Набор, кусок или профиль программы изменён.")
+    with request.app.state.session_factory() as session:
+        snapshot, placements, _ = capture_plan_geometry(session, body.dataset_id, plan_id,
+                                                       body.plan_revision, body.remnant_id)
+    try:
+        return replay_program(body.program, snapshot.remnants[body.remnant_id], snapshot.parts, placements,
+                              tempered=snapshot.is_tempered(snapshot.remnants[body.remnant_id].material_id))
+    except ValueError as exc:
         raise AppError(422, "PROGRAM_INVALID", str(exc)) from exc
 
 

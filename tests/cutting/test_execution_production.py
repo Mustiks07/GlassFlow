@@ -83,6 +83,9 @@ def test_partial_restart_atomic_outputs_rollback_and_semantic_replay(tmp_path):
         release = client.post(f"/api/v1/remnants/{parent}/release", json={"dataset_id": body["dataset_id"],
                                                                           "expected_version": piece["version"]})
         assert release.status_code == 409 and release.json()["code"] == "PHYSICAL_EXECUTION_STARTED"
+        reservation_release = client.post(f"/api/v1/reservations/{piece['active_reservation_id']}/release",
+            json={"dataset_id": body["dataset_id"], "expected_version": 0})
+        assert reservation_release.status_code == 409 and reservation_release.json()["code"] == "PHYSICAL_EXECUTION_STARTED"
     # New native service instance, same persisted SQLite; partial progress survives.
     app = create_app(tmp_path, testing=True)
     with TestClient(app) as client:

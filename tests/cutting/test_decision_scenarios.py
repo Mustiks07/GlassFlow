@@ -1,6 +1,8 @@
 """New synthetic input + real durable worker/SQLite/HTTP decision workflow."""
 
+import hashlib
 import importlib.util
+import json
 import time
 from pathlib import Path
 
@@ -129,6 +131,113 @@ def test_operator_interval_profile_keeps_actual_stock_and_checks_nominal(scenari
     assert scenario["alternatives"][0]["plan"] is not None
     current = client.get("/api/v1/remnants/piece-α", params={"dataset_id": "decision-new"}).json()
     assert current["dimensions"] == {"length_mm": 60, "width_mm": 40}
+
+
+def test_active_kb_rollback_to_existing_source_invalidates_scenario(scenario_runtime):
+    app, client = scenario_runtime
+    from sqlalchemy import func, select
+
+    from glassflow.core.models import SourceRow
+
+    original = (Path(__file__).resolve().parents[2] / "inputs/PACK_for_teams/2_assistant_crm/ksm_knowledge_base.json").read_bytes()
+    changed = json.loads(original)
+    product = next(p for p in changed["товары"] if p["id"] == "steklo-6-prozrachnoe")
+    product["цена_за_м2_тг"] += 101
+    updated = json.dumps(changed, ensure_ascii=False).encode("utf-8")
+    with write_transaction(app.state.session_factory) as session:
+        session.add(SourceRow(dataset_id="decision-new", kind="kb", filename="original.json", content=original,
+                              sha256=hashlib.sha256(original).hexdigest(), row_count=1))
+    changed_head = client.post("/api/v1/datasets/decision-new/kb", data={"expected_version": "0"},
+        files={"file": ("price.json", updated, "application/json")}, headers={"Idempotency-Key": "first-price"})
+    assert changed_head.status_code == 200, changed_head.text
+    scenario = solve(client, strategies=["max_area"])
+    with app.state.session_factory() as session:
+        count = session.scalar(select(func.count()).select_from(SourceRow).where(SourceRow.dataset_id == "decision-new"))
+    rollback = client.post("/api/v1/datasets/decision-new/kb", data={"expected_version": "1"},
+        files={"file": ("original.json", original, "application/json")}, headers={"Idempotency-Key": "rollback-price"})
+    assert rollback.status_code == 200, rollback.text
+    with app.state.session_factory() as session:
+        assert count == session.scalar(select(func.count()).select_from(SourceRow).where(SourceRow.dataset_id == "decision-new"))
+    current = client.get(f"/api/v1/cutting/scenarios/{scenario['scenario_id']}", params={"dataset_id": "decision-new"}).json()
+    assert current["state"] == "stale"
+
+
+def test_portfolio_plan_exposes_readonly_program_and_replay(scenario_runtime):
+    _, client = scenario_runtime
+    scenario = solve(client, strategies=["max_area"])
+    assert confirm(client, scenario, scenario["alternatives"][0]).status_code == 200
+    plan = client.get("/api/v1/plans/active", params={"dataset_id": "decision-new"}).json()
+    rid = next(p["remnant_id"] for p in plan["placements"] if p["remnant_id"] != "NEW")
+    request = {"dataset_id": "decision-new", "plan_revision": plan["revision"], "remnant_id": rid,
+        "profile": {"technology": "guillotine_rectangular", "equipment_ref": "Synthetic equipment", "kerf_mm": 0,
+                    "confirmed_by": "Synthetic operator", "note": "Explicit test profile"}}
+    proposal = client.post(f"/api/v1/plans/{plan['plan_id']}/cut-program", json=request)
+    assert proposal.status_code == 200, proposal.text
+    assert proposal.json()["program"]["status"] == "certified_sequence"
+    assert proposal.json()["source_plan"]["plan_id"] == plan["plan_id"] and not proposal.json()["physical_execution_confirmed"]
+    checked = client.post(f"/api/v1/plans/{plan['plan_id']}/cut-program/verify", json={**request, "program": proposal.json()["program"]})
+    assert checked.status_code == 200 and checked.json()["sequence_verified"]
+    assert client.get(f"/api/v1/remnants/{rid}", params={"dataset_id": "decision-new"}).json()["status"] == "reserved"
+
+
+def test_canonical_plan_commit_cannot_release_physically_started_piece(scenario_runtime):
+    app, client = scenario_runtime
+    from glassflow.contracts.cutting import CutPlan
+    from glassflow.core.models import ObjectRow
+    from glassflow.modules.cutting.service import CuttingService
+
+    scenario = solve(client, strategies=["max_area"])
+    assert confirm(client, scenario, scenario["alternatives"][0]).status_code == 200
+    active = client.get("/api/v1/plans/active", params={"dataset_id": "decision-new"}).json()
+    rid = active["placements"][0]["remnant_id"]
+    with write_transaction(app.state.session_factory) as session:
+        service = CuttingService(session)
+        candidate = service.store_solver_plan("decision-new", CutPlan.model_validate(active))
+        session.add(ObjectRow(dataset_id="decision-new", kind="cut_execution_progress", id="synthetic-physical-progress",
+            version=1, data={"execution_ref": "synthetic-physical-progress", "parent_remnant_ids": [rid],
+                "completed_operations": {rid: 1}, "complete": False}))
+    current = client.get(f"/api/v1/remnants/{rid}", params={"dataset_id": "decision-new"}).json()
+    response = client.post(f"/api/v1/plans/{candidate.plan_id}/commit", json={"dataset_id": "decision-new",
+        "plan_revision": candidate.revision, "expected_remnant_versions": {rid: current["version"]}, "owner_context": "new-manager"})
+    assert response.status_code == 409 and response.json()["code"] == "PHYSICAL_EXECUTION_STARTED", response.text
+    still = client.get(f"/api/v1/remnants/{rid}", params={"dataset_id": "decision-new"}).json()
+    assert still["status"] == "reserved" and still["active_reservation_id"] == current["active_reservation_id"]
+
+
+def test_cancel_preserves_valid_full_scenario_checkpoint(scenario_runtime):
+    app, _ = scenario_runtime
+    from copy import deepcopy
+
+    from glassflow.contracts.cutting import ScenarioSolveRequest
+    from glassflow.modules.cutting.scenarios import prepare_scenario_job
+
+    with app.state.session_factory() as session:
+        payload = prepare_scenario_job(session, ScenarioSolveRequest(dataset_id="decision-new",
+            config={"profile": "quick", "time_limit_seconds": 3, "minimum_free_remnants": 0}))
+
+    class CancelAfterFirstFullBundle:
+        stopped = False
+        checkpoints = []
+
+        def cancelled(self):
+            return self.stopped
+
+        def progress(self, *_):
+            pass
+
+        def incumbent(self, result):
+            assert validate_scenarios(payload, result)
+            self.checkpoints.append(deepcopy(result))
+            self.stopped = True
+
+    context = CancelAfterFirstFullBundle()
+    result = solve_scenarios(payload, context)
+    assert context.checkpoints and result["scenario"]["stop_reason"] == "cancelled"
+    assert all(len(value["scenario"]["baseline"]["placements"]) == 1 for value in context.checkpoints)
+    assert validate_scenarios(payload, result)
+    corrupt = deepcopy(context.checkpoints[0])
+    corrupt["scenario"]["baseline"]["metrics"]["covered_area_mm2"] += 1
+    assert not validate_scenarios(payload, corrupt)
 
 
 def test_real_multiline_basket_choice_returns_canonical_selection_without_reserving(scenario_runtime):

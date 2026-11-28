@@ -216,6 +216,8 @@ class DecisionSnapshot(DTO):
     commitments_sha256: str
     source_sha256: dict[str, str]
     profile: Literal["actual", "operator_interval_lower"]
+    catalog_state_sha256: str = ""
+    settings_versions: dict[str, NonnegativeInt] = Field(default_factory=dict)
 
 
 class ScenarioAlternative(DTO):
@@ -299,6 +301,16 @@ class ProductionProgramRequest(DatasetRequest):
     profile: ProductionProfile
 
 
+class PlanProductionProgramRequest(DatasetRequest):
+    plan_revision: NonnegativeInt | None = None
+    remnant_id: Identifier
+    profile: ProductionProfile
+
+
+class PlanProductionReplayRequest(PlanProductionProgramRequest):
+    program: ProductionProgram
+
+
 class ProductionReplayRequest(ProductionProgramRequest):
     program: ProductionProgram
 
@@ -346,6 +358,7 @@ class ProductionProgramEvidence(DTO):
     replay: ProductionReplayEvidence | None
     physical_execution_confirmed: bool = False
     alternative: ProductionLayoutAlternative | None = None
+    source_plan: PlanRef | None = None
 
 
 class ProductionLayoutAlternative(DTO):
