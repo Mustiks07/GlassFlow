@@ -32,6 +32,7 @@ def main():
     report = dict(status='running', transport='actual_frozen_windows_tcp',
         runtime=json.loads((args.exe.parent / '_internal/glassflow/build-info.json').read_text('utf-8')),
         scope='disclosed_regression_new_process_not_blind_exam', provider_calls=0, human_measurements='not_run',
+        clean_machine='not_run_developer_windows', physical_fabrication='not_run_synthetic_operator_acknowledgements',
         checks=[])
     service = Frozen(args.data, args.port, args.exe)
     service.start()
