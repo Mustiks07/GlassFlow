@@ -10,6 +10,8 @@
 - `POST /assistant/intent-plans/{id}/preview`: expected_version, customer_ref/operator. Повторная проверка фактов/задания, без резерва или расхода.
 - `POST /assistant/intent-plans/{id}/confirm`: те же поля + step_id, human_confirmed, expected_basket_version и note. Только шаг из сохранённого графа. Для mutations нужен Idempotency-Key.
 
+Если joint-selection job failed/cancelled/interrupted, preview показывает error и прежние успешные шаги. Только явный confirm того же шага с `retry_failed=true` ставит новый job; предыдущие job IDs сохраняются. Автоматического повтора и повторного резерва нет.
+
 Схема Python DTO в `contracts/intelligence.py` — источник истины. Нет свободного имени команды, SQL/code/shell/URL или поля прямого изменения склада.
 
 ## Связанный процесс
