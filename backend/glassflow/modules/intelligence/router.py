@@ -37,6 +37,8 @@ from glassflow.contracts.intelligence import (
     IntentPlan,
     IntentPlanAction,
     IntentPlanCreate,
+    IntentProposal,
+    IntentProposalRequest,
     IntentStepConfirm,
     KnowledgeImpactPreview,
     KnowledgeImpactRequest,
@@ -68,6 +70,20 @@ def intent_service(request):
     intelligence = service_for(request)
     return IntentPlanService(intelligence, request.app.state.session_factory,
                              CanonicalIntentCommands(request.app.state.services, intelligence))
+
+
+@router.post("/assistant/intent-proposals", response_model=IntentProposal)
+async def propose_intent(body: IntentProposalRequest, request: Request, idempotency_key: str | None = Header(None)):
+    from .intent_proposals import IntentProposalService
+    return await _run_async(IntentProposalService(intent_service(request)).propose,
+        body, idempotency_key, request.state.correlation_id)
+
+
+@router.get("/assistant/intent-proposals/{proposal_id}", response_model=IntentProposal)
+def get_intent_proposal(proposal_id: str, dataset_id: str, request: Request):
+    from .intent_proposals import IntentProposalService
+    with request.app.state.session_factory() as session:
+        return IntentProposalService.load(session, dataset_id, proposal_id)
 
 
 @router.post("/assistant/intent-plans", response_model=IntentPlan)

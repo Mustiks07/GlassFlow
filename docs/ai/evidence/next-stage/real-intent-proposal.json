@@ -1,0 +1,346 @@
+{
+  "checked_at": "2026-11-28T17:25:01.811481+00:00",
+  "kind": "real_provider_http_sqlite_proposal",
+  "proposal": {
+    "dataset_id": "5ac8c761-6f43-486e-ace7-25589922d10e",
+    "proposal_id": "3f4cb426-4c13-45f1-ab77-6862d9ccc188",
+    "customer_ref": "intent-customer",
+    "operator": "manager-A",
+    "request_text": "Два обычных прозрачных стекла 6 мм 450х370 мм, евро-кромка по всем сторонам. Покажи два варианта и зарезервируй после подтверждения.",
+    "kb_version": "kb-f464c67fb8633008",
+    "lines": [
+      {
+        "line_id": "line-1",
+        "text": "Два обычных прозрачных стекла 6 мм 450х370 мм, евро-кромка по всем сторонам. Покажи два варианта и зарезервируй после подтверждения.",
+        "request": {
+          "dataset_id": "5ac8c761-6f43-486e-ace7-25589922d10e",
+          "catalog_product_id": "steklo-6-prozrachnoe",
+          "dimensions": {
+            "length_mm": 450,
+            "width_mm": 370
+          },
+          "quantity": 2,
+          "processing": {
+            "kind": "euro_edge",
+            "sides": "all",
+            "selected_sides": []
+          },
+          "kb_version": "kb-f464c67fb8633008",
+          "customer_id": "intent-customer",
+          "price_basis": "per_m2",
+          "inventory_mode": "none",
+          "premium": false,
+          "assumptions": []
+        },
+        "clarification": null,
+        "quote": null
+      }
+    ],
+    "draft": {
+      "goal": "reserve",
+      "compare_variants": true,
+      "line_refs": [
+        "line-1"
+      ],
+      "missing_line_ids": [],
+      "steps": [
+        "calculate",
+        "create_basket",
+        "joint_selection",
+        "compare_variants",
+        "choose_variant",
+        "bind",
+        "confirm",
+        "reserve"
+      ]
+    },
+    "input_hash": "6d2e81d264aa818d9d3bccf68ae688268f9bbd4710414984daa8efbabd26f8ce",
+    "origin": "model",
+    "model_call_count": 1,
+    "provider": "basisweb",
+    "model_id": "gpt-6.1-terra",
+    "rejection_code": null,
+    "created_at": "2026-11-28T17:25:01.763482+00:00",
+    "notice_ru": "Модель предлагает только разрешённую структуру. Цены, геометрия, права и каждое действие проверяются приложением; резерв и расход не выполнены."
+  },
+  "created_plan": {
+    "dataset_id": "5ac8c761-6f43-486e-ace7-25589922d10e",
+    "customer_ref": "intent-customer",
+    "operator": "manager-A",
+    "request_text": "Два обычных прозрачных стекла 6 мм 450х370 мм, евро-кромка по всем сторонам. Покажи два варианта и зарезервируй после подтверждения.",
+    "goal": "reserve",
+    "lines": [
+      {
+        "line_id": "line-1",
+        "text": "Два обычных прозрачных стекла 6 мм 450х370 мм, евро-кромка по всем сторонам. Покажи два варианта и зарезервируй после подтверждения.",
+        "request": {
+          "dataset_id": "5ac8c761-6f43-486e-ace7-25589922d10e",
+          "catalog_product_id": "steklo-6-prozrachnoe",
+          "dimensions": {
+            "length_mm": 450,
+            "width_mm": 370
+          },
+          "quantity": 2,
+          "processing": {
+            "kind": "euro_edge",
+            "sides": "all",
+            "selected_sides": []
+          },
+          "kb_version": "kb-f464c67fb8633008",
+          "customer_id": "intent-customer",
+          "price_basis": "per_m2",
+          "inventory_mode": "none",
+          "premium": false,
+          "assumptions": []
+        },
+        "clarification": null,
+        "quote": {
+          "dataset_id": "5ac8c761-6f43-486e-ace7-25589922d10e",
+          "origin": "explicit_request",
+          "origin_conversation_id": null,
+          "origin_turn_index": null,
+          "quote_id": "f5e5ddf8-d833-4a3e-bc7a-afb9731ecc65",
+          "revision": 1,
+          "status": "calculated",
+          "components": [
+            {
+              "label": "Стекло 6 мм прозрачное 450×370 мм",
+              "amount_tg": "2664.00",
+              "evidence": [
+                {
+                  "source": "ksm_knowledge_base.json",
+                  "source_version": "kb-f464c67fb8633008",
+                  "record_id": "steklo-6-prozrachnoe",
+                  "field": "цена_за_м2_тг"
+                }
+              ],
+              "component": "glass",
+              "quantity": 2,
+              "unit_price_tg": "8000.00",
+              "unit": "м²",
+              "measure_per_unit": "0.1665",
+              "exact_amount_tg": "2664.0000",
+              "formula": "0.1665 м² × 8000 ₸/м² × 2 шт"
+            },
+            {
+              "label": "Евро-кромка 6 мм (все 4 стороны)",
+              "amount_tg": "1312.00",
+              "evidence": [
+                {
+                  "source": "ksm_knowledge_base.json",
+                  "source_version": "kb-f464c67fb8633008",
+                  "record_id": "r4",
+                  "field": "правило"
+                }
+              ],
+              "component": "edge",
+              "quantity": 2,
+              "unit_price_tg": "400.00",
+              "unit": "м",
+              "measure_per_unit": "1.64",
+              "exact_amount_tg": "1312.00",
+              "formula": "1.64 м × 400 ₸/м × 2 шт"
+            }
+          ],
+          "total_tg": "3976.00",
+          "preliminary": true,
+          "clarification": null,
+          "material_mapping_status": "confirmed",
+          "material_id": "clear-6",
+          "catalog_product_id": "steklo-6-prozrachnoe",
+          "product_name": "Стекло 6 мм прозрачное",
+          "kb_version": "kb-f464c67fb8633008",
+          "customer_id": "intent-customer",
+          "dimensions": {
+            "length_mm": 450,
+            "width_mm": 370
+          },
+          "quantity": 2,
+          "processing": {
+            "kind": "euro_edge",
+            "sides": "all",
+            "selected_sides": []
+          },
+          "price_basis": "per_m2",
+          "confirmed_parameters": {
+            "catalog_product_id": "steklo-6-prozrachnoe",
+            "product_name": "Стекло 6 мм прозрачное",
+            "length_mm": "450",
+            "width_mm": "370",
+            "quantity": "2",
+            "price_basis": "per_m2",
+            "processing": "euro_edge",
+            "edge_sides": "all"
+          },
+          "assumptions": [],
+          "unknown_components": [],
+          "known_subtotal_tg": "3976.00",
+          "rounding_policy": "ROUND_HALF_UP to 0.01 per line; total equals the sum of displayed lines",
+          "source_versions": {
+            "kb": "kb-f464c67fb8633008",
+            "kb_sha256": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+            "pricing": "pricing-v1",
+            "materials": "materials-1391e1fa6600d028",
+            "mapping": "mapping-rules-v1:exact_normalized_name@0"
+          },
+          "inventory_status": "not_requested",
+          "candidate_refs": [],
+          "inventory_reason_codes": [],
+          "stale": false,
+          "created_at": "2026-11-28T17:25:01.788481+00:00",
+          "confirmed_at": null,
+          "confirmed_by": null,
+          "diff": null,
+          "evidence": [
+            {
+              "source": "ksm_knowledge_base.json",
+              "source_version": "kb-f464c67fb8633008",
+              "record_id": "steklo-6-prozrachnoe",
+              "field": "название"
+            }
+          ]
+        }
+      }
+    ],
+    "reminder": null,
+    "compare_variants": true,
+    "comparison_budget_seconds": 5,
+    "area_concession_mm2": 0,
+    "proposal_ref": "3f4cb426-4c13-45f1-ab77-6862d9ccc188",
+    "plan_id": "d6e0be21-c731-4b6c-88ab-26fd29fcfe30",
+    "version": 0,
+    "state": "preview",
+    "kb_version": "kb-f464c67fb8633008",
+    "steps": [
+      {
+        "step_id": "calculate",
+        "operation": "calculate",
+        "label_ru": "Проверить все цены и параметры",
+        "depends_on": [],
+        "status": "completed",
+        "requires_confirmation": false,
+        "expected_effect_ru": "Только проверенные расчёты; без резерва.",
+        "result": {},
+        "error_code": null
+      },
+      {
+        "step_id": "create_basket",
+        "operation": "create_basket",
+        "label_ru": "Подтвердить цены и создать общую корзину",
+        "depends_on": [
+          "calculate"
+        ],
+        "status": "ready",
+        "requires_confirmation": true,
+        "expected_effect_ru": "Подтверждённые цены и черновик всех позиций для исходного клиента, без резерва.",
+        "result": {},
+        "error_code": null
+      },
+      {
+        "step_id": "joint_selection",
+        "operation": "joint_selection",
+        "label_ru": "Подобрать остатки совместно",
+        "depends_on": [
+          "create_basket"
+        ],
+        "status": "blocked",
+        "requires_confirmation": true,
+        "expected_effect_ru": "Фоновый проверяемый подбор, без резерва.",
+        "result": {},
+        "error_code": null
+      },
+      {
+        "step_id": "compare_variants",
+        "operation": "compare_variants",
+        "label_ru": "Сравнить полные варианты",
+        "depends_on": [
+          "joint_selection"
+        ],
+        "status": "blocked",
+        "requires_confirmation": true,
+        "expected_effect_ru": "Два подхода на одном снимке, без изменения склада.",
+        "result": {},
+        "error_code": null
+      },
+      {
+        "step_id": "choose_variant",
+        "operation": "choose_variant",
+        "label_ru": "Выбрать полный вариант",
+        "depends_on": [
+          "compare_variants"
+        ],
+        "status": "blocked",
+        "requires_confirmation": true,
+        "expected_effect_ru": "Сохранённый совместный план, ещё без резерва.",
+        "result": {},
+        "error_code": null
+      },
+      {
+        "step_id": "bind",
+        "operation": "bind",
+        "label_ru": "Привязать совместный вариант",
+        "depends_on": [
+          "choose_variant"
+        ],
+        "status": "blocked",
+        "requires_confirmation": true,
+        "expected_effect_ru": "Цены и геометрия одной корзины, без списания.",
+        "result": {},
+        "error_code": null
+      },
+      {
+        "step_id": "confirm",
+        "operation": "confirm",
+        "label_ru": "Подтвердить всю корзину",
+        "depends_on": [
+          "bind"
+        ],
+        "status": "blocked",
+        "requires_confirmation": true,
+        "expected_effect_ru": "Принятое предложение, ещё без резерва.",
+        "result": {},
+        "error_code": null
+      },
+      {
+        "step_id": "reserve",
+        "operation": "reserve",
+        "label_ru": "Зарезервировать материал",
+        "depends_on": [
+          "confirm"
+        ],
+        "status": "blocked",
+        "requires_confirmation": true,
+        "expected_effect_ru": "Атомарный резерв всех деталей.",
+        "result": {},
+        "error_code": null
+      }
+    ],
+    "missing_facts": [],
+    "fact_versions": {
+      "kb": "kb-f464c67fb8633008",
+      "quote:line-1": "f5e5ddf8-d833-4a3e-bc7a-afb9731ecc65:1"
+    },
+    "basket_id": null,
+    "basket_version": null,
+    "total_tg": "3976.00",
+    "known_subtotal_tg": "3976.00",
+    "created_at": "2026-11-28T17:25:01.780483+00:00",
+    "updated_at": "2026-11-28T17:25:01.804483+00:00",
+    "origin": "model_assisted_typed_plan",
+    "model_call_count": 0,
+    "decision_scenario": null,
+    "proposal_origin": "model",
+    "proposal_model_call_count": 1,
+    "notice_ru": "План и черновики не подтверждают наличие, резерв, физический расход или продажу. Каждый эффект применяется отдельно после проверки и подтверждения."
+  },
+  "reservation_count": 0,
+  "ledger_statuses": [
+    "ok"
+  ],
+  "tokens": {
+    "input": 553,
+    "output": 64
+  },
+  "paid_enabled": false,
+  "quality_acceptance": "not_a_quality_exam"
+}

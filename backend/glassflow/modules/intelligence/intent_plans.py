@@ -106,8 +106,11 @@ class IntentPlanService:
         previous = []
         definitions = [("calculate", "Проверить все цены и параметры", "Только проверенные расчёты; без резерва.", False),
             ("create_basket", "Подтвердить цены и создать общую корзину", "Подтверждённые цены и черновик всех позиций для исходного клиента, без резерва.", True),
-            ("joint_selection", "Подобрать остатки совместно", "Фоновый проверяемый подбор, без резерва.", True),
-            ("bind", "Привязать совместный вариант", "Цены и геометрия одной корзины, без списания.", True)]
+            ("joint_selection", "Подобрать остатки совместно", "Фоновый проверяемый подбор, без резерва.", True)]
+        if plan.compare_variants:
+            definitions += [("compare_variants", "Сравнить полные варианты", "Два подхода на одном снимке, без изменения склада.", True),
+                            ("choose_variant", "Выбрать полный вариант", "Сохранённый совместный план, ещё без резерва.", True)]
+        definitions.append(("bind", "Привязать совместный вариант", "Цены и геометрия одной корзины, без списания.", True))
         if plan.goal in {"reserve", "handover"}:
             definitions += [("confirm", "Подтвердить всю корзину", "Принятое предложение, ещё без резерва.", True),
                             ("reserve", "Зарезервировать материал", "Атомарный резерв всех деталей.", True)]
@@ -137,10 +140,26 @@ class IntentPlanService:
             previous = idempotency_record(session, body.dataset_id, "intent.create", key, body.model_dump(mode="json"))
             if previous is not None:
                 return previous.result
-        lines, kb = self.parse(body)
+            proposal = None
+            if body.proposal_ref:
+                from .intent_proposals import IntentProposalService
+                proposal = IntentProposalService.load(session, body.dataset_id, body.proposal_ref)
+                self.owner(proposal, body)
+                if (proposal.request_text != body.request_text or proposal.draft.goal != body.goal
+                        or proposal.draft.compare_variants != body.compare_variants
+                        or proposal.kb_version != self.intelligence.catalog_for(body.dataset_id).kb.version):
+                    raise AppError(409, "INTENT_PROPOSAL_STALE", "Изменились запрос, цель, клиент или прайс предложения.")
+                if body.lines is not None and canonical_hash([line.model_dump(mode="json") for line in body.lines]) != canonical_hash([
+                        line.model_dump(mode="json") for line in proposal.lines]):
+                    raise AppError(409, "INTENT_PROPOSAL_LINES_CHANGED", "Уточните строки уже созданного плана с его версиями.")
+        lines, kb = (proposal.lines, proposal.kb_version) if proposal else self.parse(body)
         plan = IntentPlan(**body.model_dump(exclude={"lines"}), plan_id=uid(), version=0,
             state="needs_clarification", kb_version=kb, lines=lines, steps=[], missing_facts=[],
             fact_versions={}, created_at=now(), updated_at=now())
+        if proposal:
+            plan.proposal_origin, plan.proposal_model_call_count = proposal.origin, proposal.model_call_count
+            if proposal.origin == "model":
+                plan.origin = "model_assisted_typed_plan"
         self.price(plan)
         self.steps(plan)
         with write_transaction(self.factory) as session:
@@ -215,13 +234,24 @@ class IntentPlanService:
                 return
         from glassflow.core.jobs import get_job
         for step in plan.steps:
-            if step.operation == "joint_selection" and step.status == "waiting":
+            if step.operation in {"joint_selection", "compare_variants"} and step.status == "waiting":
                 job = get_job(session, step.result["job_id"], plan.dataset_id)
                 if job.state == "completed":
-                    step.status, step.result = "completed", {**step.result, **(job.result or {})}
+                    if step.operation == "compare_variants":
+                        step.result = {**step.result, "scenario_id": job.result["scenario"]["scenario_id"]}
+                    else:
+                        step.result = {**step.result, **(job.result or {})}
+                    step.status = "completed"
                 elif job.state in {"failed", "cancelled", "interrupted"}:
                     step.status, step.error_code = "error", job.error_code or job.state
                     plan.state = "blocked"
+            if step.operation == "compare_variants" and step.status == "completed":
+                from glassflow.modules.cutting.scenarios import get_scenario
+                if step.result.get("scenario_id"):
+                    plan.decision_scenario = get_scenario(session, plan.dataset_id, step.result["scenario_id"])
+                    if plan.decision_scenario.state == "stale":
+                        plan.state, plan.missing_facts = "stale", ["Снимок вариантов изменился; нужно новое сравнение."]
+                        return
         self.steps(plan)
         if all(step.status == "completed" for step in plan.steps):
             plan.state = "completed"
@@ -257,7 +287,7 @@ class IntentPlanService:
                     raise AppError(409, "INTENT_BASKET_VERSION_REQUIRED", "Обновите версию корзины перед действием.")
                 self.refresh(session, plan)
                 previous_job = None
-                if (body.retry_failed and step.operation == "joint_selection" and step.status == "error"
+                if (body.retry_failed and step.operation in {"joint_selection", "compare_variants"} and step.status == "error"
                         and all(next(s for s in plan.steps if s.step_id == dep).status == "completed"
                                 for dep in step.depends_on)):
                     previous_job = step.result.get("job_id")
@@ -270,7 +300,7 @@ class IntentPlanService:
                 if previous_job:
                     value["previous_job_ids"] = [*step.result.get("previous_job_ids", []), previous_job]
                 step.result, step.error_code = value, None
-                step.status = "waiting" if step.operation == "joint_selection" else "completed"
+                step.status = "waiting" if step.operation in {"joint_selection", "compare_variants"} else "completed"
                 if value.get("basket_id"):
                     plan.basket_id, plan.basket_version = value["basket_id"], value["basket_version"]
                 self.refresh(session, plan)

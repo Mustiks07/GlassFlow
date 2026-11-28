@@ -65,10 +65,40 @@ class CanonicalIntentCommands:
             job = enqueue(session, plan.dataset_id, "basket.selection", snapshot)
             session.flush()
             return {"job_id": job.id, "state": job_dto(job).state}
+        if step.operation == "compare_variants":
+            from glassflow.contracts.cutting import ScenarioSolveRequest, SolverConfig
+            from glassflow.modules.cutting.scenarios import prepare_scenario_job
+            selection = next(s for s in plan.steps if s.operation == "joint_selection")
+            payload = prepare_scenario_job(session, ScenarioSolveRequest(dataset_id=plan.dataset_id,
+                selection_ref=selection.result["selection_ref"], strategies=["max_area", "whole_orders"],
+                area_concession_mm2=plan.area_concession_mm2,
+                config=SolverConfig(profile="quick", time_limit_seconds=plan.comparison_budget_seconds,
+                    minimum_free_remnants=0)))
+            job = enqueue(session, plan.dataset_id, "cutting.scenarios", payload)
+            session.flush()
+            return {"job_id": job.id, "state": job.state}
+        if step.operation == "choose_variant":
+            from glassflow.contracts.cutting import ScenarioConfirmRequest
+            from glassflow.modules.cutting.scenarios import confirm_scenario
+            if plan.decision_scenario is None or body.candidate_id is None or body.expected_scenario_version is None:
+                raise AppError(422, "INTENT_VARIANT_REQUIRED", "Выберите полный вариант и подтвердите его версии.")
+            scenario = confirm_scenario(session, plan.decision_scenario.scenario_id, ScenarioConfirmRequest(
+                dataset_id=plan.dataset_id, expected_version=body.expected_scenario_version,
+                candidate_id=body.candidate_id, expected_remnant_versions=body.expected_remnant_versions,
+                owner_context=f"basket:{basket.basket_id}:{basket.revision}"))
+            plan.decision_scenario = scenario
+            return {"scenario_id": scenario.scenario_id, "candidate_id": scenario.selected_candidate_id,
+                    "selection_ref": scenario.selected_selection_ref, "selection_version": scenario.selected_selection_version}
         if step.operation == "bind":
             binding = self.binding(plan, basket, body)
             selection = next((s for s in plan.steps if s.operation == "joint_selection"), None)
-            if selection and selection.result.get("job_id"):
+            chosen = next((s for s in plan.steps if s.operation == "choose_variant"), None)
+            if chosen:
+                if chosen.status != "completed":
+                    raise AppError(409, "INTENT_VARIANT_REQUIRED", "Сначала подтвердите выбор полного варианта.")
+                binding.selection_ref = chosen.result["selection_ref"]
+                binding.selection_version = chosen.result["selection_version"]
+            elif selection and selection.result.get("job_id"):
                 job = get_job(session, selection.result["job_id"], plan.dataset_id)
                 if job.state != "completed" or not job.result:
                     raise AppError(409, "INTENT_SELECTION_NOT_READY", "Совместный подбор ещё не завершён.")
