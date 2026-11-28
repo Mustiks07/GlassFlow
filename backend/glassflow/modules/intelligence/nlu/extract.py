@@ -30,9 +30,10 @@ WORD_NUMBERS = {
     "шесть": 6, "семь": 7, "восемь": 8, "девять": 9, "десять": 10, "двадцать": 20, "сто": 100,
 }
 _COUNT_NOUN = r"(?:шт\b\.?|штук\w*|штуч\w*|детал\w*|лист(?:а|ов)?\b|изделий|изделия|зеркал(?:а|о)?\b|стек(?:ол|ла|ло)|полок)"
+_COUNT_ADJECTIVE = r"(?:обычн\w*|прозрачн\w*|сер\w*|бронзов\w*|кален\w*|закален\w*|рифлен\w*|зеркальн\w*|черн\w*|бел\w*|матов\w*|тонированн\w*)"
 _COUNT_NUMBER = r"(?:\(\s*)?(?:[+\-−]\s*)?\d[\d.,/e+\-− ()]*"
-_QUANTITY = re.compile(rf"(?:(?<![\w.,/+\-−])|(?<=[a-zа-яё][.,]))({_COUNT_NUMBER})\s*{_COUNT_NOUN}")
-_QUANTITY_WORD = re.compile(rf"\b((?:минус\s+)?(?:{'|'.join(WORD_NUMBERS)}))\s+{_COUNT_NOUN}")
+_QUANTITY = re.compile(rf"(?:(?<![\w.,/+\-−])|(?<=[a-zа-яё][.,]))({_COUNT_NUMBER})\s*(?:{_COUNT_ADJECTIVE}\s+){{0,3}}{_COUNT_NOUN}")
+_QUANTITY_WORD = re.compile(rf"\b((?:минус\s+)?(?:{'|'.join(WORD_NUMBERS)}))\s+(?:{_COUNT_ADJECTIVE}\s+){{0,3}}{_COUNT_NOUN}")
 _QUANTITY_EXPLICIT = re.compile(rf"(?:в количестве|количеств\w*|кол-?во)\s*[:=]?\s*({_COUNT_NUMBER}|(?:минус\s+)?(?:{'|'.join(WORD_NUMBERS)}))(?![\w])")
 _THRESHOLD = re.compile(r"\bот\s+(\d+)\s*(?:шт|штук)|\bопт(?:ом|ов\w*)?\b|оптов")
 _THICKNESS = re.compile(r"(?<![\dx.,])(\d{1,2})\s*-?\s*(?:мм|миллиметр\w*)\b")

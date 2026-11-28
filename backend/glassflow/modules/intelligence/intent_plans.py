@@ -241,11 +241,19 @@ class IntentPlanService:
                 if plan.basket_id and body.expected_basket_version != plan.basket_version:
                     raise AppError(409, "INTENT_BASKET_VERSION_REQUIRED", "Обновите версию корзины перед действием.")
                 self.refresh(session, plan)
+                previous_job = None
+                if (body.retry_failed and step.operation == "joint_selection" and step.status == "error"
+                        and all(next(s for s in plan.steps if s.step_id == dep).status == "completed"
+                                for dep in step.depends_on)):
+                    previous_job = step.result.get("job_id")
+                    step.status, plan.state = "ready", "running"
                 if plan.state in {"stale", "needs_clarification"} or step.status != "ready":
                     raise AppError(409, "INTENT_STEP_BLOCKED", "Шаг пока недоступен: проверьте зависимости и факты.")
                 if plan.basket_id:
                     self.commands.load_basket(session, plan.dataset_id, plan.basket_id, body.expected_basket_version)
                 value = self.commands.apply(session, plan, step, body, correlation)
+                if previous_job:
+                    value["previous_job_ids"] = [*step.result.get("previous_job_ids", []), previous_job]
                 step.result, step.error_code = value, None
                 step.status = "waiting" if step.operation == "joint_selection" else "completed"
                 if value.get("basket_id"):
