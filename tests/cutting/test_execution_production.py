@@ -80,9 +80,11 @@ def test_partial_restart_atomic_outputs_rollback_and_semantic_replay(tmp_path):
         preview = client.post("/api/v1/material-use/preview", json=body)
         assert preview.status_code == 409 and preview.json()["code"] == "PHYSICAL_EXECUTION_INCOMPLETE"
         piece = client.get(f"/api/v1/remnants/{parent}", params={"dataset_id": body["dataset_id"]}).json()
-        changed = client.patch(f"/api/v1/remnants/{parent}", json={"dataset_id": body["dataset_id"],
-            "expected_version": piece["version"], "location_raw": "Observed rack B", "reason": "Operator relocation"})
-        assert changed.status_code == 409 and changed.json()["code"] == "PHYSICAL_EXECUTION_STARTED"
+        for metadata in ({"location_raw": "Observed rack B"}, {"age_days": (piece["age_days"] or 0) + 1},
+                         {"defect": piece["defect"]}):
+            changed = client.patch(f"/api/v1/remnants/{parent}", json={"dataset_id": body["dataset_id"],
+                "expected_version": piece["version"], "reason": "Synthetic metadata audit", **metadata})
+            assert changed.status_code == 409 and changed.json()["code"] == "PHYSICAL_EXECUTION_STARTED"
         assert client.get(f"/api/v1/remnants/{parent}", params={"dataset_id": body["dataset_id"]}).json() == piece
         release = client.post(f"/api/v1/remnants/{parent}/release", json={"dataset_id": body["dataset_id"],
                                                                           "expected_version": piece["version"]})
