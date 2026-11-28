@@ -26,6 +26,8 @@ def confirmed_rectangles(service, parent, execution_ref, execution_version):
     """Return actual rectangles for this parent, or reject stale/foreign/unconfirmed execution."""
     from .service import CuttingError
 
+    if not service._child_verified(parent):
+        raise CuttingError(409, "CHILD_LINEAGE_UNVERIFIED", "Происхождение исходного материала требует проверки.")
     session = service.session
     execution = session.get(ObjectRow, (parent.dataset_id, "cut_execution", execution_ref))
     usage = session.scalar(select(MaterialUseRow).where(
