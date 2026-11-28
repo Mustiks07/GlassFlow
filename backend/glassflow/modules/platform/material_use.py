@@ -13,7 +13,7 @@ from glassflow.contracts.material_use import (
     MaterialUseSummary,
 )
 from glassflow.core.errors import AppError
-from glassflow.core.models import MaterialUseRow, now, uid
+from glassflow.core.models import MaterialUseRow, ObjectRow, now, uid
 from glassflow.core.uow import audit, canonical_hash
 from glassflow.modules.platform import baskets, orders
 from glassflow.modules.platform.imports import dataset
@@ -55,6 +55,11 @@ def scope_for(session, body):
     if (not ready or not subject.facts_hash or subject.material_use_id or not subject.reservation
             or subject.reservation.state != "active"):
         raise AppError(409, "MATERIAL_USE_NOT_READY", "Нужны переданный заказ/корзина и действующий резерв материала.")
+    for remnant_id in versions or {}:
+        hold = session.get(ObjectRow, (body.dataset_id, "recovery_hold", remnant_id))
+        if hold and hold.data.get("active"):
+            raise AppError(409, "RECOVERY_HOLD", "Кусок ожидает проверки изменения; расход заблокирован.",
+                           conflicts=[remnant_id, hold.data.get("event_id", "")])
     return subject, MaterialUseScope(dataset_id=body.dataset_id, subject_type=body.subject_type,
         subject_id=body.subject_id, subject_revision=subject.revision, facts_hash=subject.facts_hash,
         reservation_id=subject.reservation.reservation_id, remnant_versions=versions)

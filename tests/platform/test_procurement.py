@@ -48,7 +48,9 @@ def test_missing_catalog_is_not_invented_and_receipt_cannot_double_inventory(cli
     stock_before = client.get(f"/api/v1/datasets/{d}/remnants").json()["total"]
     receipt = dict(dataset_id=d, expected_version=0, receipt_ref="delivery-test", operator="test-warehouse",
         human_confirmed_received=True, location_raw="Test receiving bay", note="Synthetic receipt regression",
-        sheet_ids=[proposal["sheets"][0]["sheet_id"]])
+        sheet_ids=[proposal["sheets"][0]["sheet_id"]], human_confirmed_inspection=True,
+        inspections=[dict(sheet_id=proposal["sheets"][0]["sheet_id"], material_id=row["material_id"],
+            dimensions=dict(length_mm=9999, width_mm=10000), defect=True)])
     url = f"/procurement/plans/{proposal['procurement_id']}/receive"
     results = []
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -58,6 +60,9 @@ def test_missing_catalog_is_not_invented_and_receipt_cannot_double_inventory(cli
             results.append(response.json())
     assert results[0] == results[1]
     assert all(not r["original"] and r["origin"] == "working" for r in results[0]["remnants"])
+    assert results[0]["remnants"][0]["defect"] is True
+    assert results[0]["remnants"][0]["dimensions"]["length_mm"] == 9999
+    assert results[0]["warnings"]
     stock_after = client.get(f"/api/v1/datasets/{d}/remnants").json()["total"]
     assert stock_after == stock_before + 1
     updated = client.get(f"/api/v1/procurement/plans/{proposal['procurement_id']}", params=dict(dataset_id=d)).json()

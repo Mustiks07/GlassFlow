@@ -189,6 +189,9 @@ def main():
               "physical_summary": {"cases": len(physical), "passed": sum(r["passed"] for r in physical)},
               "assistant": results, "qa": qa, "physical": physical,
               "not_run": [case["id"] for case in exam["physical_and_workflow"] if case["id"] not in {"F01", "F03"}] + ["small_oracle_D5_product_integration"],
+              "withheld_workflow_protocols_not_run": max(0,
+                  json.loads((ROOT / "docs/release/next-stage/independent/freeze-manifest.json").read_text(
+                      encoding="utf-8"))["case_counts"]["physical_and_workflow"] - len(exam["physical_and_workflow"])),
               "disclosure": "After this report is shared, frozen-v1 is a disclosed regression pack, not a new blind exam"}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

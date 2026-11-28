@@ -21,7 +21,7 @@ def build_projection(value, destination, font):
              paragraph(value.name, s["subtitle"])]
     def money(v):
         return amount(Decimal(v)) if v is not None else "Не включено"
-    rows = [("Оценка материала: итог / baseline", f"{money(r.final_material_value_tg)} / {money(r.baseline_material_value_tg)}"),
+    rows = [("Оценка материала: итог / для сравнения", f"{money(r.final_material_value_tg)} / {money(r.baseline_material_value_tg)}"),
             ("Прирост оценки на один набор", money(r.material_delta_per_dataset_tg)),
             ("Материальный эффект / месяц", money(r.monthly_material_effect_tg)),
             ("Стоимость высвобождаемого времени / месяц", money(r.labor_capacity_value_tg)),
@@ -37,7 +37,7 @@ def build_projection(value, destination, font):
         ("LEFTPADDING", (0, 0), (-1, -1), 7), ("TOPPADDING", (0, 0), (-1, -1), 5),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
     story.append(table)
-    notes = [f"Суммы в ₸. Материал: (итог − baseline) × множитель {a.monthly_dataset_multiplier} × доля {a.material_use_fraction}. {a.material_use_basis}",
+    notes = [f"Суммы в тенге. Материал: (итог − результат для сравнения) × множитель {a.monthly_dataset_multiplier} × доля {a.material_use_fraction}. {a.material_use_basis}",
         f"Объём: {a.monthly_operations} операций/месяц. {a.monthly_volume_basis}",
         f"Ставка: {a.hourly_rate_tg} ₸/час. {a.hourly_rate_basis}",
         (f"Допущение времени: {value.assumed_saved_seconds} секунд/операцию. {value.labor_assumption_basis}"
@@ -51,7 +51,7 @@ def build_projection(value, destination, font):
         notes.append("Диапазоны допущений: " + "; ".join(
             f"{names[key]} {interval['low']}–{interval['high']}" for key, interval in ranges.items()))
     notes += value.warnings
-    notes += [f"Baseline: {value.baseline_ref}; итог: {value.final_ref}.",
+    notes += [f"Для сравнения: {value.baseline_ref}; итог: {value.final_ref}.",
               f"Сценарий {value.projection_id}; входы SHA256 {value.input_hash}",
               f"Формула {value.formula_version}; результат SHA256 {value.result_hash}"]
     story.extend(paragraph(note, s["small"]) for note in notes)
