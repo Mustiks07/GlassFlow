@@ -693,8 +693,9 @@ function EditorPanel({ dataset, plan, remnants, parts, materials }: { dataset: D
             if (!open) commit.reset();
           }}
           title="Подтвердить план и резервы"
-          action={`Ревизия ${commitTarget.revision} плана ${commitTarget.plan_id} станет действующей; все использованные целые куски будут зарезервированы одной транзакцией. При изменении версии любого куска сервер вернет конфликт.`}
+          action={`Ревизия ${commitTarget.revision} выбранного плана станет действующей; все использованные целые куски будут зарезервированы одной транзакцией. При изменении версии любого куска сервер вернет конфликт.`}
           affected={[
+            { label: 'План', value: <div>Выбранная ревизия {commitTarget.revision}<Details summary="Номер плана для поддержки">{commitTarget.plan_id}</Details></div> },
             { label: 'Покрытие', value: formatPercent(commitTarget.metrics.coverage, 4) },
             { label: 'Используемых кусков', value: String(new Set(commitTarget.placements.filter(item => item.remnant_id !== 'NEW').map(item => item.remnant_id)).size) },
           { label: 'Деталей из нового материала', value: String(commitTarget.placements.filter(item => item.remnant_id === 'NEW').length) },

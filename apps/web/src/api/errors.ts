@@ -4,6 +4,8 @@
  * and adds network-level reasons so every screen can render one error component.
  */
 
+import { humanText } from '../ui/human';
+
 export type ErrorKind =
   | 'validation' // 422
   | 'conflict' // 409
@@ -77,7 +79,7 @@ export function translateFieldError(entry: Record<string, string>): FieldError {
   const segments = field.split('.').filter(segment => segment && segment !== 'body' && segment !== 'query');
   const name = segments.filter(segment => !/^\d+$/.test(segment)).at(-1) ?? field;
   const reason = entry.reason ?? entry.type ?? '';
-  const message = entry.message_ru ?? entry.message ?? (hasCyrillic(reason) ? reason : REASONS[reason] ?? 'Проверьте значение');
+  const message = humanText(entry.message_ru ?? entry.message ?? (hasCyrillic(reason) ? reason : REASONS[reason]), 'Проверьте значение');
   return { field, name, message, raw: entry.raw };
 }
 
