@@ -2719,6 +2719,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recovery/events/{event_id}/inspect-retract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inspect Retract */
+        post: operations["inspect_retract_api_v1_recovery_events__event_id__inspect_retract_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/recovery/events/{event_id}/solve": {
         parameters: {
             query?: never;
@@ -3833,7 +3850,7 @@ export interface components {
              * State
              * @enum {string}
              */
-            state: "active" | "released" | "consumed";
+            state: "active" | "released" | "consumed" | "consumed_with_returns";
         };
         /** BasketStockFacts */
         BasketStockFacts: {
@@ -5201,6 +5218,13 @@ export interface components {
              * @default
              */
             discrepancy_reason?: string;
+            /** Return Untouched Remnants */
+            return_untouched_remnants?: string[];
+            /**
+             * Untouched Return Confirmed
+             * @default false
+             */
+            untouched_return_confirmed?: boolean;
             /** Parts */
             parts: components["schemas"]["Part"][];
             /** Placements */
@@ -6481,6 +6505,10 @@ export interface components {
             validation_ref: string;
             /** Material Price Version */
             material_price_version: string;
+            /** Requested Geometry Difference Part Ids */
+            requested_geometry_difference_part_ids?: string[];
+            /** Unused Remnant Ids */
+            unused_remnant_ids?: string[];
         };
         /** MaterialUseReceipt */
         MaterialUseReceipt: {
@@ -6491,15 +6519,17 @@ export interface components {
             source_event_ref: string;
             /**
              * Reservation State
-             * @constant
+             * @enum {string}
              */
-            reservation_state: "consumed";
+            reservation_state: "consumed" | "consumed_with_returns";
             /** Post Remnant Versions */
             post_remnant_versions: {
                 [key: string]: number;
             };
             /** Confirmed At */
             confirmed_at: string;
+            /** Released Unused Remnant Ids */
+            released_unused_remnant_ids?: string[];
         };
         /** MaterialUseRecord */
         MaterialUseRecord: {
@@ -6518,6 +6548,11 @@ export interface components {
             created_at: string;
             /** Receipt Hash */
             receipt_hash: string;
+            /**
+             * Untouched Return Confirmed
+             * @default false
+             */
+            untouched_return_confirmed?: boolean;
         };
         /** MaterialUseRequest */
         MaterialUseRequest: {
@@ -6548,6 +6583,13 @@ export interface components {
              * @default
              */
             discrepancy_reason?: string;
+            /** Return Untouched Remnants */
+            return_untouched_remnants?: string[];
+            /**
+             * Untouched Return Confirmed
+             * @default false
+             */
+            untouched_return_confirmed?: boolean;
         };
         /** MaterialUseScope */
         MaterialUseScope: {
@@ -8119,6 +8161,16 @@ export interface components {
             scenario_id?: string | null;
             /** Selected Candidate Id */
             selected_candidate_id?: string | null;
+            /**
+             * Physical Reconciliation Required
+             * @default false
+             */
+            physical_reconciliation_required?: boolean;
+            /**
+             * Observation Retracted
+             * @default false
+             */
+            observation_retracted?: boolean;
             /** Notes */
             notes: string[];
         };
@@ -8146,6 +8198,32 @@ export interface components {
              * @constant
              */
             human_confirmed: true;
+        };
+        /** RecoveryInspectionConfirm */
+        RecoveryInspectionConfirm: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Expected Version */
+            expected_version: number;
+            /** Operator */
+            operator: string;
+            /** Note */
+            note: string;
+            /**
+             * Human Confirmed
+             * @constant
+             */
+            human_confirmed: true;
+            /** Expected Remnant Version */
+            expected_remnant_version: number;
+            confirmed_dimensions: components["schemas"]["Dimensions"];
+            /** Confirmed Defect */
+            confirmed_defect: boolean;
+            /**
+             * Observation Retracted
+             * @constant
+             */
+            observation_retracted: true;
         };
         /** RecoveryRepair */
         RecoveryRepair: {
@@ -28170,6 +28248,115 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RecoveryResolveHold"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryEvent"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    inspect_retract_api_v1_recovery_events__event_id__inspect_retract_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryInspectionConfirm"];
             };
         };
         responses: {
