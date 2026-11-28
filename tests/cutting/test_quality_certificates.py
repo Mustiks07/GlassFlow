@@ -262,3 +262,43 @@ def test_quality_certificate_requires_own_committed_reservation(app_client):
     assert report(owner)["certified_area_optimal"]
     assert commit(client, dataset, other, owner="order-A").status_code == 200
     assert report(other)["certified_area_optimal"]
+
+
+@pytest.mark.parametrize("mode,expected_best", [("open", 8), ("quota", 4), ("occupied", 8),
+                                                ("foreign", 4), ("foreign_and_quota", 0)])
+def test_exhaustive_constrained_witnesses_on_two_exact_fit_pieces(mode, expected_best):
+    # Each 12×12 stock has exactly one valid 2×2 footprint (5,5). This oracle
+    # enumerates all nine assignment pairs directly, independent of runtime geometry and metrics.
+    ids = ["r1", "r2"]
+    data = input_from_snapshot(make_snapshot([(r, "clear-4", 12, 12, False) for r in ids],
+        [(p, "o", "clear-4", 2, 2, False) for p in ["p1", "p2"]]),
+        config=SolverConfig(profile="quick", minimum_free_remnants=0))
+    if mode in {"quota", "foreign_and_quota"}:
+        data.config.minimum_free_remnants = 1
+    if mode == "occupied":
+        data.occupied_remnant_ids = ["r1"]
+        data.remnants[0].status = "reserved"
+        data.locks = [Placement(part_id="p1", remnant_id="r1", x_mm=5, y_mm=5, rot=0, lock_kind="placement")]
+    if mode in {"foreign", "foreign_and_quota"}:
+        data.unavailable_remnant_ids = ["r1"]
+        data.remnants[0].status = "reserved"
+    template = CuttingEngine().solve(data)
+    certificate = create_certificate(data, seconds=.05)
+    areas = []
+    for assignment in product(["NEW", *ids], repeat=2):
+        used = [rid for rid in assignment if rid != "NEW"]
+        unavailable = set(data.unavailable_remnant_ids) | set(data.occupied_remnant_ids)
+        allowed = (len(set(used)) == len(used) and not set(used).intersection(data.unavailable_remnant_ids)
+                   and len(set(ids) - unavailable - set(used)) >= data.config.minimum_free_remnants
+                   and (mode != "occupied" or assignment[0] == "r1"))
+        witness = template.model_copy(update={"placements": [
+            Placement(part_id=pid, remnant_id=rid, x_mm=5, y_mm=5, rot=0) if rid != "NEW"
+            else Placement(part_id=pid, remnant_id=rid) for pid, rid in zip(("p1", "p2"), assignment, strict=True)]})
+        result = verify_certificate(data, certificate, witness)
+        assert result.feasible_area_mm2 == (4 * len(used) if allowed else None)
+        if allowed:
+            areas.append(4 * len(used))
+        if result.certified_area_optimal:
+            assert result.feasible_area_mm2 == expected_best
+    assert max(areas) == expected_best
+    assert expected_best * certificate.denominator <= certificate.upper_bound_numerator_mm2
