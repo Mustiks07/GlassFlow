@@ -103,7 +103,7 @@ export function AssistantPanel({ dataset, onQuote }: { dataset: Dataset; onQuote
       }),
     onSuccess: (reply, text) => {
       setTurns(current => [...current, { role: 'user', text }, { role: 'assistant', text: reply.answer, reply }]);
-      updateDraft(dataset.dataset_id, { conversationId: reply.conversation_id, request: '', quoteId: reply.quote?.quote_id ?? null });
+      updateDraft(dataset.dataset_id, { conversationId: reply.conversation_id,  quoteId: reply.quote?.quote_id ?? null });
       if (reply.quote) { onQuote(reply.quote); applyParameters(reply); }
       else if (reply.status && ['clarification', 'manager_handoff'].includes(reply.status)) onQuote(null);
     },
@@ -117,7 +117,7 @@ export function AssistantPanel({ dataset, onQuote }: { dataset: Dataset; onQuote
     }),
     onSuccess: (reply, option) => {
       setTurns(current => [...current, { role: 'user', text: option.label }, { role: 'assistant', text: reply.answer, reply }]);
-      updateDraft(dataset.dataset_id, { conversationId: reply.conversation_id, request: '', quoteId: reply.quote?.quote_id ?? null });
+      updateDraft(dataset.dataset_id, { conversationId: reply.conversation_id,  quoteId: reply.quote?.quote_id ?? null });
       onQuote(reply.quote ?? null);
       if (reply.quote) applyParameters(reply);
     },
@@ -154,7 +154,7 @@ export function AssistantPanel({ dataset, onQuote }: { dataset: Dataset; onQuote
             icon={<Trash2 size={14} aria-hidden="true" />}
             onClick={() => {
               setTurns([]);
-              updateDraft(dataset.dataset_id, { conversationId: null });
+              updateDraft(dataset.dataset_id, { conversationId: null, request: '' });
             }}
           >
             Новый диалог
@@ -162,18 +162,6 @@ export function AssistantPanel({ dataset, onQuote }: { dataset: Dataset; onQuote
         )
       }
     >
-      {turns.length > 0 && (
-        <ol className="chat" aria-label="История уточнений">
-          {turns.map((turn, index) => (
-            <li key={index} className={`chat-turn ${turn.role}`}>
-              <span className="chat-role">{turn.role === 'user' ? 'Клиент' : 'Ответ клиенту'}</span>
-              <p>{turn.text}</p>
-              {turn.reply && <ReplyDetails reply={turn.reply} onApply={() => applyParameters(turn.reply!)} />}
-            </li>
-          ))}
-        </ol>
-      )}
-      {offline && <OfflineAiNotice detail={send.error ? asApiError(send.error).message : lastReply?.ai_unavailable_reason ?? 'ответ сформирован локальными правилами'} />}
       {!kbVersion && <StatusBadge tone="warn">Версия базы знаний не определена для этого набора — расчет недоступен</StatusBadge>}
       {Boolean(lastReply?.clarification_options?.length) && <div className="stack"><p>Выберите уточнение. Предложение и резерв подтверждаются отдельно.</p><div className="row wrap">{lastReply!.clarification_options!.map(option => <Button key={option.choice_id} busy={choose.isPending} disabled={send.isPending} onClick={() => choose.mutate(option)}>{option.label}</Button>)}</div>{choose.error && <ErrorState error={choose.error} context="Уточнение запроса" />}</div>}
       <form
@@ -224,6 +212,19 @@ export function AssistantPanel({ dataset, onQuote }: { dataset: Dataset; onQuote
         {send.error && !offline && <ErrorState error={send.error} onRetry={() => send.mutate(draft.request.trim())} context="Ассистент" />}
         {send.error && offline && <p className="small muted">Текст запроса сохранен. Заполните параметры вручную ниже — расчет выполнится локально.</p>}
       </form>
+      {turns.length > 0 && (
+        <Details summary="Ответ и история уточнений" open={lastReply?.status==='clarification'}><ol className="chat" aria-label="История уточнений">
+          {turns.map((turn, index) => (
+            <li key={index} className={`chat-turn ${turn.role}`}>
+              <span className="chat-role">{turn.role === 'user' ? 'Клиент' : 'Ответ клиенту'}</span>
+              <p>{turn.text}</p>
+              {turn.reply && <ReplyDetails reply={turn.reply} onApply={() => applyParameters(turn.reply!)} />}
+            </li>
+          ))}
+        </ol></Details>
+      )}
+      {offline && <OfflineAiNotice compact detail={send.error ? asApiError(send.error).message : lastReply?.ai_unavailable_reason ?? 'ответ сформирован локальными правилами'} />}
+
     </Panel>
   );
 }

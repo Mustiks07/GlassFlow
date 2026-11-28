@@ -22,7 +22,7 @@ test('mixed units and invalid numbers through the visible assistant', async ({ p
   await input.press('Control+Enter');
   await expect(page.locator('.quote-total strong')).toHaveText('3 976,00 ₸');
   for (const invalid of ['-2', '− 2', '0', '1,5', '1 / 2', '2 3', '(-2)']) {
-    const history = page.getByRole('list', { name: 'История уточнений' }).locator(':scope > li');
+    const history = page.getByRole('list', { name: 'История уточнений', includeHidden: true }).locator(':scope > li');
     const previous = await history.count();
     await input.fill(`Количество: ${invalid} штуки`);
     await expect(page.getByRole('button', { name: 'Отправить ассистенту', exact: true })).toBeEnabled();
@@ -80,7 +80,7 @@ test('economics wizard selects real plans and synthetic test measurements withou
       s = await post(page, `/labor-studies/${s.study_id}/measurements/${id}/attest`, { dataset_id: d.dataset_id, expected_version: s.version, operator: 'automated-browser', active_seconds: '0.000001', human_confirmed: true, note: 'SYNTHETIC automated test of the confirmation API; not human evidence' });
     }
   }
-  await page.getByRole('tab', { name: 'Экономика', exact: true }).click();
+  await page.getByRole('link', { name: 'Экономика', exact: true }).click();
   await expect.poll(() => page.getByLabel('Результат для сравнения', { exact: true }).locator('option').count()).toBeGreaterThanOrEqual(3);
   const options = await page.getByLabel('Результат для сравнения', { exact: true }).locator('option').evaluateAll(nodes => nodes.map(n => ({ value: (n as HTMLOptionElement).value, text: n.textContent })));
   expect(options.length).toBeGreaterThanOrEqual(3);
@@ -92,7 +92,7 @@ test('economics wizard selects real plans and synthetic test measurements withou
   await page.getByLabel('Название сценария', { exact: true }).fill('SYNTHETIC browser scenario — NOT contest economics');
   await page.getByRole('button', { name: 'Рассчитать сценарий', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Скачать PDF этой версии' })).toBeVisible();
-  await page.reload(); await page.getByRole('tab', { name: 'Экономика', exact: true }).click();
+  await page.reload(); await page.getByRole('link', { name: 'Экономика', exact: true }).click();
   await page.getByLabel('Сохранённые сценарии', { exact: true }).selectOption({ index: 1 });
   await expect(page.getByRole('link', { name: 'Скачать PDF этой версии' })).toBeVisible();
   await page.screenshot({ path: path.resolve(__dirname, '../evidence/audit/wizard-software-only.png'), fullPage: true });

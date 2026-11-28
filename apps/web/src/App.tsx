@@ -10,6 +10,7 @@ import { SalesPage } from './features/sales/SalesPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { Shell } from './features/shell/Shell';
 import { WorkplacePage } from './features/workplace/WorkplacePage';
+import { OrdersPage, EconomicsPage } from './features/workplace/WorkspacePages';
 import { SECTIONS, useRoute } from './state/router';
 
 export function createQueryClient() {
@@ -40,6 +41,8 @@ function Page() {
     else document.getElementById('main-content')?.focus({ preventScroll: true });
   }, [route.section]);
   switch (route.section) {
+    case 'orders': return <OrdersPage />;
+    case 'economics': return <EconomicsPage />;
     case 'cutting':
       return <CuttingPage />;
     case 'sales':

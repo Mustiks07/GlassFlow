@@ -22,6 +22,7 @@ export interface SvgRemnant {
   width_mm: number;
   tempered?: boolean;
   defect?: boolean;
+  material?: string;
 }
 
 /**
@@ -59,6 +60,8 @@ export function RemnantSvg({
   const titleId = useId();
   const L = remnant.length_mm;
   const W = remnant.width_mm;
+  const material=(remnant.material??'').toLowerCase();
+  const glass=/mirror|зеркал/.test(material)?['#F3F5F7','#D8DEE2']:/grey|bronze|серое|бронз/.test(material)?['#E8EBEA','#CFD5D3']:['#F4F9F8','#E1EEEA'];
   const pad = Math.max(L, W) * 0.09;
   const heightPx = Math.min(maxHeight, 520) * zoom;
   // Text size is set in screen pixels (≈11–12 px) and converted to millimetres, so labels stay
@@ -75,7 +78,7 @@ export function RemnantSvg({
       className="remnant-svg"
       viewBox={viewBox}
       style={{ height: heightPx, maxWidth: zoom > 1 ? 'none' : '100%' }}
-      role="img"
+      role={onPartSelect ? 'group' : 'img'}
       aria-labelledby={titleId}
       preserveAspectRatio="xMidYMid meet"
     >
@@ -83,24 +86,26 @@ export function RemnantSvg({
         {title ?? `Остаток ${remnant.remnant_id}, ${L} на ${W} мм, деталей: ${parts.length}`}
       </title>
       <defs>
+        <linearGradient id={`${titleId}-glass`} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={glass[0]} /><stop offset="100%" stopColor={glass[1]} /></linearGradient>
         <pattern id={`${titleId}-hatch`} width={font * 0.8} height={font * 0.8} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line x1="0" y1="0" x2="0" y2={font * 0.8} className="svg-hatch" />
         </pattern>
       </defs>
       {/* outer remnant */}
-      <rect x={0} y={0} width={L} height={W} className={remnant.tempered ? 'svg-remnant tempered' : 'svg-remnant'} />
+      <rect x={0} y={0} width={L} height={W} style={{fill:remnant.tempered?'#E8EDF6':`url(#${titleId}-glass)`}} className={remnant.tempered ? 'svg-remnant tempered' : 'svg-remnant'} />
       {/* working edge */}
       {!remnant.tempered && L > 2 * EDGE_MM && W > 2 * EDGE_MM && (
         <rect x={EDGE_MM} y={EDGE_MM} width={L - 2 * EDGE_MM} height={W - 2 * EDGE_MM} className="svg-edge" />
       )}
       {/* outer dimensions */}
+      <g aria-hidden="true" className="svg-dimension-lines"><line x1={0} y1={-pad*.2} x2={L} y2={-pad*.2} /><line x1={0} y1={-pad*.3} x2={0} y2={-pad*.1} /><line x1={L} y1={-pad*.3} x2={L} y2={-pad*.1} /><line x1={-pad*.2} y1={0} x2={-pad*.2} y2={W} /><line x1={-pad*.3} y1={0} x2={-pad*.1} y2={0} /><line x1={-pad*.3} y1={W} x2={-pad*.1} y2={W} /></g>
       <text x={L / 2} y={-pad * 0.35} className="svg-dim" fontSize={font} textAnchor="middle">
         {formatInt(L)} мм
       </text>
       <text x={-pad * 0.35} y={W / 2} className="svg-dim" fontSize={font} textAnchor="middle" transform={`rotate(-90 ${-pad * 0.35} ${W / 2})`}>
         {formatInt(W)} мм
       </text>
-      {parts.map(part => {
+      {!remnant.tempered && parts.map(part => {
         const selected = part.part_id === selectedPartId;
         const cls = `svg-part state-${part.state ?? 'ok'}${selected ? ' selected' : ''}`;
         return (
@@ -110,6 +115,11 @@ export function RemnantSvg({
             onPointerDown={onPartPointerDown ? event => onPartPointerDown(part, event) : undefined}
             onClick={onPartSelect ? () => onPartSelect(part) : undefined}
             data-part-id={part.part_id}
+            role={onPartSelect ? 'button' : undefined}
+            tabIndex={onPartSelect ? 0 : undefined}
+            aria-label={onPartSelect ? `Деталь ${part.part_id}, ${part.w_mm} на ${part.h_mm} мм${selected?', выбрана':''}${part.state==='invalid'?', ошибка размещения':''}${part.state?.startsWith('locked')?', закреплена':''}` : undefined}
+            aria-pressed={onPartSelect ? selected : undefined}
+            onKeyDown={onPartSelect ? e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onPartSelect(part);}} : undefined}
           >
             {showGap && !remnant.tempered && (
               <rect
@@ -121,14 +131,15 @@ export function RemnantSvg({
               />
             )}
             <rect x={part.x_mm} y={part.y_mm} width={part.w_mm} height={part.h_mm} className={cls} />
+            {selected && [[part.x_mm,part.y_mm],[part.x_mm+part.w_mm,part.y_mm],[part.x_mm,part.y_mm+part.h_mm],[part.x_mm+part.w_mm,part.y_mm+part.h_mm]].map(([x,y],i)=><rect key={i} x={x-mmPerPx*2} y={y-mmPerPx*2} width={mmPerPx*4} height={mmPerPx*4} className="svg-corner" aria-hidden="true" />)}
             {part.state === 'invalid' && (
               <rect x={part.x_mm} y={part.y_mm} width={part.w_mm} height={part.h_mm} fill={`url(#${titleId}-hatch)`} className="svg-invalid-overlay" />
             )}
-            {part.w_mm > font * 3 && part.h_mm > font * 1.6 && (
+            {part.w_mm > L * 0.14 && part.h_mm > W * 0.10 && (
               <>
                 <text x={part.x_mm + part.w_mm / 2} y={part.y_mm + part.h_mm / 2 - font * 0.15} fontSize={font * 0.9} textAnchor="middle" className="svg-part-label">
                   {part.label ?? part.part_id}
-                  {part.rot ? ' ⟲' : ''}
+                  {part.state==='invalid'?' · ошибка':part.state?.startsWith('locked')?' · закреплена':part.rot?' · 90°':''}
                 </text>
                 <text x={part.x_mm + part.w_mm / 2} y={part.y_mm + part.h_mm / 2 + font * 0.95} fontSize={font * 0.75} textAnchor="middle" className="svg-part-dims">
                   {formatInt(part.w_mm)}×{formatInt(part.h_mm)}

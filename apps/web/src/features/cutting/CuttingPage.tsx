@@ -1,3 +1,4 @@
+import { MaterialThumb } from '../../ui/MaterialThumb';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, CheckCircle2, GitCompare, Pencil, Play, Plus, Save, Trash2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -53,7 +54,7 @@ function Cutting({ dataset }: { dataset: Dataset }) {
   const materialMap = useMemo(() => new Map((materials.data ?? []).map(material => [material.material_id, material])), [materials.data]);
 
   return (
-    <div className="page">
+    <div className="page cutting-page">
       <header className="page-head">
         <div>
           <p className="eyebrow">Остатки и раскрой</p>
@@ -222,7 +223,7 @@ function SolvePanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [job.data?.state, job.data?.result_ref]);
   return (
-    <Panel title="Расчет раскроя" subtitle="Тяжелый поиск выполняется в отдельном процессе; первый валидный план показывается сразу, более долгий поиск его улучшает.">
+    <Panel className="solve-toolbar" title="Расчет раскроя" subtitle="Тяжелый поиск выполняется в отдельном процессе; первый валидный план показывается сразу, более долгий поиск его улучшает.">
       <form
         className="row wrap align-end"
         onSubmit={event => {
@@ -238,6 +239,7 @@ function SolvePanel({
             <option value="extended">Расширенный конкурсный (600 с)</option>
           </select>
         </label>
+        <details className="solve-settings"><summary>Настройки раскроя</summary><div className="row">
         <label className="inline-field">
           Режим
           <select value={mode} onChange={event => setMode(event.target.value as 'keep' | 'replan')}>
@@ -249,6 +251,7 @@ function SolvePanel({
           Мин. свободных кусков
           <input inputMode="numeric" value={minFree} onChange={event => setMinFree(event.target.value.replace(/\D/g, ''))} style={{ width: 80 }} />
         </label>
+        </div></details>
         <Button type="submit" variant="primary" icon={<Play size={14} aria-hidden="true" />} busy={solve.isPending}>
           Запустить расчет
         </Button>
@@ -362,7 +365,7 @@ function RemnantsTable({
                       {item.defect && <span className="small text-warn"> · дефект</span>}
                     </th>
                     <td>
-                      <span>{materials.get(item.material_id)?.name ?? 'Материал без названия'}</span>
+                      <span className="material-cell"><MaterialThumb material={materials.get(item.material_id)?.name} /><span>{materials.get(item.material_id)?.name ?? 'Материал без названия'}</span></span>
                       {materials.get(item.material_id)?.tempered && <span className="small"> · калёное</span>}
                     </td>
                     <td>{formatDims(item.dimensions)}</td>

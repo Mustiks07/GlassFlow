@@ -1,67 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { Dataset, Quote } from '../../api/types';
 import { RequireDataset } from '../shell/RequireDataset';
 import { AssistantPanel } from './AssistantPanel';
 import { CandidatePanel } from './CandidatePanel';
 import { CrmBlock } from './CrmBlock';
-import { QualityPanel } from './QualityPanel';
 import { QuotePanel } from './QuotePanel';
-import { MODE_LABEL } from '../shell/dataset';
 import { OrderFlowPanel } from './OrderFlowPanel';
-import { BasketPanel } from './BasketPanel';
-import { EconomicsPanel } from './EconomicsPanel';
-import { WorkflowPanel } from './WorkflowPanel';
-import { ReviewPanel } from './ReviewPanel';
-import { useRoute } from '../../state/router';
+import { Button, Details, StatusBadge } from '../../ui/kit';
+import { formatMoney, formatDims } from '../../lib/format';
 
 export function WorkplacePage() {
   return <RequireDataset>{dataset => <Workplace dataset={dataset} key={dataset.dataset_id} />}</RequireDataset>;
 }
-
 function Workplace({ dataset }: { dataset: Dataset }) {
-  const route = useRoute();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [quoteStale, setQuoteStale] = useState(false);
-  const [tab, setTab] = useState<'request' | 'quality' | 'basket' | 'economics'>('request');
-  useEffect(() => {
-    if (route.params.has('basket_id')) setTab('basket');
-    else if (route.params.has('order_id')) setTab('request');
-  }, [route]);
-  return (
-    <div className="page">
-      <header className="page-head">
-        <div>
-          <p className="eyebrow">Рабочее место · {MODE_LABEL[dataset.mode]}</p>
-          <h1>Запрос клиента → проверенный расчет → остаток → действие</h1>
+  const [quoteBusy,setQuoteBusy]=useState(false);
+  const confirmed=quote?.status==='confirmed';
+  return <div className="page request-page">
+    <header className="page-head"><div><h1>Заявка</h1><p className="lead">Разберите запрос, проверьте параметры и подтвердите предложение.</p></div></header>
+    <div className="workplace-grid">
+      <div className="stack request-content">
+        <AssistantPanel dataset={dataset} onQuote={setQuote} />
+        <QuotePanel dataset={dataset} quote={quote} onQuote={setQuote} onStaleChange={setQuoteStale} onBusyChange={setQuoteBusy} />
+        <Details summary="Лист заказа и задание складу"><OrderFlowPanel dataset={dataset} quote={quote} /></Details>
+        <CrmBlock dataset={dataset} quote={quote} />
+      </div>
+      <aside className="summary-rail" aria-label="Итог заявки">
+        <div className="summary-total" aria-live="polite">
+          <div className="row"><span className="small muted">Итог заявки</span><StatusBadge tone={quoteStale?'stale':quote?.total_tg==null?'warn':confirmed?'ok':'neutral'}>{quoteStale?'Устарело':!quote?'Нет расчёта':quote.total_tg===null?'Нужно уточнение':confirmed?'Подтверждено':'Предварительно'}</StatusBadge></div>
+          <strong className={`summary-money${quoteStale?' strike':''}${quote?.total_tg===null?' unknown-money':''}`}>{!quote?'—':quote.total_tg===null?'Неизвестно':formatMoney(quote.total_tg,{fixed2:true})}</strong>
+          {quote && <p className="small muted">{quote.product_name}{quote.dimensions && ` · ${formatDims(quote.dimensions)}`} · {quote.quantity ?? 'уточните'} шт · рев. {quote.revision}</p>}
+          {quoteStale && <p className="small text-warn">Параметры изменились. Пересчитайте до подтверждения или резерва.</p>}
+          {quoteStale && <Button type="submit" form="quote-form" variant="primary" busy={quoteBusy}>Обновить итог</Button>}
         </div>
-        <div className="segmented" role="tablist" aria-label="Режим рабочего места">
-          <button role="tab" aria-selected={tab === 'request'} className={tab === 'request' ? 'active' : ''} onClick={() => setTab('request')}>
-            Запрос и расчет
-          </button>
-          <button role="tab" aria-selected={tab === 'quality'} className={tab === 'quality' ? 'active' : ''} onClick={() => setTab('quality')}>
-            Проверка ответа менеджера
-          </button>
-          <button role="tab" aria-selected={tab === 'basket'} className={tab === 'basket' ? 'active' : ''} onClick={() => setTab('basket')}>Корзина и расход</button>
-          <button role="tab" aria-selected={tab === 'economics'} className={tab === 'economics' ? 'active' : ''} onClick={() => setTab('economics')}>Экономика</button>
-        </div>
-      </header>
-      <WorkflowPanel dataset={dataset} />
-      <ReviewPanel dataset={dataset} />
-      {tab === 'economics' ? <EconomicsPanel dataset={dataset} /> : tab === 'basket' ? <BasketPanel dataset={dataset} /> : tab === 'quality' ? (
-        <QualityPanel dataset={dataset} />
-      ) : (
-        <div className="workplace-grid">
-          <div className="stack">
-            <AssistantPanel dataset={dataset} onQuote={setQuote} />
-            <QuotePanel dataset={dataset} quote={quote} onQuote={setQuote} onStaleChange={setQuoteStale} />
-          </div>
-          <div className="stack">
-            <CandidatePanel dataset={dataset} quote={quote} quoteStale={quoteStale} onQuote={setQuote} />
-            <CrmBlock dataset={dataset} quote={quote} />
-            <OrderFlowPanel dataset={dataset} quote={quote} />
-          </div>
-        </div>
-      )}
+        <CandidatePanel dataset={dataset} quote={quote} quoteStale={quoteStale} onQuote={setQuote} />
+        <p className="small muted">Подтверждение цены не резервирует склад. Передача и расход фиксируются в заказе.</p>
+      </aside>
     </div>
-  );
+  </div>;
 }

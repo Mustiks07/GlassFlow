@@ -1,0 +1,62 @@
+/* GlassFlow design tokens v2 — drop-in replacement for :root in apps/web/src/styles.css.
+   Fonts are bundled locally (see README_HANDOFF.md §5): Inter (OFL-1.1) and JetBrains Mono (OFL-1.1). */
+@font-face { font-family: 'Inter'; src: url('/fonts/InterVariable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('/fonts/JetBrainsMono-Variable.woff2') format('woff2'); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --font: Inter, 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', Consolas, monospace;
+
+  --bg: #FFFFFF;
+  --surface-muted: #F7F8F7;
+  --surface-sunken: #F0F2F1;
+  --border: #E4E7E6;
+  --border-strong: #CDD3D1;
+  --text: #0E1513;
+  --text-2: #47524F;
+  --text-3: #646F6C;
+
+  --action: #1A6B5E;
+  --action-hover: #145A4F;
+  --action-pressed: #0F4A41;
+  --selected-bg: #E6F2EE;
+  --selected-fg: #13594D;
+  --mint: #A6DCCF;
+
+  --ok: #17703F;      --ok-bg: #E7F4EC;
+  --warn: #7A4A00;    --warn-bg: #FCF1DD;   --unknown-num: #8A5300;
+  --error: #B42318;   --error-bg: #FDECEA;
+  --reserve: #1F5BB0; --reserve-bg: #EAF1FC;
+  --neutral: #4E5856; --neutral-bg: #EFF1F0;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-7: 28px; --space-8: 32px;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px;
+  --shadow-pop: 0 16px 48px rgba(14,21,19,0.18);
+  --focus: #1A6B5E;
+  --motion-fast: 120ms ease-out;
+  --motion-base: 200ms cubic-bezier(.2,0,0,1);
+
+  --sidebar: 232px;
+  --topbar: 56px;
+  --content-max: 1320px;
+  --rail: 368px;
+
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+  background: var(--bg);
+  font-feature-settings: 'cv11', 'ss01';
+}
+.num, td.num, .money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px #D3EEE7; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Dark aliases — defined for future use; primary flow is verified in light. */
+:root[data-theme="dark"] {
+  --bg: #0D1110; --surface-muted: #131817; --surface-sunken: #1A201F;
+  --border: #252C2A; --border-strong: #34403D;
+  --text: #ECF0EF; --text-2: #B3BDBA; --text-3: #8C9794;
+  --action: #5CC2AC; --action-hover: #7FD6C2; --selected-bg: #11302A; --selected-fg: #7FD6C2;
+}

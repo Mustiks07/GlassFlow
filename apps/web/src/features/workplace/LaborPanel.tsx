@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '../../../../../packages/contracts/schema';
 import { useApi } from '../../api/context';
@@ -121,8 +121,17 @@ function MeasurementRow({ value: m, busy, writable, operator, action }: { value:
   const [confirmed, setConfirmed] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
   const fields = { note, acknowledge_interruption: acknowledged };
+  const [previewSeconds,setPreviewSeconds]=useState(Number(m.recorded_running_seconds));
+  useEffect(()=>{
+    const base=Number(m.recorded_running_seconds),start=performance.now();setPreviewSeconds(base);
+    if(m.state!=='running')return;
+    const id=window.setInterval(()=>setPreviewSeconds(base+(performance.now()-start)/1000),200);
+    return()=>window.clearInterval(id);
+  },[m.measurement_id,m.state,m.recorded_running_seconds]);
   return <section className="stack" aria-label={`Измерение ${m.pair_id} ${METHOD[m.method]}`}>
     <h3>{m.task_id} · {m.pair_id} · {METHOD[m.method]}</h3>
+    <div className="labor-clock" role="timer" aria-label="Экранный таймер работы">{Math.floor(previewSeconds/60).toString().padStart(2,'0')}:{Math.floor(previewSeconds%60).toString().padStart(2,'0')}</div>
+    <p className="small muted">Экранный таймер — ориентир. Точное время фиксирует сервер; активное время отдельно подтверждает человек.</p>
     <p>{STATE[m.state]} · прошло {m.elapsed_seconds} с · интервалы работы {m.recorded_running_seconds} с · активное время: {m.attested_active_seconds == null ? 'человек ещё не подтвердил' : `${m.attested_active_seconds} с`}</p>
     {writable && m.requires_attestation_review && <div className="stack"><p role="alert">Ранее подтверждённое время выходит за точный интервал. Экспорт заблокирован до повторной проверки. Прежнее подтверждение сохраняется в истории.</p><label>Причина повторной проверки<input value={note} onChange={e => setNote(e.target.value)} /></label><label><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />Я проверю фактическое активное время заново</label><Button busy={busy} disabled={!confirmed || !note.trim()} onClick={() => action('reopen', { ...fields, human_confirmed: true })}>Открыть ошибочное подтверждение для проверки</Button></div>}
     {m.interruption_detected && !m.interruption_acknowledged && <label><input type="checkbox" checked={acknowledged} onChange={e => setAcknowledged(e.target.checked)} /> Я проверил незавершённый интервал после перезапуска</label>}

@@ -24,7 +24,7 @@ def main():
     args.output.mkdir(parents=True)
     report = dict(transport='actual_windows_exe_browser', status='running',
                   human_labor='not_run', clean_windows='not_run', suites={})
-    configs = [('audit', 4), ('real', 10), ('integrated', 2), ('post', 4)]
+    configs = [('audit', 4), ('real', 10), ('integrated', 2), ('post', 4), ('design', 6)]
     try:
         for index, (name, count) in enumerate(configs):
             port = args.port + index

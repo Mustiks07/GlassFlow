@@ -50,7 +50,7 @@ test('old printed label opens current record without authorizing mutation', asyn
 
 test('labor timer records browser operation but does not fabricate human attestation', async ({ page }) => {
   await workspace(page, 'Automated timer test, not human labor');
-  await page.getByRole('tab', { name: 'Экономика', exact: true }).click();
+  await page.getByRole('link', { name: 'Экономика', exact: true }).click();
   await page.getByText('Новый протокол', { exact: true }).click();
   await page.getByLabel('Наблюдатель', { exact: true }).fill('automated-browser-check');
   await page.getByRole('button', { name: 'Создать протокол', exact: true }).click();
@@ -74,7 +74,7 @@ test('labor timer records browser operation but does not fabricate human attesta
 
 test('actual correction draft is visible without changing original dialogue', async ({ page }) => {
   await workspace(page, 'Post correction draft');
-  await page.getByRole('tab', { name: 'Проверка ответа менеджера' }).click();
+  await page.getByRole('link', { name: 'Клиенты', exact: true }).click(); await page.getByRole('link', { name: 'Проверка ответов', exact: true }).click();
   await page.getByRole('textbox', { name: 'Вопрос клиента', exact: true }).fill('Сколько стоит стекло 6 мм прозрачное за м2?');
   await page.getByRole('textbox', { name: 'Ответ менеджера', exact: true }).fill('Стекло 6 мм прозрачное стоит 100 тенге за м2.');
   await page.getByRole('button', { name: 'Проверить ответ', exact: true }).click();
@@ -83,7 +83,7 @@ test('actual correction draft is visible without changing original dialogue', as
   await expect(page.getByText(/История диалога сохранена; автоматической отправки нет/)).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Ответ менеджера', exact: true })).toHaveValue('Стекло 6 мм прозрачное стоит 100 тенге за м2.');
   await page.reload();
-  await page.getByRole('tab', { name: 'Проверка ответа менеджера' }).click();
+  await page.getByRole('link', { name: 'Клиенты', exact: true }).click(); await page.getByRole('link', { name: 'Проверка ответов', exact: true }).click();
   await page.getByText('Сохранённые черновики исправлений', { exact: true }).click();
   await page.getByText(/Черновик от /).click();
   await expect(page.getByText('Черновик проверен по действующей базе знаний', { exact: true })).toBeVisible();

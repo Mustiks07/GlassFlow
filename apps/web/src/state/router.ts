@@ -4,15 +4,17 @@
  */
 import { useSyncExternalStore } from 'react';
 
-export type Section = 'workplace' | 'cutting' | 'sales' | 'clients' | 'managers' | 'runs' | 'settings';
+export type Section = 'workplace' | 'orders' | 'economics' | 'cutting' | 'sales' | 'clients' | 'managers' | 'runs' | 'settings';
 
 export const SECTIONS: { id: Section; label: string; short: string }[] = [
-  { id: 'workplace', label: 'Рабочее место', short: 'Запрос и расчет' },
+  { id: 'workplace', label: 'Заявка', short: 'Запрос и расчет' },
+  { id: 'orders', label: 'Заказы и склад', short: 'Корзины, резерв и расход' },
+  { id: 'clients', label: 'Клиенты', short: 'Напоминания и проверка ответов' },
   { id: 'cutting', label: 'Остатки и раскрой', short: 'Склад, схема, план' },
   { id: 'sales', label: 'Продажа остатков', short: 'Карточки и покупатели' },
-  { id: 'clients', label: 'Клиенты', short: 'Отбор и напоминания' },
   { id: 'managers', label: 'Менеджеры', short: 'M1–M5, семь показателей' },
-  { id: 'runs', label: 'Прогоны', short: 'Конкурсный запуск' },
+  { id: 'economics', label: 'Экономика', short: 'Трудозамеры и эффект' },
+  { id: 'runs', label: 'Прогоны и экспорт', short: 'Запуск и готовность файлов' },
   { id: 'settings', label: 'Настройки', short: 'Данные, AI, система' },
 ];
 
@@ -26,8 +28,14 @@ function parse(hash: string): Route {
   const clean = hash.replace(/^#\/?/, '');
   const [pathPart, queryPart = ''] = clean.split('?');
   const [first, second] = pathPart.split('/');
-  const section = (SECTIONS.find(item => item.id === first)?.id ?? 'workplace') as Section;
-  return { section, sub: second || null, params: new URLSearchParams(queryPart) };
+  let section = (SECTIONS.find(item => item.id === first)?.id ?? 'workplace') as Section;
+  const params = new URLSearchParams(queryPart);
+  if (section === 'workplace') {
+    if (params.get('tab') === 'basket' || params.has('basket_id') || params.has('order_id')) section = 'orders';
+    if (params.get('tab') === 'economics') section = 'economics';
+    if (params.get('tab') === 'quality') { section = 'clients'; params.set('tab', 'quality'); }
+  }
+  return { section, sub: second || null, params };
 }
 
 function subscribe(callback: () => void) {

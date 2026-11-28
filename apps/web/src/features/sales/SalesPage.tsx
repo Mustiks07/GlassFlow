@@ -1,3 +1,4 @@
+import { MaterialThumb } from '../../ui/MaterialThumb';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, RefreshCw, Sparkles, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -227,7 +228,7 @@ function SaleCardView({ dataset, card, buyerByName }: { dataset: Dataset; card: 
         <span className="mono">{card.remnant_id}</span>
         {status && <StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
       </header>
-      <h3>{card.title}</h3>
+      <div className="sale-material"><MaterialThumb material={card.title} large /><h3>{card.title}</h3></div>
       <p className="small">{card.description}</p>
       <dl className="kv compact">
         <div className="kv-row">

@@ -27,6 +27,7 @@ test('actual U01 → warehouse → U06 via the visible production UI', async ({ 
   await page.getByRole('button', { name: /Подтвердить предложение \(рев/ }).click();
   await page.getByRole('dialog').getByLabel('Кто подтверждает').fill('M2');
   await page.getByRole('dialog').getByRole('button', { name: 'Подтвердить предложение', exact: true }).click();
+  await page.getByRole('link', { name: 'Заказы и склад', exact: true }).click();
   const flow = page.getByRole('region', { name: 'Предложение и задание складу' });
   await flow.getByRole('button', { name: 'Создать лист из подтвержденного расчета' }).click();
   await flow.getByRole('button', { name: 'Привязать текущий расчет и кусок' }).click();
@@ -40,14 +41,14 @@ test('actual U01 → warehouse → U06 via the visible production UI', async ({ 
   await flow.getByLabel('Результат проверки / причина расхождения').fill('Фактический размер совпадает с заданием');
   await flow.getByRole('checkbox', { name: /Я сверил фактические/ }).check();
   await flow.getByRole('button', { name: 'Подтвердить фактический расход один раз' }).click();
-  await expect(flow.getByRole('status')).toHaveText('Фактический расход записан. Повторного списания нет.');
+  await expect(flow.getByRole('status').filter({hasText:'Фактический расход записан.'})).toHaveText('Фактический расход записан. Повторного списания нет.');
   await expect(flow.getByText('Запись расхода для поддержки').locator('..')).toHaveJSProperty('open', false);
   await page.screenshot({ path: path.resolve(__dirname, '../evidence/real/U01-U06-actual.png') });
 });
 
 test('actual U04: several lines, joint reserve and actual use', async ({ page }) => {
   await workspace(page, 'E2E actual basket');
-  await page.getByRole('tab', { name: 'Корзина и расход' }).click();
+  await page.getByRole('link', { name: 'Заказы и склад', exact: true }).click();
   await page.getByLabel('Заказчик корзины').fill('BROWSER-BASKET');
   await page.getByLabel('Позиции заявки, каждая с новой строки').fill('2 шт стекло 6 мм прозрачное 200×100 мм; 1 шт стекло 6 мм прозрачное 220×120 мм');
   await page.getByRole('button', { name: 'Разобрать все позиции' }).click();

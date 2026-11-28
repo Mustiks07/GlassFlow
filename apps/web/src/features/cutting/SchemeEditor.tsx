@@ -156,12 +156,13 @@ export function SchemeEditor({ remnant, materialName, tempered, placements, part
         <div onPointerMove={onPointerMove as never} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}>
           <RemnantSvg
             svgRef={svgRef}
-            remnant={{ remnant_id: remnant.remnant_id, length_mm: remnant.dimensions.length_mm, width_mm: remnant.dimensions.width_mm, tempered, defect: remnant.defect }}
+            remnant={{ remnant_id: remnant.remnant_id, length_mm: remnant.dimensions.length_mm, width_mm: remnant.dimensions.width_mm, tempered, defect: remnant.defect, material: materialName }}
             parts={shown}
             selectedPartId={selectedPartId}
             zoom={zoom}
             showGap={showGap}
             onPartPointerDown={onPointerDown}
+            onPartSelect={part => selectPart(part.part_id)}
           />
         </div>
       </div>

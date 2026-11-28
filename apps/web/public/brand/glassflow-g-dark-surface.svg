@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="GlassFlow">
+  <defs>
+    <clipPath id="gf-gd-mouth"><path d="M0 0 H64 V18.9 H32 V26.7 H64 V64 H0 Z"/></clipPath>
+    <clipPath id="gf-gd-dark"><path d="M1.2 64 L38.5 26.7 L64 26.7 L64 64 Z"/></clipPath>
+  </defs>
+  <g fill="#6FC2AA">
+    <path clip-path="url(#gf-gd-mouth)" fill-rule="evenodd" d="M28 6 H36 A22 22 0 0 1 58 28 V36 A22 22 0 0 1 36 58 H28 A22 22 0 0 1 6 36 V28 A22 22 0 0 1 28 6 Z M32.2 18.9 A13 13 0 0 0 19.2 31.9 V33.2 A13 13 0 0 0 32.2 46.2 H33.2 A13 13 0 0 0 46.2 33.2 V31.9 A13 13 0 0 0 33.2 18.9 Z"/>
+    <path d="M29.6 36.6 L38.8 26.7 L50 26.7 L50 36.6 Z"/>
+  </g>
+  <g fill="#2E7F6D" clip-path="url(#gf-gd-dark)">
+    <path clip-path="url(#gf-gd-mouth)" fill-rule="evenodd" d="M28 6 H36 A22 22 0 0 1 58 28 V36 A22 22 0 0 1 36 58 H28 A22 22 0 0 1 6 36 V28 A22 22 0 0 1 28 6 Z M32.2 18.9 A13 13 0 0 0 19.2 31.9 V33.2 A13 13 0 0 0 32.2 46.2 H33.2 A13 13 0 0 0 46.2 33.2 V31.9 A13 13 0 0 0 33.2 18.9 Z"/>
+    <path d="M29.6 36.6 L38.8 26.7 L50 26.7 L50 36.6 Z"/>
+  </g>
+</svg>

@@ -8,6 +8,7 @@ test('T36: AI offline keeps the local calculation and labels the dialog as limit
   await page.getByLabel('Текст запроса').fill('стекло 6 мм 450×370');
   await page.getByRole('button', { name: 'Отправить ассистенту' }).click();
   await expect(page.getByText('Свободный диалог ограничен')).toBeVisible();
+  await page.getByText('Ответ и история уточнений', { exact: true }).click();
   await expect(page.getByText('Локальный режим').first()).toBeVisible();
   await fillClear6(page, '450', '370');
   await page.getByRole('button', { name: 'Рассчитать' }).click();

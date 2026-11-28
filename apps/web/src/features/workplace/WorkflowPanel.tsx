@@ -8,9 +8,9 @@ import { Button, ErrorState } from '../../ui/kit';
 type Queue = components['schemas']['WorkflowQueue'];
 const ROLE = { manager: 'Менеджер', warehouse: 'Склад', owner: 'Владелец системы' };
 
-export function WorkflowPanel({ dataset }: { dataset: Dataset }) {
+export function WorkflowPanel({ dataset, expanded = false }: { dataset: Dataset; expanded?: boolean }) {
   const { client } = useApi();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(expanded);
   const queue = useQuery({ queryKey: ['workflow-queue', dataset.dataset_id], enabled: open, staleTime: 0,
     queryFn: () => client.get<Queue>('/workflow/queue', { query: { dataset_id: dataset.dataset_id } }) });
   return <details className="panel" open={open} onToggle={e => setOpen(e.currentTarget.open)}>

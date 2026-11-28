@@ -11,6 +11,7 @@ import { RemnantSvg, footprint } from '../cutting/RemnantSvg';
 import { parseLocation, reasonLabel } from '../cutting/labels';
 import { isMutable } from '../shell/dataset';
 import type { components } from '../../../../../packages/contracts/schema';
+import { MaterialThumb } from '../../ui/MaterialThumb';
 
 /**
  * Candidate remnant for the current quote + explicit confirmation.
@@ -42,6 +43,7 @@ export function CandidatePanel({
   const [confirmKey, setConfirmKey] = useState(newIdempotencyKey);
   const [reserveKey, setReserveKey] = useState(newIdempotencyKey);
   const [reserved, setReserved] = useState<Remnant | null>(null);
+  useEffect(()=>{setReserved(null);setSelectedId(null);},[quote?.quote_id,quote?.revision]);
   const dims = quote?.dimensions ?? null;
   const mapped = quote?.material_mapping_status === 'confirmed' && quote.material_id;
   const fromQuote = quote?.inventory_status && quote.inventory_status !== 'not_requested';
@@ -174,6 +176,7 @@ export function CandidatePanel({
               <li key={candidate.remnant_id}>
                 <label className={`candidate${chosen?.remnant_id === candidate.remnant_id ? ' selected' : ''}`}>
                   <input type="radio" name="candidate" checked={chosen?.remnant_id === candidate.remnant_id} onChange={() => setSelectedId(candidate.remnant_id)} />
+                  <MaterialThumb material={quote?.product_name} />
                   <span>
                     <strong className="mono">{candidate.remnant_id}</strong>
                     {(candidate.remnant_dimensions || remnant) && (
@@ -204,7 +207,22 @@ export function CandidatePanel({
   const canReserve = Boolean(quote && !quoteStale && chosen && mutable && !reserved);
   return (
     <Panel title="Подходящий остаток" subtitle="Свободные целые исходные куски; место хранения из поля «место».">
+      {(canConfirm || canReserve) && (
+        <div className="row">
+          {canConfirm && (
+            <Button variant="primary" icon={<CheckCircle2 size={14} aria-hidden="true" />} onClick={() => setConfirmOpen(true)}>
+              Подтвердить предложение (рев. {quote!.revision})
+            </Button>
+          )}
+          {canReserve && (
+            <Button variant={canConfirm?'secondary':'primary'} icon={<Lock size={14} aria-hidden="true" />} onClick={() => setReserveOpen(true)}>
+              Зарезервировать {chosen!.remnant_id}
+            </Button>
+          )}
+        </div>
+      )}
       {body}
+      <ol className="route-steps" aria-label="Путь заявки">{['Запрос','Параметры','Расчёт','Подтверждение','Резерв','Склад и расход'].map((name,i)=><li key={name} className={i<(reserved?5:!quote?0:quoteStale?1:quote.total_tg===null?2:quote.status==='confirmed'?4:3)?'done':''}><span>{i+1}</span>{name}</li>)}</ol>
       {mapped && dims && !quoteStale && <details><summary>Сохранить редкий кусок для известного заказа</summary><p className="small muted">Проверяется совместная геометрия известных незавершённых деталей. Порядок обычного подбора сохраняется.</p><Button disabled={scarcity.isPending} onClick={() => scarcity.mutate()}>Проверить ограниченную альтернативу</Button>
         {scarcity.error && <ErrorState error={scarcity.error} />}{scarcity.data && <div role="status">{scarcity.data.status === 'proved' ? (scarcity.data.explanations ?? []).map((e, i) => <p key={i}>{e.reason_ru} · сохранить {e.preserve_remnant_id}, альтернатива {e.alternative_remnant_id}, заказ {e.known_order_id}. Совместно проверено размещений: {e.joint_witness.length}.</p>) : <p>{scarcity.data.status === 'limited' ? 'Время проверки истекло. Используйте обычный проверенный подбор.' : 'Доказанного основания менять подбор нет.'}</p>}<p className="small muted">Версия склада: {scarcity.data.inventory_version} · {scarcity.data.elapsed_ms.toFixed(0)} мс</p></div>}
       </details>}
@@ -216,20 +234,6 @@ export function CandidatePanel({
       )}
       {reserved && <StatusBadge tone="ok">Остаток {reserved.remnant_id} зарезервирован (версия {reserved.version})</StatusBadge>}
       {quote && !mutable && <p className="small muted">Подтверждение и резерв доступны только в рабочей копии. Исходный и конкурсный снимки не изменяются.</p>}
-      {(canConfirm || canReserve) && (
-        <div className="row">
-          {canConfirm && (
-            <Button variant="primary" icon={<CheckCircle2 size={14} aria-hidden="true" />} onClick={() => setConfirmOpen(true)}>
-              Подтвердить предложение (рев. {quote!.revision})
-            </Button>
-          )}
-          {canReserve && (
-            <Button icon={<Lock size={14} aria-hidden="true" />} onClick={() => setReserveOpen(true)}>
-              Зарезервировать {chosen!.remnant_id}
-            </Button>
-          )}
-        </div>
-      )}
       {quote && (
         <ConfirmDialog
           open={confirmOpen}

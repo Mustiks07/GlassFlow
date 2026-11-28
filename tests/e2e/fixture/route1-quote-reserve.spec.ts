@@ -7,6 +7,7 @@ test('route 1: free request, clarification, quote, candidate R006, confirm and r
   await expect(page.getByText(/ТЕСТОВЫЙ РЕЖИМ FIXTURE/)).toBeVisible();
   await page.getByLabel('Текст запроса').fill('Нужно стекло прозрачное 6 мм 450×370, евро-кромка по кругу');
   await page.getByRole('button', { name: 'Отправить ассистенту' }).click();
+  await page.getByText('Ответ и история уточнений', { exact: true }).click();
   await expect(page.getByText('Подтвержденные параметры')).toBeVisible();
   await expect(page.getByText(/Предположения \(не подтверждены\)/)).toBeVisible();
   await page.getByRole('button', { name: 'Перенести в форму расчета' }).click();

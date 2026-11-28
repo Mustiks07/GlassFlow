@@ -89,7 +89,7 @@ export function buildRequest(draft: QuoteDraft, datasetId: string, kbVersion: st
   };
 }
 
-function sameInputs(quote: Quote, request: QuoteRequest | null): boolean {
+export function sameInputs(quote: Quote, request: QuoteRequest | null): boolean {
   if (!request) return false;
   if (quote.catalog_product_id !== undefined && quote.catalog_product_id !== request.catalog_product_id) return false;
   if (quote.quantity !== undefined && quote.quantity !== request.quantity) return false;
@@ -113,11 +113,13 @@ export function QuotePanel({
   quote,
   onQuote,
   onStaleChange,
+  onBusyChange,
 }: {
   dataset: Dataset;
   quote: Quote | null;
   onQuote: (quote: Quote | null) => void;
   onStaleChange: (stale: boolean) => void;
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const { api } = useApi();
   const draft = useQuoteDraft(dataset.dataset_id);
@@ -184,6 +186,7 @@ export function QuotePanel({
   });
 
   const products = catalog.data ?? [];
+  useEffect(()=>{onBusyChange?.(calculate.isPending);},[calculate.isPending,onBusyChange]);
   const filtered = search.trim()
     ? products.filter(product => `${product.name} ${product.catalog_product_id} ${product.category}`.toLowerCase().includes(search.trim().toLowerCase()))
     : products;
@@ -195,11 +198,12 @@ export function QuotePanel({
   return (
     <Panel title="Параметры и расчет" subtitle="Размеры в мм по умолчанию; см и м пересчитываются с показом исходного значения. Итог считает сервер.">
       <form
+        id="quote-form"
         className="stack"
         onSubmit={event => {
           event.preventDefault();
           setTouched(true);
-          if (form.request) calculate.mutate(form.request);
+          if (form.request && !calculate.isPending) calculate.mutate(form.request);
         }}
         noValidate
       >

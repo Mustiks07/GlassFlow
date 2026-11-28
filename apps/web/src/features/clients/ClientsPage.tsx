@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useRoute } from '../../state/router';
+import { useRoute, href } from '../../state/router';
+import { QualityPanel } from '../workplace/QualityPanel';
+import { ReviewPanel } from '../workplace/ReviewPanel';
 import { useApi } from '../../api/context';
 import type { Dataset } from '../../api/types';
 import { formatDateTime, formatPercent } from '../../lib/format';
@@ -12,7 +14,8 @@ import { groupByClient, useRanking } from './ranking';
 import { useAppStore, useReminderDraft } from '../../state/store';
 
 export function ClientsPage() {
-  return <RequireDataset>{dataset => <Clients dataset={dataset} key={dataset.dataset_id} />}</RequireDataset>;
+  const quality=useRoute().params.get('tab')==='quality';
+  return <RequireDataset>{dataset => <div className="page"><nav className="tabs" aria-label="Режим работы с клиентами"><a href={href('clients')} className={`tab${quality?'':' active'}`}>Напоминания</a><a href={href('clients',null,{tab:'quality'})} className={`tab${quality?' active':''}`}>Проверка ответов</a></nav>{quality?<><h1>Проверка ответов</h1><QualityPanel dataset={dataset} /><ReviewPanel dataset={dataset} /></>:<Clients dataset={dataset} key={dataset.dataset_id} />}</div>}</RequireDataset>;
 }
 
 const FEATURE_FIELDS = ['прошлых_заявок', 'жалоба', 'manager', 'дней_с_последнего_контакта', 'тип_клиента', 'группа_товара', 'канал', 'день_года'];

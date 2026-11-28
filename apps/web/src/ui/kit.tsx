@@ -144,7 +144,8 @@ export function StaleNotice({ children, action }: { children: ReactNode; action?
   );
 }
 
-export function OfflineAiNotice({ detail }: { detail?: string }) {
+export function OfflineAiNotice({ detail, compact=false }: { detail?: string; compact?: boolean }) {
+  if(compact) return <details className="ai-compact"><summary><WifiOff size={14} aria-hidden="true" /><strong>Свободный диалог ограничен</strong><span>Локальный расчёт доступен</span></summary><p>Сервис ИИ сейчас не может ответить. Каталог, точный расчёт, подбор остатков, клиенты и аналитика работают локально.</p>{detail&&<Details summary="Подробности для поддержки"><p className="pre">{detail}</p></Details>}</details>;
   return (
     <div className="state state-warn" role="status">
       <WifiOff size={18} aria-hidden="true" />

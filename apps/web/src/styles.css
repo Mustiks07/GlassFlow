@@ -1,45 +1,11 @@
+@import "./design-tokens.css";
 /* GlassFlow design tokens. Light product UI for a laptop + mouse, readable at 125 %. */
 :root {
-  --font: Inter, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
-  --mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, 'SFMono-Regular', monospace;
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f7f8f7;
-  --surface-3: #eef2ec;
-  --line: #e4e7e6;
-  --line-strong: #c7d0c3;
-  --text: #0e1513;
-  --text-2: #4e625b;
-  --text-3: #6d7d76;
-  --brand: #1a6b5e;
-  --brand-2: #1f6b5d;
-  --brand-soft: #e3eedf;
-  --accent: #c27a21;
-  --focus: #d28a30;
-  --ok: #2f7a4f;
-  --ok-bg: #e6f3ea;
-  --warn: #8a5a00;
-  --warn-bg: #fdf3dc;
-  --error: #a3352a;
-  --error-bg: #fbe9e6;
-  --info: #255f86;
-  --info-bg: #e5f0f8;
-  --stale: #6b5b2b;
-  --stale-bg: #f2eedf;
-  --neutral: #55635d;
-  --neutral-bg: #eef1ee;
-  --radius: 8px;
-  --radius-sm: 6px;
-  --shadow: 0 1px 2px rgba(18, 61, 57, 0.06), 0 2px 8px rgba(18, 61, 57, 0.04);
-  --sidebar: 228px;
-  font-family: var(--font);
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--text);
-  background: var(--bg);
-  color-scheme: light;
-  font-synthesis: none;
-  -webkit-font-smoothing: antialiased;
+ --surface:var(--bg); --surface-2:var(--surface-muted); --surface-3:var(--surface-sunken);
+ --line:var(--border); --line-strong:var(--border-strong); --brand:var(--action); --brand-2:var(--action);
+ --brand-soft:var(--selected-bg); --radius:var(--radius-md); --shadow:none;
+ --info:var(--reserve); --info-bg:var(--reserve-bg); --stale:var(--warn); --stale-bg:var(--warn-bg);
+ color-scheme:light; font-synthesis:none; -webkit-font-smoothing:antialiased;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }

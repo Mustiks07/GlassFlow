@@ -1,3 +1,5 @@
+import { OrderProgress } from '../../ui/OrderProgress';
+import { OrderJournal } from './OrderJournal';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '../../../../../packages/contracts/schema';
@@ -101,6 +103,7 @@ export function BasketPanel({ dataset }: { dataset: Dataset }) {
     if (!basket) return;
     setBasket(await client.post<Basket>(`/baskets/${basket.basket_id}/${operation}`, actionBody(basket), { idempotencyKey: `${retryKey}:${operation}` }));
   }
+  const linesDirty=Boolean(basket && JSON.stringify(lines)!==JSON.stringify(basket.lines??[]));
   return <Panel title="Корзина заявки" subtitle="Каждую позицию можно уточнить. Итог всей корзины неизвестен, пока не проверены все строки.">
     <div className="stack">
       {dataset.mode !== 'workspace' ? <p>Для корзины откройте рабочую копию.</p> : <>
@@ -112,7 +115,7 @@ export function BasketPanel({ dataset }: { dataset: Dataset }) {
           <label>Позиции заявки, каждая с новой строки <textarea rows={4} value={text} onChange={e => setText(e.target.value)} placeholder="2 детали стекло прозрачное 6 мм 450×370 мм с кромкой по всем сторонам; 3 шт AB1001" /></label>
           <Button busy={busy} disabled={!customer.trim() || !text.trim()} onClick={() => run(parse)}>Разобрать все позиции</Button>
         </>}
-        {basket && <>
+        {basket && <div className="basket-layout"><div className="stack">
           <p>Клиент {basket.customer_ref} · {flowLabel(basket.state)} · версия {basket.version}</p>
           {basket.state === 'draft' || basket.state === 'needs_review' || basket.state === 'ready' || basket.state === 'stale' ? <>
             {lines.map((line, index) => <fieldset className="stack" key={line.line_id}><legend>{line.text}</legend>
@@ -121,24 +124,28 @@ export function BasketPanel({ dataset }: { dataset: Dataset }) {
               <div className="row wrap">{(['length', 'width', 'quantity'] as const).map(key => <label key={key}>{key === 'length' ? 'Длина, мм' : key === 'width' ? 'Ширина, мм' : 'Количество'}
                 <input type="number" min="1" value={key === 'quantity' ? line.request?.quantity ?? '' : key === 'length' ? line.request?.dimensions?.length_mm ?? '' : line.request?.dimensions?.width_mm ?? ''} onChange={e => update(index, key, e.target.value)} /></label>)}</div>
             </fieldset>)}
-          </> : null}
+          </> : <div className="table-scroll" role="region" aria-label="Позиции подтверждённой корзины" tabIndex={0}><table className="table"><thead><tr><th>Позиция</th><th className="num">Количество</th></tr></thead><tbody>{(basket.lines??[]).map(line=><tr key={line.line_id}><td>{catalog.data?.find(p=>p.catalog_product_id===line.request?.catalog_product_id)?.name??line.text}{line.request?.dimensions&&<small className="muted"> · {line.request.dimensions.length_mm} × {line.request.dimensions.width_mm} мм</small>}</td><td className="num">{line.request?.quantity??'Уточните'}</td></tr>)}</tbody></table></div>}
           <label>Заметка проверки всех позиций <input value={note} onChange={e => setNote(e.target.value)} /></label>
           {['draft', 'needs_review', 'ready', 'stale'].includes(basket.state ?? "") && <Button busy={busy} disabled={!note.trim() || !lines.length} onClick={() => run(calculate)}>Проверил строки — рассчитать и подобрать совместно</Button>}
-          <div className="metric"><span>Итог всей корзины</span><strong>{basket.total_tg == null ? 'Требуется уточнение' : formatMoney(basket.total_tg)}</strong></div>
+          </div><aside className="summary-rail basket-summary">
+          <OrderProgress state={linesDirty?'stale':basket.state??'draft'} />
+          <div className="metric"><span>Итог всей корзины</span><strong>{linesDirty?'Требуется пересчёт':basket.total_tg == null ? 'Требуется уточнение' : formatMoney(basket.total_tg)}</strong></div>
+          {linesDirty&&<p role="status" className="text-warn">Позиции изменены. Рассчитайте их совместно заново перед подтверждением.</p>}
           {basket.total_tg == null && basket.known_subtotal_tg && <p>Известная часть: {formatMoney(basket.known_subtotal_tg)}. Это не сумма заказа.</p>}
           {basket.issues?.map(issue => <p role="status" key={issue}>{issue.startsWith('line:') ? 'Уточните параметры, цену или совместимость указанной позиции.' : issue === 'joint_stock_validation_required' ? 'Требуется совместная проверка размещения всех стеклянных позиций.' : humanText(issue, 'Корзина требует проверки параметров, совместимости или актуальности склада.')}</p>)}
-          <div className="row wrap">{([
-            ['confirm', 'Подтвердить всю корзину', basket.state === 'ready'],
-            ['reserve', 'Резерв всей корзины', basket.state === 'confirmed'],
-            ['warehouse-check', 'Все позиции проверены на складе', basket.state === 'reserved' && Boolean(note.trim())],
-            ['handover', 'Передать корзину в работу', basket.state === 'checked'],
-            ['release', 'Снять весь резерв', basket.reservation?.state === 'active' && basket.state !== 'handed_over'],
-            ['cancel', 'Отменить корзину', !['completed', 'handed_over', 'cancelled'].includes(basket.state ?? "")],
-          ] as const).map(([operation, label, enabled]) => <Button key={operation} busy={busy} disabled={!enabled} onClick={() => run(() => command(operation))}>{label}</Button>)}</div>
+          {(['draft','needs_review','ready','stale','confirmed','reserved','checked'].includes(basket.state??'')) && (()=>{
+            const next=basket.state==='confirmed'?['reserve','Резерв всей корзины',true]:basket.state==='reserved'?['warehouse-check','Все позиции проверены на складе',Boolean(note.trim())]:basket.state==='checked'?['handover','Передать корзину в работу',true]:['confirm','Подтвердить всю корзину',basket.state==='ready'&&!linesDirty];
+            return <Button variant="primary" busy={busy} disabled={!next[2]} onClick={()=>run(()=>command(String(next[0])))}>{next[1]}</Button>;
+          })()}
+          <Details summary="Другие действия с корзиной"><div className="stack">
+            <Button busy={busy} disabled={basket.reservation?.state!=='active'||basket.state==='handed_over'} onClick={()=>run(()=>command('release'))}>Снять весь резерв</Button>
+            <Button variant="ghost" busy={busy} disabled={['completed','handed_over','cancelled'].includes(basket.state??'')} onClick={()=>run(()=>command('cancel'))}>Отменить корзину</Button>
+          </div></Details>
           {basket.state === 'handed_over' && <ActualUse dataset={dataset} subject={basket} kind="basket" onDone={async () => { setBasket(await client.get<Basket>(`/baskets/${basket.basket_id}`, { query: { dataset_id: dataset.dataset_id } })); await list.refetch(); }} />}
           {basket.material_use_id && <><p role="status">Фактический расход сохранен. Повторного списания нет.</p><Details summary="Запись расхода для поддержки">{basket.material_use_id}</Details></>}
           {dataset.mode === 'workspace' && basket.state && basket.version != null && ['confirmed', 'reserved', 'checked', 'handed_over'].includes(basket.state) && <OperationalDocument datasetId={dataset.dataset_id} kind="basket" subjectId={basket.basket_id} version={basket.version} />}
-        </>}
+          <OrderJournal datasetId={dataset.dataset_id} id={basket.basket_id} version={basket.version??0} kind="basket" />
+          </aside></div>}
         {stage && <p role="status">{stage}</p>}
         {error != null && <ErrorState error={error} />}
       </>}

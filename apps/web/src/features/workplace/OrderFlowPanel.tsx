@@ -1,3 +1,4 @@
+import { OrderJournal } from './OrderJournal';
 import { useEffect, useState } from 'react';
 import { OperationalDocument } from './OperationalDocument';
 import { useQuery } from '@tanstack/react-query';
@@ -8,6 +9,7 @@ import type { Dataset, Quote } from '../../api/types';
 import { Button, Details, ErrorState, Panel } from '../../ui/kit';
 import { formatMoney } from '../../lib/format';
 import { useRoute } from '../../state/router';
+import { OrderProgress } from '../../ui/OrderProgress';
 import { humanText } from '../../ui/human';
 
 type Sheet = components['schemas']['OrderSheet'];
@@ -122,13 +124,14 @@ export function OrderFlowPanel({ dataset, quote }: { dataset: Dataset; quote: Qu
   return <Panel title="Предложение и задание складу" subtitle="Подтверждение, резерв, личная проверка, передача и фактический расход — отдельные действия.">
     <div className="stack">
       {dataset.mode !== 'workspace' ? <p>Откройте рабочую копию для операций заказа.</p> : <>
-        <Button onClick={create} busy={busy} disabled={!quote?.customer_id || quote.status !== 'confirmed'}>Создать лист из подтвержденного расчета</Button>
+        <Button variant={selected?'secondary':'primary'} onClick={create} busy={busy} disabled={!quote?.customer_id || quote.status !== 'confirmed'}>Создать лист из подтвержденного расчета</Button>
         {!quote?.customer_id && <p className="small muted">Сначала укажите заказчика в расчете. Анонимный расчет не назначается клиенту автоматически.</p>}
         <label>Сохраненные заказы <select value={selected?.order_id ?? ''} onChange={e => setSelected(list.data?.find(s => s.order_id === e.target.value) ?? null)}>
           <option value="">Выберите заказ</option>{list.data?.map(s => <option key={s.order_id} value={s.order_id}>{s.customer_ref} · {flowLabel(s.quote_state)} · {flowLabel(s.lifecycle)}</option>)}
         </select></label>
       </>}
       {selected && <>
+        <OrderProgress state={selected.lifecycle==='completed'?'completed':selected.lifecycle==='cancelled'?'cancelled':selected.lifecycle==='handed_over'?'handed_over':selected.warehouse_state==='checked'?'checked':selected.reservation?.state==='active'?'reserved':selected.quote_state==='confirmed'?'confirmed':'draft'} />
         <p>Клиент: {selected.customer_ref} · версия {selected.version} · {flowLabel(selected.quote_state)} / {flowLabel(selected.warehouse_state)} / {flowLabel(selected.lifecycle)}</p>
         {selected.stale_reason && <><p role="alert">{humanText(selected.stale_reason, 'Данные заказа изменились. Обновите расчёт и повторно проверьте кусок перед резервом.')}</p><Details summary="Причина изменения для поддержки">{selected.stale_reason}</Details></>}
         {selected.offer && <div className="metric"><span>Предложение клиенту</span><strong>{formatMoney(selected.offer.quote.total_tg)}</strong><span>{selected.offer.quote.product_name}</span></div>}
@@ -149,6 +152,7 @@ export function OrderFlowPanel({ dataset, quote }: { dataset: Dataset; quote: Qu
         {selected.lifecycle === 'handed_over' && <ActualUse dataset={dataset} subject={selected} kind="order" onDone={async () => {
           setSelected(await client.get<Sheet>(`/order-sheets/${selected.order_id}`, { query: { dataset_id: dataset.dataset_id } })); await list.refetch();
         }} />}
+        <OrderJournal datasetId={dataset.dataset_id} id={selected.order_id} version={selected.version??0} kind="order" />
         {selected.material_use_id && <><p role="status">Фактический расход записан. Повторного списания нет.</p><Details summary="Запись расхода для поддержки">{selected.material_use_id}</Details></>}
         {dataset.mode === 'workspace' && selected.quote_state === 'confirmed' && selected.lifecycle !== 'completed' && selected.lifecycle !== 'cancelled' && selected.version != null && <OperationalDocument datasetId={dataset.dataset_id} kind="order" subjectId={selected.order_id} version={selected.version} />}
       </>}

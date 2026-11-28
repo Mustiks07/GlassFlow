@@ -6,7 +6,7 @@ test('T22: invalid edit → visible reason → server invalid → active plan un
   await open(page, 'cutting');
   await expect(page.getByText('Покрытие площади')).toBeVisible();
   await page.getByRole('button', { name: 'Открыть схему R007' }).click();
-  const svg = page.getByRole('img', { name: /Остаток R007/ });
+  const svg = page.getByRole('group', { name: /Остаток R007/ });
   await expect(svg).toBeVisible();
   const table = page.getByRole('region', { name: 'Размещения на R007' });
   await table.getByLabel('x для P0002').fill('2');

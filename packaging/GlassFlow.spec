@@ -42,7 +42,7 @@ a = Analysis([str(root / "packaging/entrypoint.py")], pathex=[str(root / "backen
              excludes=["tkinter", "matplotlib", "pytest", "IPython", "notebook", "glassflow.modules.intelligence.evaluation"], noarchive=False)
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="GlassFlow", debug=False,
-          bootloader_ignore_signals=False, strip=False, upx=False, console=False)
+          bootloader_ignore_signals=False, strip=False, upx=False, console=False, icon=str(root / "packaging/icons/glassflow-g.ico"))
 diagnostics = EXE(pyz, a.scripts, [], exclude_binaries=True, name="GlassFlowDiagnostics", debug=False,
-          bootloader_ignore_signals=False, strip=False, upx=False, console=True)
+          bootloader_ignore_signals=False, strip=False, upx=False, console=True, icon=str(root / "packaging/icons/glassflow-g.ico"))
 coll = COLLECT(exe, diagnostics, a.binaries, a.datas, strip=False, upx=False, name="GlassFlow")

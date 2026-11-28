@@ -1,0 +1,2 @@
+# Preserve upstream OFL license bytes, including their original whitespace.
+*-OFL.txt -text -whitespace

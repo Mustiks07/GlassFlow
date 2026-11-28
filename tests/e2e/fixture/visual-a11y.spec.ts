@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoPageOverflow, fillClear6, open, quoteTotal } from '../support';
 
-const SECTIONS = ['workplace', 'cutting', 'sales', 'clients', 'managers', 'runs', 'settings'] as const;
+const SECTIONS = ['workplace', 'orders', 'economics', 'cutting', 'sales', 'clients', 'managers', 'runs', 'settings'] as const;
 
 // T57: 1366×768, 1920×1080, zoom 125 % — main actions visible, no clipped sums, no page-level horizontal scroll.
 for (const section of SECTIONS) {

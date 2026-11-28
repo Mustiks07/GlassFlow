@@ -9,19 +9,23 @@ import {
   Settings,
   Store,
   Users,
+  ClipboardList, Calculator, Search, ListTodo,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useApi } from '../../api/context';
 import { newIdempotencyKey } from '../../api/client';
 import type { Dataset } from '../../api/types';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { SECTIONS, href, navigate, type Section, useRoute } from '../../state/router';
 import { useAppStore } from '../../state/store';
-import { Button, ConfirmDialog, Details, StatusBadge } from '../../ui/kit';
+import { Button, ConfirmDialog, Details, StatusBadge, SideDialog } from '../../ui/kit';
+import { WorkflowPanel } from '../workplace/WorkflowPanel';
 import { MODE_LABEL, MODE_SHORT, useCurrentDataset } from './dataset';
 
 const ICONS: Record<Section, typeof Boxes> = {
   workplace: LayoutDashboard,
+  orders: ClipboardList,
+  economics: Calculator,
   cutting: Boxes,
   sales: Store,
   clients: Users,
@@ -34,26 +38,27 @@ export function Shell({ children }: { children: ReactNode }) {
   const route = useRoute();
   const { transportKind } = useApi();
   const active = SECTIONS.find(item => item.id === route.section) ?? SECTIONS[0];
+  const { dataset, datasets } = useCurrentDataset();
+  const [queueOpen,setQueueOpen]=useState(false);
+  const [searchOpen,setSearchOpen]=useState(false);
+  const [search,setSearch]=useState('');
+  useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setSearchOpen(v=>!v);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[]);
+  useEffect(()=>setQueueOpen(false),[route]);
   return (
-    <div className="app">
+    <div className={`app${!dataset && route.section==='workplace' && datasets.data?.length===0?' onboarding-shell':''}`}>
       <a className="skip-link" href="#main-content">
         К содержимому
       </a>
       <aside className="sidebar">
         <a className="brand" href={href('workplace')} aria-label="GlassFlow, рабочее место">
-          <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
-            <defs><clipPath id="glassflow-brand-back"><path d="M8 16 L18 6 L58 6 L28 36 L22 36 L22 56 L8 56 Z" /></clipPath></defs>
-            <path d="M8 16 L18 6 L58 6 L28 36 L22 36 L22 56 L8 56 Z" fill="#A6DCCF" />
-            <path d="M22 24 L60 24 L60 46 L48 58 L12 58 L24 46 L36 46 L46 36 L22 36 Z" fill="#3E8C7C" />
-            <path d="M22 24 L60 24 L60 46 L48 58 L12 58 L24 46 L36 46 L46 36 L22 36 Z" fill="#1F6B5D" clipPath="url(#glassflow-brand-back)" />
-          </svg>
+          <img src="/brand/glassflow-g-master.svg" width="32" height="32" alt="" />
           <span>
             GlassFlow<small>Рабочее место KSM</small>
           </span>
         </a>
         <nav aria-label="Основная навигация">
-          <ul>
-            {SECTIONS.map(section => {
+          {[{label:'Работа',ids:['workplace','orders','clients']},{label:'Склад',ids:['cutting','sales']},{label:'Анализ',ids:['managers','economics']},{label:'Система',ids:['runs','settings']}].map(group=><div className="nav-group" key={group.label}><p className="nav-group-label">{group.label}</p><ul>
+            {SECTIONS.filter(s=>group.ids.includes(s.id)).map(section => {
               const Icon = ICONS[section.id];
               const current = section.id === route.section;
               return (
@@ -62,14 +67,14 @@ export function Shell({ children }: { children: ReactNode }) {
                     <Icon size={17} aria-hidden="true" />
                     <span>
                       {section.label}
-                      <small>{section.short}</small>
                     </span>
                   </a>
                 </li>
               );
             })}
-          </ul>
+          </ul></div>)}
         </nav>
+        <div className="dataset-card"><span className="small muted">Набор данных</span><DatasetSwitcher /></div>
         <ReadinessFooter />
       </aside>
       <div className="main-shell">
@@ -85,12 +90,14 @@ export function Shell({ children }: { children: ReactNode }) {
             <span aria-hidden="true">/</span>
             <span className="crumb-page">{active.label}</span>
           </div>
-          <DatasetSwitcher />
+          <div className="row topbar-actions"><Button variant="ghost" onClick={()=>setSearchOpen(true)} icon={<Search size={14} />}>Найти раздел <kbd>Ctrl K</kbd></Button>{dataset && <ModeBadge dataset={dataset} />}<Button onClick={()=>setQueueOpen(true)} icon={<ListTodo size={15} />}>Очередь</Button></div>
         </header>
         <main id="main-content" tabIndex={-1}>
           {children}
         </main>
       </div>
+      <SideDialog open={queueOpen} onOpenChange={setQueueOpen} title="Очередь действий">{dataset?<WorkflowPanel dataset={dataset} expanded />:<p>Сначала выберите набор данных.</p>}</SideDialog>
+      <SideDialog open={searchOpen} onOpenChange={setSearchOpen} title="Найти раздел"><label className="field">Название раздела<input autoFocus type="search" value={search} onChange={e=>setSearch(e.target.value)} /></label><nav className="command-results" aria-label="Результаты поиска разделов">{SECTIONS.filter(s=>(s.label+' '+s.short).toLowerCase().includes(search.toLowerCase())).map(s=><a key={s.id} href={href(s.id)} onClick={()=>setSearchOpen(false)}>{s.label}<small>{s.short}</small></a>)}{!SECTIONS.some(s=>(s.label+' '+s.short).toLowerCase().includes(search.toLowerCase()))&&<p>Раздел не найден. Попробуйте «склад» или «экономика».</p>}</nav></SideDialog>
     </div>
   );
 }
@@ -147,7 +154,7 @@ function DatasetSwitcher() {
           </option>
         ))}
       </select>
-      {dataset ? <ModeBadge dataset={dataset} /> : <StatusBadge tone={missing ? 'error' : 'neutral'}>{missing ? 'Набор удален' : 'Набор не выбран'}</StatusBadge>}
+      {dataset ? <small className="muted">{MODE_SHORT[dataset.mode]}</small> : <StatusBadge tone={missing ? 'error' : 'neutral'}>{missing ? 'Набор удален' : 'Набор не выбран'}</StatusBadge>}
       {dataset && dataset.mode !== 'workspace' && <WorkingCopyButton dataset={dataset} />}
     </div>
   );
