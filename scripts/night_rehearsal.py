@@ -165,6 +165,18 @@ def answer_total(text):
     return Decimal(matches[-1].replace(' ', '').replace(',', '.'))
 
 
+def dimensions_clarification(answer, quantity):
+    """Check the missing information, rather than one spelling of 'dimensions'."""
+    text = answer.casefold()
+    topic = 'размер' in text or ('длин' in text and 'ширин' in text)
+    request = re.search(r'укаж|уточн|сообщ|пришл|нужн|необходим', text)
+    preserves_quantity = re.search(rf'\b{quantity}\s*(?:детал|шт)', text)
+    invented_total = re.search(
+        r'(?:итого|всего|общая\s+(?:стоимость|сумма)|стоимость\s+заказа)'
+        r'[^.!?\n]{0,60}\d[\d ]*(?:[.,]\d+)?\s*(?:₸|тг|тенге)', text)
+    return bool(topic and request and preserves_quantity and not invented_total)
+
+
 def verify_gold(directory, gold):
     answers = {r['id']: r['answer'] for r in read_csv((directory / 'answers.csv').read_bytes())}
     for qid, expected in gold['questions'].items():
@@ -174,7 +186,10 @@ def verify_gold(directory, gold):
             target = Decimal(expected['total_tg'])
             assert abs(total - target) <= target * Decimal('0.005'), (qid, target, total, answer)
         else:
-            assert expected['required_stem'] in answer.casefold(), (qid, answer)
+            if expected.get('missing') == 'dimensions':
+                assert dimensions_clarification(answer, expected['quantity']), (qid, answer)
+            else:
+                assert expected['required_stem'] in answer.casefold(), (qid, answer)
             assert not re.search(r'итого\s+(?:предварительно\s+)?\d', answer, re.I), (qid, answer)
     verdicts = {r['id']: r for r in read_csv((directory / 'verdicts.csv').read_bytes())}
     for did, expected in gold['dialogs'].items():
@@ -353,6 +368,8 @@ def exercise(args, report, emit):
 
 
 def main():
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--exe', type=Path, required=True)
     parser.add_argument('--data', type=Path, required=True)

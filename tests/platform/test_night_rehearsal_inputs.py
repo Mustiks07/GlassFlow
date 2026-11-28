@@ -90,7 +90,8 @@ def test_gold_checker_rejects_wrong_total_not_just_an_expected_number_somewhere(
     directory, _, gold = generated
     answers = []
     for qid, expected in gold['questions'].items():
-        text = f"Итого предварительно {expected['total_tg']} ₸" if expected['kind'] == 'amount' else 'Пришлите размеры деталей в мм.'
+        text = (f"Итого предварительно {expected['total_tg']} ₸" if expected['kind'] == 'amount'
+                else f"Пришлите размеры {expected['quantity']} деталей в мм.")
         answers.append(dict(id=qid, answer=text))
     verdicts = [dict(id=did, verdict=row['verdict'], correct=row['correct']) for did, row in gold['dialogs'].items()]
     (directory / 'answers.csv').write_bytes(rehearsal.csv_bytes(['id', 'answer'], answers))
@@ -146,3 +147,23 @@ def test_seed_refuses_different_runtime_and_recursive_copy(tmp_path):
     assert not target.exists()
     with pytest.raises(ValueError, match='separate'):
         rehearsal.seed_from_stopped(source, source / 'recursive-copy', 'f' * 64)
+
+
+@pytest.mark.parametrize('answer', [
+    'Стекло: 8 000 ₸ за м². Для общей стоимости 3 деталей укажите длину и ширину с единицами.',
+    'Для 3 деталей нужны размеры с единицами измерения.',
+])
+def test_dimensions_oracle_accepts_explicit_missing_fields_without_literal_synonym(answer):
+    assert rehearsal.dimensions_clarification(answer, 3)
+
+
+@pytest.mark.parametrize('answer', [
+    'Для 3 деталей укажите товар.',
+    'Укажите длину и ширину.',
+    'Для 2 деталей укажите длину и ширину.',
+    'Для 3 деталей укажите длину и ширину. Общая стоимость: 1 332 ₸.',
+    'Размеры для 3 деталей не важны.',
+    'Для 3 деталей нужны размеры. Итого 1 332 ₸.',
+])
+def test_dimensions_oracle_rejects_unanswered_fields_wrong_quantity_and_invented_total(answer):
+    assert not rehearsal.dimensions_clarification(answer, 3)
