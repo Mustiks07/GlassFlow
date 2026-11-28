@@ -19,6 +19,7 @@ export const flowLabel = (state?: string) => ({ draft: 'Черновик', needs
   ready: 'Проверено', confirmed: 'Подтверждено', reserved: 'В резерве', checked: 'Склад проверен',
   handed_over: 'Передано в работу', completed: 'Расход подтвержден', stale: 'Нужна перепроверка',
   cancelled: 'Отменено', open: 'Открыт', missing: 'Нет расчета', unchecked: 'Не проверен',
+  partial: 'Подтверждена часть операций', proposed: 'Предложено', needs_human: 'Нужно решение ответственного',
 } as Record<string, string>)[state ?? ''] ?? 'Состояние не определено';
 
 export function ActualUse({ dataset, subject, kind, onDone }: {

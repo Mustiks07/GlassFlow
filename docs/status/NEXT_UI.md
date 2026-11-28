@@ -51,3 +51,19 @@ D5: readonly typed quality-certificate с независимо проверен�
 Новая отдельная редакция `docs/presentation/NEXT_STAGE_DEFENCE_RU.md`:3мин текст,30с схема показа, четыре ответа/FAQ, честные gates чисел/live/human и pilot week1. Реальная репетиция ещё NOT RUN; прежняя презентация/PDF не изменены. Реальный каталог KSM и подтверждённый спрос покупателей не появились от synthetic UIтестов.
 
 Следующий шаг: дождаться зарегистрированного D1 worker + D2 repair API; подключить сохраняемые альтернативы/восстановление, затем D3 program/progress после SHA C2. Повторить полный frontend/реальный браузер на общей финальной сборке; замеры/новый человек остаются внешними проверками.
+
+## Checkpoint: D1/D2 и полный конкурсный UI
+
+Объединены root `5c4afe88` (конфликты generated contracts разрешены регенерацией, merge7e6948d), затем `a6a1d69` с C3wave2/D3 API. Пишущие доменные сервисы не дублируются в UI.
+
+D1: реальные durable jobs и typed сохранённые сценарии, пять стратегий, точное преобразование м²→мм² для явной уступки, выбор исходных кусков/известных заказов, устойчивый профиль только из сохранённого подтверждённого диапазона RecoveryEvent. Общая таблица полных допустимых планов/дельт/NEW/материальной оценки; неизвестная продажная ценность не выдумана. Preview ничего не резервирует; применение требует явного checkbox и актуальных remnant versions. Сценарий корзины в глобальной панели readonly, чтобы selected_selection не выдавался за совершённый резерв.
+
+D2: наблюдения measurement/defect/unavailable/recheck, подтверждённый диапазон без «вероятности брака», воздействия и immutable history, hold без снятия чужого резерва. Настоящий repair worker → GETevent sync → полный выбор альтернативы → explicit confirm. После reload событие и применённый выбор открываются из списка, без typed UUID. Новые job stages/status имеют русские подписи; неизвестные коды остаются в support details.
+
+Найден и устранён ранее непокрытый реальный UI-стык: RunsPage посылал все5модулей+budget без buyer_registry_version, хотя backend корректно требовал закреплённый реестр. Теперь выбор verified-версии явный, source/contest разрешены, workspace блокируется с пояснением. Расширенный600с режим сохранён по умолчанию; отдельный quick5с режим подписан быстрой проверкой, не новым полным benchmark. Для README добавлена кнопка PublicRunFacts, человеческие метрики/профиль и copy/download полного серверного блока вместе с markers; основной поток не содержит JSON/UUID.
+
+`pnpm build` PASS; `pnpm test`31PASS/8files12,67с. Настоящий браузер18184, source runtime после a6a1d69: D1 PASS24,7с; D2 PASS21,2с; полный UIrun PASS19,1с (targetкоманда21,1с). Последний включает: pinnedv3 через кнопку → все5модулей → Run.status=completed → Export.status=ready → пять настоящих browser downloads → SHA каждого равен manifest → public-facts → настоящий clipboard → downloaded UTF-8 текст. Windows clipboard LF→CRLF нормализуется точно как backend check_summary; прочие символы и markers сравниваются строго. Первый тест ошибочно ждал Run.status=ready (это статус экспорта), исправлен на настоящий completed. Число уникальных новых real scenarios теперь10, а не сумма повторных прогонов.
+
+Скриншоты добавлены `decision-variants.png`, `recovery-resumed.png`, `readme-facts.png`. Реальные CSV/README snippet в локальной `.results/next-stage/ui-full-run`/`README-verified-facts.txt`. Это quick smoke, не замена600с финальному сравнению и не официальные closed данные.
+
+Следующий шаг: подключить D3 profile/replay/partial progress/subject history/U06 atomic outputs, сохраняя resume без ручного ref и запрет правки уже начатого исполнения. Сначала ModelProposal helper C3 и D4 compare/choose UI; никаких live accepted заявлений.

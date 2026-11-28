@@ -20,6 +20,8 @@ import { LabelLookup } from './LabelLookup';
 import { SaleReadinessPanel } from './SaleReadinessPanel';
 import { PhysicalOutputsPanel } from './PhysicalOutputsPanel';
 import { PlanQualityPanel } from './PlanQualityPanel';
+import { RecoveryPanel } from './RecoveryPanel';
+import { DecisionScenariosPanel } from './DecisionScenariosPanel';
 import { draftChanged, draftKey, effectivePlacements, useCuttingStore } from './draftStore';
 import { PLAN_STATUS_LABEL, REMNANT_STATUS_LABEL, SEARCH_STATUS_LABEL, parseLocation, reasonLabel } from './labels';
 
@@ -116,6 +118,8 @@ function Cutting({ dataset }: { dataset: Dataset }) {
         <ComparePanel dataset={dataset} basePlanId={planId} candidatePlanId={compareWith} onAdopt={() => setActivePlan(dataset.dataset_id, compareWith)} onClose={() => setCompareWith(null)} />
       )}
 
+      {isMutable(dataset) && plan.data && remnants.data && parts.data && <DecisionScenariosPanel dataset={dataset} plan={plan.data} remnants={remnants.data} parts={parts.data} />}
+
       <div className="cutting-grid">
         <div className="stack">
           <div className="segmented" role="tablist" aria-label="Таблицы раскроя">
@@ -143,6 +147,7 @@ function Cutting({ dataset }: { dataset: Dataset }) {
           )}
         </div>
       </div>
+      {isMutable(dataset) && remnants.data && <RecoveryPanel dataset={dataset} remnants={remnants.data} materials={materialMap} planId={planId ?? undefined} />}
       {isMutable(dataset) && remnants.data && <PhysicalOutputsPanel dataset={dataset} remnants={remnants.data} materials={materialMap} />}
       {materials.data && <AddRemnantDialog dataset={dataset} materials={materials.data} open={addOpen} onOpenChange={setAddOpen} />}
     </div>

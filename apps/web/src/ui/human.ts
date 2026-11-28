@@ -30,6 +30,7 @@ export function humanText(text: string | null | undefined, fallback = 'Треб�
 }
 
 export function stageLabel(stage?: string): string {
+  if (stage?.startsWith('scenario_')) return `Сравнение вариантов: ${stageLabel(stage.slice('scenario_'.length)).toLocaleLowerCase('ru-RU')}`;
   const labels: Record<string, string> = {
     queued: 'В очереди', running: 'Выполняется', starting: 'Подготовка', completed: 'Готово',
     failed: 'Не завершено из-за ошибки', cancelled: 'Остановлено', interrupted: 'Прервано перезапуском',
@@ -37,6 +38,9 @@ export function stageLabel(stage?: string): string {
     solving: 'Поиск раскроя', greedy: 'Первый допустимый раскрой', improving: 'Улучшение раскроя',
     baseline: 'Первый полный комплект', cards: 'Подготовка карточек', quality: 'Проверка диалогов',
     assistant: 'Ответы на вопросы', crm: 'Отбор заявок', budget_expired: 'Время прогона истекло',
+    'cutting.scenarios': 'Расчёт полных вариантов', scenarios: 'Сравнение полных вариантов',
+    recovery: 'Восстановление после изменений', recovery_scenarios: 'Поиск вариантов восстановления',
+    partial: 'Подтверждена часть операций', production: 'Проверка производственной программы',
   };
   return labels[stage ?? ''] ?? humanText(stage, 'Выполнение задания');
 }
