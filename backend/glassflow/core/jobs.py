@@ -23,6 +23,7 @@ class Handler:
     timeout_seconds: float = 3660
     memory_limit_mb: int = 2048
     checkpoint_validate: object = None
+    persist_incumbents: bool = False
 
 
 class Cancelled(Exception):
@@ -346,16 +347,28 @@ class Coordinator:
                                 value["total"],
                             )
                         elif kind == "incumbent":
-                            row.last_valid_result = value
-                            digest = canonical_hash(value)
-                            if row.input.get("last_incumbent_digest") != digest:
-                                row.input = {**row.input, "last_incumbent_digest": digest}
-                                metrics = {k: v for k, v in value.get("metrics", {}).items()
-                                           if v is None or isinstance(v, (str, int, float, bool))}
-                                audit(session, row.dataset_id, "job.valid_incumbent", row.id, "coordinator",
-                                    result_digest=digest, metrics=metrics,
-                                    elapsed_seconds=time.monotonic() - active["started_monotonic"],
-                                    elapsed_basis="coordinator_monotonic_since_dispatch")
+                            if not row.cancel_requested:
+                                hook = self.result_hooks.get(row.kind)
+                                if active["handler"].persist_incumbents:
+                                    try:
+                                        if hook is None:
+                                            raise ValueError("No incumbent persistence hook")
+                                        with session.begin_nested():
+                                            hook(session, row.dataset_id, value)
+                                    except Exception:
+                                        row.state, row.stage, row.error_code = "failed", "persist", "INCUMBENT_PERSIST_FAILED"
+                                        row.stopped, row.finished_at, ended = True, now(), True
+                                if not ended:
+                                    row.last_valid_result = value
+                                    digest = canonical_hash(value)
+                                    if row.input.get("last_incumbent_digest") != digest:
+                                        row.input = {**row.input, "last_incumbent_digest": digest}
+                                        metrics = {k: v for k, v in value.get("metrics", {}).items()
+                                                   if v is None or isinstance(v, (str, int, float, bool))}
+                                        audit(session, row.dataset_id, "job.valid_incumbent", row.id, "coordinator",
+                                            result_digest=digest, metrics=metrics,
+                                            elapsed_seconds=time.monotonic() - active["started_monotonic"],
+                                            elapsed_basis="coordinator_monotonic_since_dispatch")
                         elif kind == "result":
                             if getattr(active["handler"].function, "requires_complete_checkpoints", False):
                                 if not self.complete_rows_match(session, row, active["snapshot"], value):
@@ -374,6 +387,8 @@ class Coordinator:
                                     )
                                     row.stopped, row.finished_at, ended = True, now(), True
                             if not ended:
+                                if row.cancel_requested and active["handler"].persist_incumbents:
+                                    value = row.last_valid_result
                                 if row.input.get("phase") == "improvement":
                                     base = row.input.get("baseline_metrics", {})
                                     current = value.get("metrics", {})
