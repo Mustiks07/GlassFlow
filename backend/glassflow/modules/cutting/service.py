@@ -1146,6 +1146,10 @@ class CuttingService:
         if active is not None:
             for res in self.session.scalars(select(CutReservation).where(CutReservation.plan_row_id == active.id,
                                                                          CutReservation.status == "active")):
+                if res.owner_context != request.owner_context:
+                    raise CuttingError(409, "COMMITMENT_OWNER_CHANGED",
+                        "Перенос действующего резерва требует его исходного владельца.",
+                        conflict_objects=[res.id])
                 physical = self.session.get(CutRemnant, res.remnant_row_id)
                 if any(p.data.get("completed_operations", {}).get(physical.remnant_id, 0) > 0
                        for p in self._production_progress(physical)):

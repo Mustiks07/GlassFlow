@@ -257,3 +257,8 @@ def test_quality_certificate_requires_own_committed_reservation(app_client):
     assert report(owner)["certified_area_optimal"]
     foreign = report(other)
     assert foreign["feasible_area_mm2"] is None and not foreign["certified_area_optimal"]
+    attempted = commit(client, dataset, other, owner="order-B")
+    assert attempted.status_code == 409 and attempted.json()["code"] == "COMMITMENT_OWNER_CHANGED"
+    assert report(owner)["certified_area_optimal"]
+    assert commit(client, dataset, other, owner="order-A").status_code == 200
+    assert report(other)["certified_area_optimal"]
