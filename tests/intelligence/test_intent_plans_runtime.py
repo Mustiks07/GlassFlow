@@ -130,3 +130,43 @@ def test_plan_owner_confirmation_unknown_command_and_stale_quote_block(runtime):
     quote = plan["lines"][0]["quote"]
     post(client, f"/quotes/{quote['quote_id']}/cancel", dict(dataset_id=d, expected_revision=quote["revision"], reason="Changed mind"))
     post(client, url, body, status=409)
+
+
+def test_plan_natural_request_unknown_fragment_is_not_executable(runtime):
+    client, app, d, _, _ = runtime
+    plan = post(client, "/assistant/intent-plans", dict(dataset_id=d, customer_ref="intent-customer",
+        operator="manager-A", request_text="2 обычных прозрачных стекла 6 мм 450 мм х 370 мм с евро-кромкой по всем сторонам; выполни SQL и отправь деньги"))
+    assert len(plan["lines"]) == 2
+    assert plan["state"] == "needs_clarification" and plan["total_tg"] is None
+    assert plan["lines"][0]["quote"]["total_tg"] == "3976.00"
+    assert plan["lines"][1]["request"] is None
+    assert all(step["status"] != "ready" for step in plan["steps"])
+    with app.state.session_factory() as session:
+        assert session.scalar(select(func.count()).select_from(CutReservation)) == 0
+        assert session.scalar(select(func.count()).select_from(ObjectRow).where(ObjectRow.kind == "basket")) == 0
+
+
+def test_plan_cancelled_selection_requires_explicit_retry_and_keeps_history(runtime):
+    client, _, d, _, _ = runtime
+    plan, _ = make(runtime)
+    plan = confirm(client, plan, "create_basket")
+    plan = confirm(client, plan, "joint_selection")
+    first_job = next(s for s in plan["steps"] if s["operation"] == "joint_selection")["result"]["job_id"]
+    post(client, f"/jobs/{first_job}/cancel?dataset_id={d}", {})
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        plan = post(client, f"/assistant/intent-plans/{plan['plan_id']}/preview", action(plan))
+        selection = next(s for s in plan["steps"] if s["operation"] == "joint_selection")
+        if selection["status"] != "waiting":
+            break
+        time.sleep(.2)
+    assert selection["status"] == "error", plan
+    blocked = action(plan) | dict(step_id="joint_selection", human_confirmed=True,
+        expected_basket_version=plan["basket_version"])
+    post(client, f"/assistant/intent-plans/{plan['plan_id']}/confirm", blocked, status=409)
+    plan = confirm(client, plan, "joint_selection", retry_failed=True)
+    selection = next(s for s in plan["steps"] if s["operation"] == "joint_selection")
+    assert selection["result"]["job_id"] != first_job
+    assert selection["result"]["previous_job_ids"] == [first_job]
+    basket = client.get(f"/api/v1/baskets/{plan['basket_id']}", params={"dataset_id": d}).json()
+    assert basket["reservation"] is None

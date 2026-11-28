@@ -385,6 +385,7 @@ class IntentStepConfirm(IntentPlanAction):
     human_confirmed: bool = Field(strict=True)
     expected_basket_version: int | None = Field(default=None, ge=0, strict=True)
     note: str = Field(default="", max_length=2000)
+    retry_failed: bool = Field(default=False, strict=True)
 
 
 class IntentPlan(IntentPlanCreate):
