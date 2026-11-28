@@ -76,7 +76,7 @@ def domain_services():
             "cards": Handler(cards_job),
             "basket.parse": Handler(parse_basket, lane="network"),
             "basket.selection": Handler(solve_selection, validate=validate_selection),
-            "cutting.scenarios": Handler(solve_scenarios, validate=validate_scenarios),
+            "cutting.scenarios": Handler(solve_scenarios, validate=validate_scenarios, persist_incumbents=True),
         },
         result_hooks={
             "cutting": store_cutting,

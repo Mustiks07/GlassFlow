@@ -5,6 +5,7 @@ from glassflow.contracts.recovery import (
     RecoveryConfirm,
     RecoveryEvent,
     RecoveryEventCreate,
+    RecoveryInspectionConfirm,
     RecoveryRepair,
     RecoveryResolveHold,
 )
@@ -43,6 +44,15 @@ def resolve(event_id: str, body: RecoveryResolveHold, request: Request, idempote
         return idempotent(session, body.dataset_id, f"recovery.resolve-hold:{event_id}", idempotency_key,
             body.model_dump(mode="json"), lambda: recovery.resolve_hold(session, event_id, body,
                 request.app.state.services, request.state.correlation_id))
+
+
+@router.post("/{event_id}/inspect-retract", response_model=RecoveryEvent)
+def inspect_retract(event_id: str, body: RecoveryInspectionConfirm, request: Request,
+                    idempotency_key: str | None = Header(None)):
+    with write_transaction(request.app.state.session_factory) as session:
+        return idempotent(session, body.dataset_id, f"recovery.inspect-retract:{event_id}", idempotency_key,
+            body.model_dump(mode="json"), lambda: recovery.inspect_and_retract(session, event_id, body,
+                request.state.correlation_id))
 
 
 @router.post("/{event_id}/solve", response_model=RecoveryEvent)
