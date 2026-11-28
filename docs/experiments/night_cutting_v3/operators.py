@@ -10,6 +10,7 @@ from ortools.sat.python import cp_model
 from glassflow.contracts.cutting import Placement
 from glassflow.modules.cutting.domain import GAP_MM, NEW, TRIM_MM, ordinary_fits, oriented_size
 from glassflow.modules.cutting.eligibility import pair_reason
+from glassflow.modules.cutting.engine import input_hash
 from glassflow.modules.cutting.geometry import tempered_orientation_ok
 from glassflow.modules.cutting.proofs import normalised
 from glassflow.modules.cutting.scenarios import canonical_candidate
@@ -20,6 +21,9 @@ OK = (cp_model.OPTIMAL, cp_model.FEASIBLE)
 class Study:
     def __init__(self, data, baseline):
         self.data = data
+        self.input_hash = input_hash(data)
+        if not self.same_origin(baseline):
+            raise ValueError("Experimental baseline does not belong to the captured input and quota")
         self.snap = normalised(data)
         self.best = canonical_candidate(data, baseline)
         if self.best is None:
@@ -40,7 +44,14 @@ class Study:
         self.started = time.monotonic()
         self.observe(self.best, "baseline")
 
+    def same_origin(self, plan):
+        return (plan.evidence.get("input_sha256") == self.input_hash and plan.config is not None
+                and plan.config.minimum_free_remnants == self.data.config.minimum_free_remnants)
+
     def observe(self, plan, stage):
+        if not self.same_origin(plan):
+            self.stats["foreign_donors"] += 1
+            return False
         checked = canonical_candidate(self.data, plan)
         if checked is None:
             self.stats["invalid_candidates"] += 1
