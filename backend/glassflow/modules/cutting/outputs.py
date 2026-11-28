@@ -28,6 +28,8 @@ def confirmed_rectangles(service, parent, execution_ref, execution_version):
 
     if not service._child_verified(parent):
         raise CuttingError(409, "CHILD_LINEAGE_UNVERIFIED", "Происхождение исходного материала требует проверки.")
+    if service._has_recovery_hold(parent):
+        raise CuttingError(409, "RECOVERY_HOLD", "Подтверждение выходов требует разрешения события изменения материала.")
     session = service.session
     execution = session.get(ObjectRow, (parent.dataset_id, "cut_execution", execution_ref))
     usage = session.scalar(select(MaterialUseRow).where(
