@@ -436,6 +436,10 @@ class CuttingService:
     def update_remnant(self, remnant_id: str, request: RemnantUpdate) -> Remnant:
         self._require_mutable(request.dataset_id)
         row = self._remnant_row(request.dataset_id, remnant_id)
+        if row.status == "reserved" and self._production_progress(row):
+            raise CuttingError(409, "PHYSICAL_EXECUTION_STARTED",
+                "После начала резов карточка исходного остатка привязана к исполнению. Завершите программу резов.",
+                conflict_objects=[remnant_id])
         values: dict = {}
         if request.location_raw is not None:
             values["location_raw"] = request.location_raw
