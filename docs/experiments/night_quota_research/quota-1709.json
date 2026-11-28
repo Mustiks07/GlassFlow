@@ -1,0 +1,813 @@
+{
+  "geometry_sha256": "e8e1d49efd1b17e7a6cbc5147d06232c39c0ab8afcfa8417baaaff7bbad8d4b2",
+  "family": "quota",
+  "geometry_seed": 1709,
+  "solver_seed": 17,
+  "permutation_seed": 8811,
+  "minimum_free": 4,
+  "original_count": 7,
+  "parts": 18,
+  "core": 0,
+  "baseline_warm_seconds": 0.006963100051507354,
+  "projection_and_refit_warm_seconds": 0.002665399922989309,
+  "validator_sha256": "0d2760772d128ce0724f0a7090eff474667fc5e376a1fc753f03ddb8b73dac4a",
+  "baseline": {
+    "area_mm2": 0,
+    "orders": 0,
+    "free_originals": [
+      "R-60695",
+      "R-82095",
+      "R-49015",
+      "R-26642",
+      "R-21419",
+      "R-88630",
+      "R-43048"
+    ],
+    "missing": 0,
+    "invalid": 0,
+    "official_geometry_errors": 0,
+    "rows": [
+      {
+        "part_id": "P-89631",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-72325",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-24809",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-56626",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-37037",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-64900",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-15993",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-34859",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-44715",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-76610",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-52841",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-30520",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-68880",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-82411",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-53010",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-71942",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-18478",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-43043",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      }
+    ]
+  },
+  "raw_only_quota_relaxed": {
+    "area_mm2": 13178,
+    "orders": 0,
+    "free_originals": [],
+    "missing": 0,
+    "invalid": 0,
+    "official_geometry_errors": 0,
+    "rows": [
+      {
+        "part_id": "P-89631",
+        "remnant_id": "R-88630",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-72325",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-24809",
+        "remnant_id": "R-43048",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-56626",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-37037",
+        "remnant_id": "R-60695",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-64900",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-15993",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-34859",
+        "remnant_id": "R-21419",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-44715",
+        "remnant_id": "R-43048",
+        "x_mm": 42,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-76610",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-52841",
+        "remnant_id": "R-60695",
+        "x_mm": 5,
+        "y_mm": 32,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-30520",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-68880",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-82411",
+        "remnant_id": "R-82095",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-53010",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-71942",
+        "remnant_id": "R-67960",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-18478",
+        "remnant_id": "R-26642",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-43043",
+        "remnant_id": "R-49015",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      }
+    ]
+  },
+  "released": [
+    "R-21419",
+    "R-88630",
+    "R-82095",
+    "R-49015"
+  ],
+  "projection": {
+    "area_mm2": 8044,
+    "orders": 0,
+    "free_originals": [
+      "R-82095",
+      "R-49015",
+      "R-21419",
+      "R-88630"
+    ],
+    "missing": 0,
+    "invalid": 0,
+    "official_geometry_errors": 0,
+    "rows": [
+      {
+        "part_id": "P-89631",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-72325",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-24809",
+        "remnant_id": "R-43048",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-56626",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-37037",
+        "remnant_id": "R-60695",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-64900",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-15993",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-34859",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-44715",
+        "remnant_id": "R-43048",
+        "x_mm": 42,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-76610",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-52841",
+        "remnant_id": "R-60695",
+        "x_mm": 5,
+        "y_mm": 32,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-30520",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-68880",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-82411",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-53010",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-71942",
+        "remnant_id": "R-67960",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-18478",
+        "remnant_id": "R-26642",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-43043",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      }
+    ]
+  },
+  "refit": {
+    "area_mm2": 8044,
+    "orders": 0,
+    "free_originals": [
+      "R-82095",
+      "R-49015",
+      "R-21419",
+      "R-88630"
+    ],
+    "missing": 0,
+    "invalid": 0,
+    "official_geometry_errors": 0,
+    "rows": [
+      {
+        "part_id": "P-89631",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-72325",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-24809",
+        "remnant_id": "R-43048",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-56626",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-37037",
+        "remnant_id": "R-60695",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-64900",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-15993",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-34859",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-44715",
+        "remnant_id": "R-43048",
+        "x_mm": 42,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-76610",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-52841",
+        "remnant_id": "R-60695",
+        "x_mm": 5,
+        "y_mm": 32,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-30520",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-68880",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-82411",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-53010",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-71942",
+        "remnant_id": "R-67960",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-18478",
+        "remnant_id": "R-26642",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-43043",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      }
+    ]
+  },
+  "selected": {
+    "area_mm2": 8044,
+    "orders": 0,
+    "free_originals": [
+      "R-82095",
+      "R-49015",
+      "R-21419",
+      "R-88630"
+    ],
+    "missing": 0,
+    "invalid": 0,
+    "official_geometry_errors": 0,
+    "rows": [
+      {
+        "part_id": "P-89631",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-72325",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-24809",
+        "remnant_id": "R-43048",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-56626",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-37037",
+        "remnant_id": "R-60695",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-64900",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-15993",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-34859",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-44715",
+        "remnant_id": "R-43048",
+        "x_mm": 42,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-76610",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-52841",
+        "remnant_id": "R-60695",
+        "x_mm": 5,
+        "y_mm": 32,
+        "rot": 0,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-30520",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-68880",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-82411",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-53010",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-71942",
+        "remnant_id": "R-67960",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-18478",
+        "remnant_id": "R-26642",
+        "x_mm": 5,
+        "y_mm": 5,
+        "rot": 1,
+        "lock_kind": "none"
+      },
+      {
+        "part_id": "P-43043",
+        "remnant_id": "NEW",
+        "x_mm": null,
+        "y_mm": null,
+        "rot": null,
+        "lock_kind": "none"
+      }
+    ]
+  }
+}
