@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 
 from ..providers.base import ChatMessage, ProviderError, ProviderRequest, ToolSpec
@@ -36,6 +37,15 @@ class LlmOutcome:
     error: ProviderError | None = None
     fallback_used: bool = False
     model_attempts: list[dict] = field(default_factory=list)
+    repair_requested: bool = False
+    repair_accepted: bool = False
+
+    @property
+    def verifier_reject_count(self) -> int:
+        rejected = sum(step.error_code in {"REPAIR_REQUIRED", "INVALID_REPAIR"} for step in self.executions)
+        if self.status == "verifier_rejected" and (not rejected or self.repair_accepted):
+            rejected += 1
+        return rejected
 
 
 def tool_specs(names: list[str] | None = None) -> list[ToolSpec]:
@@ -53,6 +63,27 @@ def build_user_message(text: str, context: dict[str, str]) -> str:
 def missing_identity_references(ctx, answer):
     return [reference for reference in ctx.required_identity_references if reference not in answer
             and ctx.facts.commercial_claims[reference[2:-2]] not in answer]
+
+
+def repairable_rate_handoff(ctx, context, args):
+    if (not ctx.quote_missing_material_rate or ctx.last_quote is None or ctx.last_quote.total is not None
+            or not args.get("needs_manager") or args.get("clarification")
+            or ctx.last_quote.confirmed_parameters.get("catalog_product_id") != context.get("product_id")):
+        return False
+    confirmed = ctx.last_quote.confirmed_parameters
+    if (any(confirmed.get(key) != context.get(key) for key in ("length_mm", "width_mm", "quantity"))
+            or context.get("processing", "none") != "none"):
+        return False
+    if context.get("price_basis", "auto") != "auto" and context["price_basis"] != confirmed.get("price_basis"):
+        return False
+    answer = args["answer_ru"]
+    # A rate refusal can mention physical dimensions. A literal price or other number cannot
+    # enter this repair path, even if the value happens to equal a catalog dimension.
+    without_dimensions = re.sub(r"\b\d+(?:\s*[×xх]\s*\d+)?\s*(?:мм|см)\b", "", answer, flags=re.I)
+    if re.search(r"\d|₸|тенге|\b(?:тг|kzt)\b", without_dimensions, re.I):
+        return False
+    verified = verify_answer(answer, ctx.facts, ctx.user_text, remnant_checked=ctx.remnant_checked)
+    return verified.unsupported == ["claim:unbound_commercial"]
 
 
 async def run_llm_turn(
@@ -80,7 +111,7 @@ async def run_llm_turn(
         request = ProviderRequest(
             system=SYSTEM_PROMPT,
             messages=messages,
-            tools=specs,
+            tools=tool_specs(["submit_answer"]) if outcome.repair_requested else specs,
             max_output_tokens=client.profile.max_output_tokens,
             purpose="assistant_turn" if iteration == 0 else "assistant_tool_followup",
         )
@@ -98,6 +129,22 @@ async def run_llm_turn(
         messages.append(
             ChatMessage(role="assistant", text=response.text, tool_calls=response.tool_calls, provider_state=response.provider_state)
         )
+        if outcome.repair_requested:
+            # Frozen quote and one final submit only. Never allow a second search, different
+            # calculation or unchecked free text to replace the original source-bound facts.
+            calls = response.tool_calls
+            if len(calls) == 1 and calls[0].name == "submit_answer":
+                step = execute_tool(ctx, "submit_answer", calls[0].arguments or calls[0].arguments_json, ["submit_answer"])
+            else:
+                step = ToolExecution("submit_answer", "rejected", {}, {})
+            outcome.executions.append(step)
+            if (step.status != "ok" or step.arguments.get("answer_ru", "").strip() != "[[quote]]"
+                    or not step.arguments.get("needs_manager") or step.arguments.get("clarification")):
+                step.status, step.error_code = "rejected", "INVALID_REPAIR"
+                return outcome
+            outcome.status, outcome.answer, outcome.needs_manager = "final", "[[quote]]", True
+            outcome.repair_accepted = True
+            break
         if not response.tool_calls:
             if response.text and response.text.strip():
                 if ctx.last_quote is None and missing_identity_references(ctx, response.text):
@@ -136,6 +183,17 @@ async def run_llm_turn(
             if (ctx.required_quote and ctx.last_quote is None and verify_answer(
                     final_args["answer_ru"], ctx.facts, text, remnant_checked=ctx.remnant_checked).status == "supported"):
                 messages.append(ChatMessage(role="user", text="Предложение не завершено: для этой заявки нужен calculate_quote по подтверждённым параметрам контекста. Затем submit_answer с [[quote]], без повторного запроса известных размеров и количества."))
+                continue
+            if iteration + 1 < max_iterations and repairable_rate_handoff(ctx, context, final_args):
+                step = next(t for t in reversed(outcome.executions) if t.name == "submit_answer" and t.status == "ok")
+                step.status, step.error_code = "rejected", "REPAIR_REQUIRED"
+                outcome.status, outcome.answer = "verifier_rejected", final_args["answer_ru"].strip()
+                outcome.verification = VerificationResult("unsupported", ["claim:unbound_commercial"])
+                outcome.repair_requested = True
+                messages.append(ChatMessage(role="user", text=(
+                    "Проверка отклонила черновик. Для подтверждённой позиции в этой базе отсутствует ставка. "
+                    "Передай задачу менеджеру одним submit_answer: answer_ru ровно [[quote]], "
+                    "needs_manager=true, clarification=null. Повторный расчёт не требуется.")))
                 continue
             outcome.status = "final"
             outcome.answer = final_args["answer_ru"].strip()

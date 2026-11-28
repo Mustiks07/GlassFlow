@@ -356,6 +356,7 @@ def main():
                         "tool_calls",
                         "verifier_status",
                         "verifier_reject_count",
+                        "verifier_repair_count",
                         "selected_provider",
                         "selected_model_id",
                         "quote",

@@ -847,7 +847,8 @@ class IntelligenceService:
             model_call_count=len(result.model_attempts),
             selected_provider=self.runtime.profile.primary.provider if self.runtime and self.runtime.profile.primary else None,
             selected_model_id=self.runtime.profile.primary.model_id if self.runtime and self.runtime.profile.primary else None,
-            verifier_reject_count=int(bool(result.llm and result.llm.status == "verifier_rejected")),
+            verifier_reject_count=result.llm.verifier_reject_count if result.llm else 0,
+            verifier_repair_count=int(bool(result.llm and result.llm.repair_accepted and result.answer_path == "llm_tools")),
         )
         from .clarifications import options
         reply.clarification_options = options(catalog.kb, local, turn.text, conversation_id, turn_index)

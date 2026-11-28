@@ -123,6 +123,7 @@ class ToolContext:
     remnant_checked: bool = False
     products_seen: set[str] = field(default_factory=set)
     last_quote: Any = None
+    quote_missing_material_rate: bool = False
     required_quote: bool = False
     unpriced_services: tuple[str, ...] = ()
     catalog_identities: dict[str, Any] = field(default_factory=dict)
@@ -258,8 +259,19 @@ def _quote(ctx: ToolContext, args: CalculateQuoteArgs) -> dict[str, Any]:
     total = f"итого {money_str(result.total)} ₸" if result.total is not None else "общий итог неизвестен"
     if result.unpriced_services:
         total += "; стоимость услуг уточнит менеджер: " + ", ".join(result.unpriced_services)
-    ctx.facts.claim(f"{product.name}, {dimensions}количество {quantity if quantity is not None else 'не уточнено'}: "
-                    f"{details}; {total}; предварительно, условия подтверждает менеджер.", "quote")
+    claim = (f"{product.name}, {dimensions}количество {quantity if quantity is not None else 'не уточнено'}: "
+             f"{details}; {total}; предварительно, условия подтверждает менеджер.")
+    basis = result.confirmed_parameters.get("price_basis")
+    rate = product.price(basis) if basis in {"per_m2", "per_sheet"} else None
+    ctx.quote_missing_material_rate = (basis in {"per_m2", "per_sheet"} and (not rate or rate.amount is None)
+                                      and result.total is None and not result.lines and not result.unpriced_services
+                                      and args.processing == "none")
+    if ctx.quote_missing_material_rate:
+        unit = "за квадратный метр" if basis == "per_m2" else "за целый лист"
+        detail = f", {args.length_mm}×{args.width_mm} мм" if args.length_mm else ""
+        count = f", {quantity} шт." if quantity is not None else ""
+        claim = f"Для «{product.name}»{detail}{count} цена {unit} в текущей базе не указана. Стоимость уточнит менеджер."
+    ctx.facts.claim(claim, "quote")
     return {
         "catalog_product_id": product.product_id,
         "product_name": product.name,

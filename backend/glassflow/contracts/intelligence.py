@@ -341,6 +341,7 @@ class AssistantReply(DTO):
     selected_provider: str | None = None
     selected_model_id: str | None = None
     verifier_reject_count: int = 0
+    verifier_repair_count: int = 0
 
 
 class ConversationTurnView(DTO):
