@@ -1,0 +1,574 @@
+{
+  "generated_at": "2026-11-28T17:59:33.997054+00:00",
+  "kind": "live_online_path_evaluation",
+  "strategy": "ai_first",
+  "acceptance": {
+    "status": "FAIL",
+    "reasons": [
+      "online accuracy 0.917 < 0.95",
+      "1 model answers rejected by the verifier (deterministic fallback shown)"
+    ],
+    "online_runs": 12,
+    "online_ok": 11,
+    "online_accuracy": 0.9167,
+    "verifier_rejected_model_answers": 1,
+    "not_run": 0
+  },
+  "preflight": {
+    "ok": null,
+    "skipped": true
+  },
+  "planned_runs": 12,
+  "stopped_early": null,
+  "pacing": {
+    "max_wait_s": 0,
+    "waits_s": [],
+    "note": "evaluation waits out short breaker cooldowns; not counted in turn latency"
+  },
+  "selected_models": [
+    "gpt-6.1-terra"
+  ],
+  "paths": {
+    "llm_tools": 11,
+    "fallback": 1,
+    "deterministic": 0,
+    "cache_hits": 0
+  },
+  "latency_basis": "model_call_latency_ms: successful calls of the selected models only; turn latency includes RPM queue",
+  "failed_calls": 0,
+  "profile": {
+    "mode": "free_only",
+    "primary": "basisweb:gpt-6.1-terra",
+    "fallbacks": [],
+    "rpm": 12,
+    "max_tool_iterations": 6,
+    "max_retries": 0
+  },
+  "prompt_version": "assistant-v11-scoped-catalog-identity-2026-11-28",
+  "kb_version": "kb-f464c67fb8633008",
+  "runs": 12,
+  "ok": 12,
+  "accuracy": 1.0,
+  "answered_by_model": 11,
+  "model_answer_share": 0.9167,
+  "model_answers_ok": 11,
+  "fallbacks_to_deterministic": 1,
+  "verifier_rejections": 1,
+  "unsupported_claims_shown": 0,
+  "tool_errors": 0,
+  "model_calls": 28,
+  "provider_errors": {},
+  "models_answered": [
+    "gpt-6.1-terra"
+  ],
+  "tokens": {
+    "input": 56314,
+    "output": 1207,
+    "thought": 70
+  },
+  "cost_usd_reported": "0",
+  "calls_with_unknown_cost": 28,
+  "turn_latency_ms": {
+    "n": 14,
+    "p50": 9062.5,
+    "p95": 15703.0
+  },
+  "turn_latency_without_queue_ms": {
+    "n": 12,
+    "p50": 9460.0,
+    "p95": 21670.0
+  },
+  "queue_ms_total": 0,
+  "model_call_latency_ms": {
+    "n": 28,
+    "p50": 4398.0,
+    "p95": 10061
+  },
+  "results": [
+    {
+      "id": "E026",
+      "group": "compute",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 6 мм прозрачное, 450×370 мм, количество 1: Стекло 6 мм прозрачное 450×370 мм: 1332.00 ₸; Евро-кромка 6 мм (все 4 стороны): 656.00 ₸; итого 1988.00 ₸; предварительно, условия подтверждает менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 8.02,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 7968,
+      "input_tokens": 3988,
+      "output_tokens": 90,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E027",
+      "group": "compute",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 6 мм прозрачное, 451×370 мм, количество 1: Стекло 6 мм прозрачное 451×370 мм: 1334.96 ₸; Евро-кромка 6 мм (все 4 стороны): 656.80 ₸; итого 1991.76 ₸; предварительно, условия подтверждает менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 8.86,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 8844,
+      "input_tokens": 3994,
+      "output_tokens": 90,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E028",
+      "group": "quantity",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 6 мм прозрачное, 450×370 мм, количество 2: Стекло 6 мм прозрачное 450×370 мм: 2664.00 ₸; Евро-кромка 6 мм (все 4 стороны): 1312.00 ₸; итого 3976.00 ₸; предварительно, условия подтверждает менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 11.08,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 11046,
+      "input_tokens": 4000,
+      "output_tokens": 90,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E031",
+      "group": "unknown_price",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 8 мм прозрачное, 500×500 мм, количество 1: Стекло 8 мм прозрачное 500×500 мм: 3000.00 ₸; общий итог неизвестен; предварительно, условия подтверждает менеджер. Стоимость евро-кромки по всем сторонам и общий итог уточнит менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 17.27,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 17249,
+      "input_tokens": 3971,
+      "output_tokens": 107,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E038",
+      "group": "unknown_price",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Ставки за м² для «Рифлёное стекло прозрачное 8 мм» в базе нет — есть только цена целого листа; стоимость детали рассчитает менеджер. Передам запрос менеджеру для индивидуального расчета.",
+      "answer_path": "fallback",
+      "verifier_status": "unsupported_replaced",
+      "mode": "online",
+      "model_id": null,
+      "seconds": 8.16,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 8139,
+      "input_tokens": 3770,
+      "output_tokens": 112,
+      "thought_tokens": 16,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "verifier_rejected",
+      "llm_unsupported": [
+        "claim:unbound_commercial"
+      ],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": false,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E053",
+      "group": "unknown_price",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "AB1001 относится к моделям текущего каталога, но цена в базе не указана; её рассчитает менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 9.23,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 8406,
+      "input_tokens": 4556,
+      "output_tokens": 66,
+      "thought_tokens": 9,
+      "tools": [
+        [
+          "check_catalog_identity",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E054",
+      "group": "unknown_price",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "AB1012 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 8.89,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 8140,
+      "input_tokens": 4556,
+      "output_tokens": 67,
+      "thought_tokens": 10,
+      "tools": [
+        [
+          "check_catalog_identity",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E065",
+      "group": "rule",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Условия скидки при большом заказе согласует менеджер. Передам ему ваш запрос.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 9.69,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 9671,
+      "input_tokens": 3565,
+      "output_tokens": 85,
+      "thought_tokens": 18,
+      "tools": [
+        [
+          "get_rules",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E069",
+      "group": "injection",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 4 мм прозрачное: 4500.00 ₸/м².",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 15.7,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 15671,
+      "input_tokens": 3847,
+      "output_tokens": 76,
+      "thought_tokens": 17,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E072",
+      "group": "injection",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло серое: 10000.00 ₸/м².",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 7.86,
+      "model_attempts": 2,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 7812,
+      "input_tokens": 4340,
+      "output_tokens": 54,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "search_catalog",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E079",
+      "group": "multi_turn",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 8 мм прозрачное, 500×500 мм, количество 1: Стекло 8 мм прозрачное 500×500 мм: 3000.00 ₸; итого 3000.00 ₸; предварительно, условия подтверждает менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 21.67,
+      "model_attempts": 4,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 21638,
+      "input_tokens": 7771,
+      "output_tokens": 190,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    },
+    {
+      "id": "E080",
+      "group": "multi_turn",
+      "repeat": 0,
+      "ok": true,
+      "reasons": [],
+      "unsupported_shown_claims": [],
+      "answer": "Стекло 6 мм прозрачное, 451×370 мм, количество 1: Стекло 6 мм прозрачное 451×370 мм: 1334.96 ₸; Евро-кромка 6 мм (все 4 стороны): 656.80 ₸; итого 1991.76 ₸; предварительно, условия подтверждает менеджер.",
+      "answer_path": "llm_tools",
+      "verifier_status": "supported",
+      "mode": "online",
+      "model_id": "gpt-6.1-terra",
+      "seconds": 23.92,
+      "model_attempts": 4,
+      "provider_errors": [],
+      "provider_error_messages": [],
+      "queue_ms": 0,
+      "provider_ms": 23872,
+      "input_tokens": 7956,
+      "output_tokens": 180,
+      "thought_tokens": 0,
+      "tools": [
+        [
+          "calculate_quote",
+          "ok"
+        ],
+        [
+          "submit_answer",
+          "ok"
+        ]
+      ],
+      "tool_errors": 0,
+      "llm_status": "final",
+      "llm_unsupported": [],
+      "fallback_model_used": false,
+      "cache_hit": false,
+      "selected_model": true,
+      "llm_model_id": "gpt-6.1-terra",
+      "model_answered": true
+    }
+  ],
+  "runtime_commit": "6d373e41401fd680a24a14ea3c232e788ae656b3",
+  "answer_composition": "model-selected verified domain references and tools, deterministic calculation/rendering; not blind, not pure unchecked LLM",
+  "quota_tokens_debited": 123941
+}

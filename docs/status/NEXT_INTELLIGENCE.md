@@ -2,7 +2,7 @@
 
 28 ноября 2026, Asia/Qyzylorda. Ветка codex/next-intelligence, worktree GlassFlow-next-intelligence. База edfbc413e3bfea08e98fd5f485757b15a2303bc4, включает актуальный main e2694e9 и единый план. Main не изменялся, push не выполнялся.
 
-Актуальный backend/runtime wave2:3f44de72dc3898628196d749cafb40eddaebc53c. Подключены D1 варианты и проверяемый model-assisted proposal, отдельный UI компонент. Старые checkpoints ниже описывают свои версии. Полный intelligence451PASS/3SKIP, v10 live завершён:Terra11/12=91,67%,LUNA9/12=75%, обаFAIL при≥95%. Provider requests завершены, новых повторов нет; независимая общая/browser/EXE приёмка отдельная.
+Актуальный backend/runtime C3 wave3:6d373e41401fd680a24a14ea3c232e788ae656b3. Подключены D1 варианты, проверяемый model-assisted proposal, UI helper и scoped catalog identity. Старые checkpoints ниже описывают свои версии. Полный intelligence463PASS/3SKIP; v11 Terra11/12=91,67%FAIL при≥95%, один безопасныйfallback. Два новых кода реально проверены model-tools путём. Все provider requests завершены; независимая общая/browser/EXE/live приёмка отдельная.
 
 ## Первый checkpoint
 
@@ -67,3 +67,11 @@ v9 comparison завершён: LUNA2/12,TERRA7/12 до timeout breaker, ост�
 Default hybrid показывает доказанный локальный факт; ai_first должен включить signed identity reference. Несостоявшийся полный ответ учитывается как verifier rejection, а не исчезает из online знаменателя; цена другого SKU остаётся запрещена. Критерии frozen/verifier не менялись. Позднее появившийся в изменённой KB priced model передаётся обычному Pricing, не старому manager-only правилу.
 
 Проверки:12 новых identity PASS (включая настоящий HTTP/SQLite KB upload/stale и неизменность исходных байтов);94 targeted прежних catalog/local/unknown-identity/live-acceptance PASS на этапе до последней добавочной ветки priced model. Эта ветка покрыта последним12-case запуском. Ruff PASS. Общий final suite и bounded real provider probe/regression — следующим checkpoint; v10 numbers не переписаны.
+
+## Завершение wave3
+
+`uv run pytest tests/intelligence -o addopts='' -q --junitxml=.qa/intelligence-v11.xml`:463PASS/3прежнихSKIP,209,45с, runtime6d373e4. Ruff и generated contracts проверены. Исходники кейса/KB на диске не менялись; revision в тесте только рабочая копия через API.
+
+Первый provider probe завершился timeout и breaker, честный fallback. После cooldown Terra12-case regression:28calls0providererrors,11model_tools/1fallback/0cache, strict11/12FAIL. E054 закрыт полным typed отсутствием. E038 по-прежнему F5-rejected commercial paraphrase, исправление не объявлено; fallback не считается модельным успехом. Два новых кода ZX9472/QL2067 после восстановления:3 реальных calls0errors, оба model_tools с полной проверенной KB identity.
+
+Cumulative additional quota upper bound429905≤1млн, paidfalse, keys не сохранены. Все provider sessions завершены. Новые запросы после этого checkpoint не выполняются. Detailed evidence/triage в LIVE_REVIEW и v11-budget.json. На независимую приёмку передаются код6d373e4 и неизменённые frozen критерии; пользовательская live приёмка≥95 пока не получена.

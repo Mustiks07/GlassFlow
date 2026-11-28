@@ -1,0 +1,88 @@
+{
+  "checked_at": "2026-11-28T18:00:22.778340+00:00",
+  "runtime_commit": "6d373e41401fd680a24a14ea3c232e788ae656b3",
+  "kind": "real provider model-tools connection probe using new code strings; prepared regression, not blind",
+  "rows": [
+    {
+      "code": "ZX9472",
+      "answer": "ZX9472 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер.",
+      "answer_path": "llm_tools",
+      "model_id": "gpt-6.1-terra",
+      "model_calls": 2,
+      "llm_status": "final",
+      "complete": true,
+      "identity": {
+        "identifier": "ZX9472",
+        "normalized_identifier": "zx9472",
+        "status": "absent",
+        "absence_basis": "exhaustive_code_index",
+        "kb_version": "kb-f464c67fb8633008",
+        "kb_sha256": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+        "catalog_index_sha256": "661617f0d7921450a676b51a3fa85de712df4e3419dbf73adc6f10e928394b7a",
+        "checked_product_count": 47,
+        "matched_product_ids": [],
+        "rule_ids": [],
+        "known_price_types": [],
+        "missing_price_types": [],
+        "evidence_scope": "current_kb_snapshot",
+        "lookup_version": "catalog-identity-v1",
+        "opaque_mention_product_ids": [],
+        "opaque_rule_ids": [],
+        "message_ru": "ZX9472 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер.",
+        "evidence": [
+          {
+            "source": "ksm_knowledge_base.json",
+            "source_version": "kb-f464c67fb8633008",
+            "record_id": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+            "field": "полный индекс идентификаторов текущей KB"
+          }
+        ]
+      },
+      "unsupported_shown": false
+    },
+    {
+      "code": "QL2067",
+      "answer": "QL2067 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер.",
+      "answer_path": "llm_tools",
+      "model_id": "gpt-6.1-terra",
+      "model_calls": 1,
+      "llm_status": "final",
+      "complete": true,
+      "identity": {
+        "identifier": "ql2067",
+        "normalized_identifier": "ql2067",
+        "status": "absent",
+        "absence_basis": "exhaustive_code_index",
+        "kb_version": "kb-f464c67fb8633008",
+        "kb_sha256": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+        "catalog_index_sha256": "661617f0d7921450a676b51a3fa85de712df4e3419dbf73adc6f10e928394b7a",
+        "checked_product_count": 47,
+        "matched_product_ids": [],
+        "rule_ids": [],
+        "known_price_types": [],
+        "missing_price_types": [],
+        "evidence_scope": "current_kb_snapshot",
+        "lookup_version": "catalog-identity-v1",
+        "opaque_mention_product_ids": [],
+        "opaque_rule_ids": [],
+        "message_ru": "QL2067 в каталоге нет; наличие и цену вне текущей базы уточнит менеджер.",
+        "evidence": [
+          {
+            "source": "ksm_knowledge_base.json",
+            "source_version": "kb-f464c67fb8633008",
+            "record_id": "f464c67fb8633008b06c3496a39d19c52909d4ce1f2073226f6bc7fe5aa362b0",
+            "field": "полный индекс идентификаторов текущей KB"
+          }
+        ]
+      },
+      "unsupported_shown": false
+    }
+  ],
+  "quota_cap": 100000,
+  "quota_tokens_debited": 15959,
+  "ledger_calls": 3,
+  "ledger_errors": 0,
+  "paid_enabled": false,
+  "provider_requests_finished": true,
+  "answer_composition": "model-selected signed current-KB identity reference, deterministic verification/rendering"
+}

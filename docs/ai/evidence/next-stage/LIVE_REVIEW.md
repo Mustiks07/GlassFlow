@@ -52,3 +52,15 @@ E054 у v10 остаётся предметно неполным: LUNA гово�
 451 intelligence PASS/3 прежних SKIP на этом коде за207,65с; это offline/HTTP/provider doubles, а не live приёмка. Внутренний≥95% ещё не достигнут/не подтверждён новым независимым экзаменом. Критические×3 и широкий независимый live остаются not_run. Гибридный безопасный режим сохраняется, модель не включается автоматически.
 
 Вся дополнительная wave2-квота: зарегистрированные comparison counters234796 плюс консервативная верхняя граница model proposal2619 (553input/64output по Terra без скидки cache), **не более237415**, ниже разрешённого1млн. Детали в wave2-final-budget.json. Ключ не сохранён, paid mode выключен, все provider requests завершены; новых повторов после этого checkpoint не запускалось.
+
+## Следующая разрешённая wave3: scoped identity, v11
+
+После фиксации v10 root отдельно поручил закрыть typed absent-catalog неполноту. Runtime6d373e41401fd680a24a14ea3c232e788ae656b3, prompt assistant-v11-scoped-catalog-identity-2026-11-28. Generic lookup доказывает только текущее состояние KB, различает priced/price_unknown/absent/unresolved/conflict. Никакой конкретный отсутствующий код или текст frozen ожидания не зашит в runtime. F5 verifier и evaluator не менялись.
+
+Первый реальный HTTP-in-process/import/SQLite/provider probe: status всех новых ZX9472/QL2067 и существующего отсутствующего артикула корректен, AB1001=present_price_unknown, fuzzy=unresolved. Но первый provider call timeout12с; breaker не повторял его, остальные ответы получены fallback с0calls. Это BLOCKED для model quality, а не успешный live тест; domain API и ответы при этом полны. Консервативный reservation debit52590 сохранён.
+
+После истечения cooldown отдельно выполнена известная12-case regression Terra.28 calls,0 provider errors;11llm_tools/1fallback/0cache, строгий11/12=91,67% → **FAIL** при≥95%. Исторический E054 теперь действительно завершён моделью через проверенный absent reference. Единственный отвергнутый E038: model paraphrase commercial assertion, claim:unbound_commercial; безопасный полный fallback показан клиенту. Это ограничение осталось, критерии не ослаблены. Модельная нестабильность/различие одиночных повторов не позволяет объявлять95% по прошлому прогону.
+
+Два новых кода дополнительно проверены после восстановления провайдера: ZX9472/QL2067 —2+1 реальных model calls,0 ошибок, оба llm_tools с полным scoped absence и актуальным evidence. Это подготовленный connection/regression probe, не новый слепой экзамен. Текст выбирается моделью через типизированные domain references, а проверяется/раскрывается кодом; он не называется чистым непроверенным LLM текстом.
+
+Полный intelligence suite на6d373e4:463PASS/3прежнихSKIP за209,45с. Общий дополнительный quota debit upper bound **429905≤1000000**, paid false. Все provider requests закончены. Итоговые source/counters — v11-budget.json, ответы — v11-gpt-6.1-terra/, probes — v11-identity-real-probe.json и v11-new-code-model-proof.json. Широкая независимая live приёмка и critical×3 остаются not_run; гибридный рабочий режим сохраняется.
