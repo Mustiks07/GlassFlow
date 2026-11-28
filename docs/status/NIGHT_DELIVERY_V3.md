@@ -99,3 +99,23 @@ After rendering, inspect actual PDF page images/cyrillic/figures/layout, economi
 For real rehearsal add --export $nightContest and use descriptor prepared with that contest. report-evidence must include actual contest_public_facts as well as OPEN public_facts. Before official provenance closed_run stays empty; rehearsal outputs go rehearsal_run, current root buyers come from CONTEST. Windows/code digest must match accepted runtime; reports visual review and strict final tree scan remain mandatory. Official receipt/Drivecreation/portal/guestacceptance are not performed here.
 
 Next exact step: receive actual new passed series directory, exact runtime build stamp/EXE directory, series DB and accepted rehearsal snapshot if available; read-only validate those pins, then prepare only NEW reviewable materials under root's coordination.
+
+## Buyer source correction B34 — new v4 files only
+
+Created data/buyers/buyers.independent-v4.csv and evidence.independent-v4.json. v3 originals preserved byte-for-byte. CSV changed exactly one row/B34: url, source_url and conditional why only. Name/city/category/score54 unchanged; evidence applications[] retained, no new compatibility/demand claim. Other49CSVrows remain byte-exact; other49evidence records deep-equal, their prior review dates retained.
+
+Primary public menu https://marrone-rosso.kamiqr.com/menu/basic read through web and direct unauthenticated HTTPS GET:200,text/html,60285bytes, responseSHA2566f0da030f45fcd24364d454c01d381d63f04c58104457820fb6cae7598596e5e, checked2026-11-29T04:12:42.034652+05:00. It self-publishes Marrone Rosso, coffee profile and MEGA Silk Way/KabanbayBatyr62 address; embedded2gis URL names astana. Map webfetch returned410, so not counted as an independently opened/verified source. No contacts copied into new evidence. Public menu/address does not prove physical operation today, procurement, sales or consent to buy.
+
+Old sxodim page visibly had primary address Republic10; observed publication date31.01.2022, rather than the2021 date in the incoming defect description. It also historically mentions MEGA. No new assertion of closure was inferred from that old directory; current primary menu replaces it. No outreach or messages.
+
+Hashes:
+
+- v3 CSV708b1157e5569426d8b783139eea0aee5cf992398e8bcf1d0e01b9817703fa1e unchanged.
+- v3 evidence8d89f4c985627500fd39ad1bb0f8ea81b9ac5b868d81924bf6a6014093f92e97 unchanged.
+- v4 CSV3d66b7e93e095bb7ec2c413e18a0981410664d2dc039b910d62d4dba79217717.
+- v4 evidence89a251fd15dfb1846be73837f4260da484b295be8b292a7168661f2c20a722f6.
+- Expected content-derived registry version if imported:75bc3a2d071267fe69efe5f20018105ecc265543dc82c1a8576607f4833c8525.
+
+Validation:50unique rows/IDs,49Astana,9categories, exact7columns/UTF8-noBOM; Buyer and BuyerApplicationEvidence DTO validation, evidence CSVcity/source/date consistency, validated_csv_sha256, strict artifact guard, one-row/49unchanged invariants PASS. These are static/source checks, not native import/matching/export acceptance. Root quiet OPEN600 using v3 was not touched. No services/native/solver started; no shared scripts/runtime/README changed.
+
+Raw page/HTTP metadata and exact delta summary retained separately under ignored .qa/buyers-v4/. Root should import v4 only into a NEW rehearsal/CONTEST registry and bind its own five cards/manifest; preserve OPEN historical v3 registry inside open_run. New v4 files require subsequent real app import/rehearsal validation by root.
