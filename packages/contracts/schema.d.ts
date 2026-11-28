@@ -3231,6 +3231,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/datasets/{dataset_id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Saved Runs
+         * @description Discover persisted run references, checking immutable bytes only when opened.
+         */
+        get: operations["saved_runs_api_v1_datasets__dataset_id__runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}/accepted-result": {
         parameters: {
             query?: never;
@@ -3752,6 +3772,11 @@ export interface components {
              * @default 0
              */
             verifier_reject_count?: number;
+            /**
+             * Verifier Repair Count
+             * @default 0
+             */
+            verifier_repair_count?: number;
         };
         /** AssistantTurn */
         AssistantTurn: {
@@ -4727,6 +4752,13 @@ export interface components {
             schema_version?: string;
             /** Kb Version */
             kb_version?: string | null;
+        };
+        /** DatasetRuns */
+        DatasetRuns: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Runs */
+            runs: components["schemas"]["SavedRunSummary"][];
         };
         /** DecimalRange */
         DecimalRange: {
@@ -9138,6 +9170,26 @@ export interface components {
              * @default 2
              */
             budget_seconds?: number;
+        };
+        /** SavedRunSummary */
+        SavedRunSummary: {
+            /** Run Id */
+            run_id: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Source Dataset Id */
+            source_dataset_id?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "completed" | "partial" | "blocked";
+            /** Accepted Export Id */
+            accepted_export_id?: string | null;
+            /** Missing Modules */
+            missing_modules?: string[];
         };
         /** ScarcityExplanation */
         ScarcityExplanation: {
@@ -32051,6 +32103,109 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    saved_runs_api_v1_datasets__dataset_id__runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetRuns"];
+                };
             };
             /** @description Bad Request */
             400: {

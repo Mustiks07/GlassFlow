@@ -1,6 +1,8 @@
 $ErrorActionPreference = 'Stop'
-if (-not $IsWindows) { throw 'Windows x64 runner required' }
-uv sync --locked --all-groups
+if ($env:OS -ne 'Windows_NT') { throw 'Windows x64 runner required' }
+uv python install 3.12.11
+if ($LASTEXITCODE) { throw 'Managed Python install failed' }
+uv sync --locked --all-groups --managed-python
 if ($LASTEXITCODE) { throw 'uv sync failed' }
 pnpm install --frozen-lockfile
 if ($LASTEXITCODE) { throw 'pnpm install failed' }

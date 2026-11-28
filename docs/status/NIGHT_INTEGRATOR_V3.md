@@ -156,3 +156,38 @@ Judgereadonlyнашёл возможную потерюUIссылкиrun при 
 product повторяетнастоящимбраузером иисправитserverdiscovery приподтверждении.
 Independent sealed gold пока не выполнен. ФинальныеOPEN/новаяrehearsal/PDF/Drive
 и mainpush ещёвпереди. Общаярабочая/полнаяконкурснаяприёмкиразделены.
+
+## Подготовка окончательной заморозки
+
+Strict pilot:20запусков/10пар,5разныхгеометрий,2solverseed,одноядрои20sсквозноголимита.
+Все10парравны,0missing/invalid, median gain0pp,NO_PROMOTION (dee70ef/root8131f97).
+Полные600s/внешнийholdoutдляалгоритмовневыдавалисьзаэтотpilot. Workersсами измерили
+CPU/RAM; supervisorвиделvenvlauncher, этаоговорка сохранена вrawreport.
+
+Discoveryизновогобраузера/порта реальноFAIL→fix0ff+a0e: serverdataset-scopedlist,
+старыйacceptedвиденприnewpartial,6CSV+ZIPhashes,foreigndatasetнеподставляется,
+искусственноеprivateповреждениеbytesдаёт409безcachedready. H04подключёнкUI:
+явныйфоновыйbudget/job/cancel,послеcompletedпоказываетсятолькоканоническийGET,
+результатworkerнеподменяетfeasible/optimal. Production2E2EPASS;root42frontendPASS,
+typecheck/buildPASS. ПоследнийUIassetindex-DM0qx28d.js, исходники далее не меняются
+во времяполногоpytest. Дефолтобщегобюджета900s/reserve60вмещаетrequested600s.
+
+Live02на641:37/37effective,35/37model=94.59%FAIL<95,2fallback(E031missingedge8rate),
+0unsupportedshown. Общийсовокупныйрасходпослеобоихциклов446443из1000000.
+Providerдоступен,paidfalse. Новое6911(rootf3f3f1f)сверяетполныйlocal/modelpricing
+и делаетоднуboundedrepairтойжеcanonicalquoteбезослабленияverifier. На533PASS/3SKIP
+frozenintelligence этоещёнефинальныйlivePASS. Следующаяреальнаяоценка:настоящий
+EXEcriticalrepeats иsealed60/70turns с остаточнымcap,неповторятьполные37втретийраз.
+
+Интерпретаторподписанв .python-versionточно3.12.11. CI/buildиспользуютименно
+uv0.8.17managedPython,каклокальныепроверенные86nativeinputs,вместоdrifting
+setup-pythonruntime. Build-infoпиниттакжеинтерпретатор/spec/entrypoint/nativecatalog.
+РеестрпокупателейиутренняяинструкциявключенывWindowsZIP. Rehearsalможетскопировать
+толькочистоостановленнуюprivateOPENБДсexportsвновыйпуть:проверяетсяintegrity,
+нетlaunch/pendingrestore/WAL,совпадаютruntimehashиbytesисходникадопослекопии;
+исходнаяБДнеизменяется.10generator/seedchecksPASS. Этопозволяетчестнуюприёмку
+двухacceptedисточниковв одной БД,неподменяячужойpassport.
+
+Следующий шаг: полный pytestназамороженномкоде, окончательныйEXE, новыйOPENи
+репетиция,независимыйsealed90/30/60и45nativebrowser,PDF/6image-слайдов,Диск/guest,
+проверкаточногоmainCI. ИтоговыхофициальныхCSV/человеческихизмеренийнет.

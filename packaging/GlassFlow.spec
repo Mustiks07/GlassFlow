@@ -22,13 +22,17 @@ datas = [(str(web), "apps/web/dist"), *migration_files(root)]
 runtime_files = sorted([*root.joinpath("backend").rglob("*.py"), *web.rglob("*")])
 source_hashes = {str(p.relative_to(root)).replace('\\', '/'): hashlib.sha256(p.read_bytes()).hexdigest()
                  for p in runtime_files if p.is_file()}
-for name in ("uv.lock", "pnpm-lock.yaml", "pyproject.toml"):
+for name in ("uv.lock", "pnpm-lock.yaml", "pyproject.toml", ".python-version",
+             "packaging/GlassFlow.spec", "packaging/entrypoint.py", "packaging/frozen_inputs.py",
+             "packaging/native_diagnostics.py", "packaging/native-diagnostic-catalog.json"):
     source_hashes[name] = hashlib.sha256((root / name).read_bytes()).hexdigest()
 stamp = root / "build/build-info.json"
 stamp.parent.mkdir(parents=True, exist_ok=True)
 stamp.write_text(json.dumps({"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
     "source_digest": hashlib.sha256(json.dumps(source_hashes, sort_keys=True).encode()).hexdigest(),
-    "files": source_hashes, "frozen": True}, indent=2), encoding="utf8")
+    "files": source_hashes, "python_version": sys.version.split()[0],
+    "native_diagnostic_catalog_sha256": source_hashes["packaging/native-diagnostic-catalog.json"],
+    "frozen": True}, indent=2), encoding="utf8")
 datas.append((str(stamp), "glassflow"))
 for relative in sources:
     datas.append((str(root / "inputs/PACK_for_teams" / relative), "inputs/PACK_for_teams/" + str(Path(relative).parent)))

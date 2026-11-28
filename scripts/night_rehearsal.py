@@ -10,6 +10,8 @@ import hashlib
 import io
 import json
 import re
+import shutil
+import sqlite3
 import subprocess
 import sys
 import time
@@ -186,6 +188,40 @@ def verify_gold(directory, gold):
         scope='Developer Decimal expectations only; not official hidden accuracy')
 
 
+def seed_from_stopped(source, destination, runtime_digest):
+    """Copy a quiescent native store into a NEW private test directory, never edit it."""
+    source, destination = source.resolve(), destination.resolve()
+    if (destination.exists() or not source.is_dir() or source == destination
+            or source in destination.parents or destination in source.parents):
+        raise ValueError('Seed and new test data must be separate, existing source and fresh destination')
+    if any((source / name).exists() for name in ('launch.json', 'pending-restore.json', 'glassflow.db-wal')):
+        raise ValueError('Stop the seed host cleanly and complete recovery before copying')
+    if any(p.is_symlink() for p in source.rglob('*')):
+        raise ValueError('Native seed cannot contain symbolic links')
+    database = source / 'glassflow.db'
+    with sqlite3.connect(database.as_uri() + '?mode=ro', uri=True) as connection:
+        if connection.execute('PRAGMA quick_check').fetchone() != ('ok',):
+            raise ValueError('Seed database did not pass read-only integrity checking')
+    manifests = [json.loads(p.read_text(encoding='utf-8')) for p in
+                 (source / 'exports').glob('*/*/manifest.json')]
+    if (not any(m.get('status') == 'ready' for m in manifests)
+            or any(m.get('build_info', {}).get('source_digest') != runtime_digest
+                   or m.get('build_info', {}).get('frozen') is not True for m in manifests)):
+        raise ValueError('Seed exports must belong to this exact native production source digest')
+
+    def hashes(directory):
+        return {p.relative_to(directory).as_posix(): sha(p.read_bytes())
+                for p in sorted(directory.rglob('*')) if p.is_file()}
+
+    original = hashes(source)
+    shutil.copytree(source, destination)
+    if hashes(destination) != original or hashes(source) != original:
+        raise ValueError('Seed changed during the copy; preserve evidence and choose a new directory')
+    return dict(scope='quiescent_private_native_store_copy',
+                source_snapshot_sha256=sha(json.dumps(original, sort_keys=True).encode()),
+                preserved_run_ids=sorted({m['run_id'] for m in manifests}), files=len(original))
+
+
 def exercise(args, report, emit):
     import httpx
     from audit_final_series import Frozen
@@ -323,6 +359,8 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--port', type=int, default=19893)
     parser.add_argument('--seconds', type=int, default=25)
+    parser.add_argument('--seed-data-from-stopped', type=Path,
+                        help='Optional quiescent private OPEN store; copied to fresh --data, never modified')
     args = parser.parse_args()
     args.exe, args.data, args.output = args.exe.resolve(), args.data.resolve(), args.output.resolve()
     if args.data.exists() or args.output.exists():
@@ -347,6 +385,8 @@ def main():
     started = time.monotonic()
     try:
         emit(f'Generated developer rehearsal only; EXE SHA256 {report["exe_sha256"]}')
+        if args.seed_data_from_stopped:
+            report['seed_copy'] = seed_from_stopped(args.seed_data_from_stopped, args.data, stamp['source_digest'])
         exercise(args, report, emit)
     except BaseException as exc:
         report.update(status='failed', failure=f'{type(exc).__name__}: {exc}')

@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import sqlite3
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -99,3 +100,49 @@ def test_gold_checker_rejects_wrong_total_not_just_an_expected_number_somewhere(
     (directory / 'answers.csv').write_bytes(rehearsal.csv_bytes(['id', 'answer'], answers))
     with pytest.raises(AssertionError):
         rehearsal.verify_gold(directory, gold)
+
+
+def stopped_seed(tmp_path):
+    """Explicit transport fixture; no domain acceptance is asserted by this SQLite file."""
+    source = tmp_path / 'stopped-source'
+    source.mkdir()
+    with sqlite3.connect(source / 'glassflow.db') as db:
+        db.execute('CREATE TABLE transport_fixture (value TEXT)')
+        db.execute("INSERT INTO transport_fixture VALUES ('unchanged')")
+    export = source / 'exports/source-run/accepted-export'
+    export.mkdir(parents=True)
+    (export / 'manifest.json').write_text(json.dumps(dict(run_id='source-run', status='ready',
+        build_info=dict(source_digest='f' * 64, frozen=True))), encoding='utf-8')
+    return source
+
+
+def test_seed_preserves_source_bytes_and_export_tree_in_new_private_directory(tmp_path):
+    source = stopped_seed(tmp_path)
+    before = {p.relative_to(source): p.read_bytes() for p in source.rglob('*') if p.is_file()}
+    target = tmp_path / 'new-rehearsal-store'
+    report = rehearsal.seed_from_stopped(source, target, 'f' * 64)
+    assert report['preserved_run_ids'] == ['source-run']
+    assert {p.relative_to(target): p.read_bytes() for p in target.rglob('*') if p.is_file()} == before
+    assert {p.relative_to(source): p.read_bytes() for p in source.rglob('*') if p.is_file()} == before
+    with pytest.raises(ValueError, match='fresh destination'):
+        rehearsal.seed_from_stopped(source, target, 'f' * 64)
+
+
+@pytest.mark.parametrize('marker', ['launch.json', 'pending-restore.json', 'glassflow.db-wal'])
+def test_seed_refuses_running_host_recovery_or_uncheckpointed_wal(tmp_path, marker):
+    source = stopped_seed(tmp_path)
+    (source / marker).write_bytes(b'active')
+    target = tmp_path / 'new-store'
+    with pytest.raises(ValueError, match='Stop the seed host'):
+        rehearsal.seed_from_stopped(source, target, 'f' * 64)
+    assert not target.exists()
+
+
+def test_seed_refuses_different_runtime_and_recursive_copy(tmp_path):
+    source = stopped_seed(tmp_path)
+    target = tmp_path / 'new-store'
+    with pytest.raises(ValueError, match='exact native'):
+        rehearsal.seed_from_stopped(source, target, 'e' * 64)
+    assert not target.exists()
+    with pytest.raises(ValueError, match='separate'):
+        rehearsal.seed_from_stopped(source, source / 'recursive-copy', 'f' * 64)

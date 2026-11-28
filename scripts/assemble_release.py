@@ -23,10 +23,12 @@ PUBLIC_DOCS = {
     "docs/release/frontend-licenses.json", "docs/release/python-licenses.json",
     "docs/architecture/CONTRACTS.md", "docs/architecture/API_OPERATIONS.md",
     "docs/architecture/NIGHT_RELEASE_CONTRACT.md",
+    "docs/release/MORNING_RUN_V3_RU.md", "docs/economics/NIGHT_V3_SCENARIO_ASSUMPTIONS.json",
 }
 BUILD_SCRIPTS = {
     "assemble_release.py", "scan_release.py", "build_windows.ps1", "build_reports.py",
     "export_openapi.py", "license_inventory.py", "smoke_frozen.py", "verify_portable_archive.py",
+    "package_working_build.py", "night_rehearsal.py", "post_acceptance.py", "audit_final_series.py",
 }
 ROOT_FILES = {
     "uv.lock", "pnpm-lock.yaml", "pyproject.toml", "package.json", "pnpm-workspace.yaml",

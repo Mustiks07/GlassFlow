@@ -20,6 +20,8 @@ def main():
     parser.add_argument('--port', type=int, default=19821)
     parser.add_argument('--next-tests', type=int, default=0,
         help='Exact expected count for the additional next-stage real suite; zero keeps the historical suites only')
+    parser.add_argument('--night-tests', type=int, default=0)
+    parser.add_argument('--discovery-tests', type=int, default=0)
     args = parser.parse_args()
     if args.output.exists() or args.data.exists():
         raise ValueError('Use new directories; preserve previous evidence')
@@ -27,12 +29,16 @@ def main():
     report = dict(transport='actual_windows_exe_browser', status='running',
                   runtime=json.loads((args.exe.resolve().parent / '_internal/glassflow/build-info.json').read_text('utf-8')),
                   human_labor='not_run', clean_windows='not_run', suites={})
-    if args.next_tests < 0:
+    if min(args.next_tests, args.night_tests, args.discovery_tests) < 0:
         raise ValueError('Expected test count must be nonnegative')
     configs = [('audit', 4, 'audit'), ('real', 10, 'real'), ('integrated', 2, 'integrated'),
                ('post', 4, 'post'), ('design', 6, 'design')]
     if args.next_tests:
         configs.append(('next', args.next_tests, 'next-stage'))
+    if args.night_tests:
+        configs.append(('night', args.night_tests, 'night-product'))
+    if args.discovery_tests:
+        configs.append(('discovery', args.discovery_tests, 'run-discovery'))
     try:
         for index, (name, count, report_name) in enumerate(configs):
             port = args.port + index
