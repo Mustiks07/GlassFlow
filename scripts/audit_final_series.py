@@ -77,11 +77,15 @@ def run_profile(client, source, buyer, config, output, budget, config_version='a
         time.sleep(.5)
     else:
         raise RuntimeError('Run observer deadline exceeded')
-    exported = post(client, f"/runs/{task['run_id']}/export")
-    if exported['status'] != 'ready':
-        raise RuntimeError(f'Actual export is not ready: {exported}')
+    response = client.get(f"/api/v1/runs/{task['run_id']}/accepted-result")
+    response.raise_for_status()
+    exported = response.json()
+    if exported['export_id'] != view['manifest'].get('accepted_export_id'):
+        raise RuntimeError('Accepted result differs from the observed pinned export')
     files = download(client, exported, output / 'downloaded')
     manifest = json.loads((output / 'downloaded/manifest.json').read_text('utf-8'))
+    if manifest['status'] != 'ready' or manifest['export_id'] != exported['export_id']:
+        raise RuntimeError('Downloaded manifest is not the pinned ready result')
     cut_job = client.get('/api/v1/jobs/' + manifest['result_refs']['cutting']['job_id']).json()
     official = PACK / '1_ostatki/validate.py'
     validated = subprocess.run([sys.executable, '-X', 'utf8', str(official), str(PACK / '1_ostatki/stock_open.csv'),
