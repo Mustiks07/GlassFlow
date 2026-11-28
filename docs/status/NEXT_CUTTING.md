@@ -77,7 +77,11 @@ F0 дополнительные исправления: AuditEvent.details ра�
 
 ## Следующий точный шаг
 
+Дополнительный runtime checkpoint после независимого ревью: **12 PASS40.52с** (`test_decision_scenarios.py` + `test_execution_production.py`). Активный KB head/version, mapping versions и AI settings version входят в DecisionSnapshot; реальный HTTP rollback к уже сохранённой KB без новых SourceRow делает сценарий stale. Доменный commit общего плана отдельно блокирует освобождение частично порезанного куска, как и оба прямых release endpoint. Новый typed readonly POST `/plans/{id}/cut-program` и `/verify` связывает существующий dataset portfolio/solution.csv с D3 без изменения U06 subject/ledger; производственный профиль обязателен, физическое исполнение=false.
+
+D1 worker теперь публикует independently validated полный scenario bundle как job incumbent уже с первого допустимого базового плана и после каждого варианта. Cancel сохраняет complete baseline и явно незавершённые alternatives, с тем же input/snapshot/certificate; corrupt metrics checkpoint отвергается. Полный runtime-прогон уже использует настоящий Coordinator/ProcessContext для этих checkpoint, отдельная детерминированная cancel-проверка не выдаётся за внешнюю приёмку.
+
 1. Передать D3 SHA Pro/C1 для UI и независимой проверки; регенерация схем — из объединённых DTO.
-2. D1: дополнительно сохранить validated scenario bundle как job incumbent при отмене, а не полагаться только на прежний canonical baseline.
+2. Независимо проверить объединённый D1 checkpoint/recovery и D3 UI после рестарта.
 3. D: исследовать адресную гипотезу reduced-cost upper-bound prioritisation точного pricing; это не прежний N11 scarcity LNS. Зафиксировать протокол и дождаться согласованного окна без параллельных тяжёлых тестов. Никаких заявлений выигрыша до одинаковых бюджетов/повторов/изменённых входов.
 4. Общие acceptance/EXE/поставка — у интегратора; математика не заменяет найденный план, внешний оператор и физические измерения не заменяются тестами.

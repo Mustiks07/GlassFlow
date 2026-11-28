@@ -1124,6 +1124,13 @@ class CuttingService:
         released: list[str] = []
         stamp = now()
         if active is not None:
+            for res in self.session.scalars(select(CutReservation).where(CutReservation.plan_row_id == active.id,
+                                                                         CutReservation.status == "active")):
+                physical = self.session.get(CutRemnant, res.remnant_row_id)
+                if any(p.data.get("completed_operations", {}).get(physical.remnant_id, 0) > 0
+                       for p in self._production_progress(physical)):
+                    raise CuttingError(409, "PHYSICAL_EXECUTION_STARTED",
+                        "Смена общего плана не отменяет уже выполненные резы; завершите или исправьте физическое исполнение.")
             active.status = "superseded"
             self.session.flush()
             for res in self.session.scalars(select(CutReservation).where(CutReservation.plan_row_id == active.id,
