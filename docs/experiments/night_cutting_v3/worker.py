@@ -44,9 +44,10 @@ def peak_mib():
                  "PeakPagefileUsage")]
         value = Memory()
         value.cb = ctypes.sizeof(value)
-        if not ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.windll.kernel32.GetCurrentProcess(),
-                                                       ctypes.byref(value), value.cb):
-            raise ctypes.WinError()
+        api = ctypes.WinDLL("psapi", use_last_error=True).GetProcessMemoryInfo
+        api.argtypes = [wintypes.HANDLE, ctypes.POINTER(Memory), wintypes.DWORD]
+        if not api(ctypes.c_void_p(-1), ctypes.byref(value), value.cb):
+            raise ctypes.WinError(ctypes.get_last_error())
         return value.PeakWorkingSetSize / 2**20
     import resource
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
@@ -79,6 +80,7 @@ def official_check(data, plan):
 
 
 def trial(config, output, started):
+    cpu_start = time.process_time() if config["mode"] == "functional" else 0
     data = instance(config["family"], config["geometry_seed"], config["solver_seed"], config["permutation_seed"])
     if config["mode"] == "functional":
         started = time.monotonic()
@@ -173,7 +175,7 @@ def trial(config, output, started):
     if study is not None:
         publish(study.best, arm)
         record.update(operator_counts=dict(study.stats), patterns=sum(map(len, study.pool.values())))
-    record.update(wall_seconds=round(time.monotonic() - started, 6), cpu_process_seconds=round(time.process_time(), 6),
+    record.update(wall_seconds=round(time.monotonic() - started, 6), cpu_process_seconds=round(time.process_time() - cpu_start, 6),
                   peak_mib=round(peak_mib(), 3), stop="completed" if study is not None else "no_valid_incumbent")
     save()
     return record
