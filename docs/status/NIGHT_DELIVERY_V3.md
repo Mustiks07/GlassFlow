@@ -1,0 +1,31 @@
+# NIGHT DELIVERY v3
+
+Owner: delivery subagent. Branch `codex/night-delivery-v3`, isolated delivery worktree.
+Base `72eb34e`; integrated root contract checkpoint `0fbc03a` before implementation checks.
+Author: existing Mustiks07 git identity. No push/publication/native build/benchmark/full suite was run here.
+
+Implemented checkpoint:
+
+- `scripts/assemble_release.py` accepts `--descriptor --open-export` and optional CONTEST `--export`, retaining positional Python legacy/single-run layout. Monthly projection verifies against OPEN; example manifest is exactly the declared source; each README role has its own checked facts block. Runtime digest/assets, common materials/KB, root registry, CSV schemas/hashes/cardinality remain strict. Distinct orders/registries are supported. Historical OPEN buyers remain inside open_run; root buyers come from CONTEST (OPEN when CONTEST is absent). Rehearsal CSVs go to rehearsal_run. closed_run remains empty before official provenance. Official receipt/time/source checks use the root helper; closed_run_id is emitted only for official_closed.
+- Code shipping is an explicit build-input/public-doc selection. Internal tracked docs/reviews/status/release QA history is excluded. Sources, locks, frontend assets, packaging, scripts, licenses, original input case/specification bytes remain available. Evaluation KEY files remain private. Build digest and every pinned code/asset hash are checked against accepted sources.
+- `backend/glassflow/core/artifact_safety.py` exports `artifact_findings(name, content) -> list[str]`, `normalized_public_text(text)`, `safe_artifact_name(name)`, and the unchanged exact certifi CA hash. Shared checks cover known Gemini/OpenRouter/OpenAI/GitHub/AWS/Slack credentials, private key headers, private runtime state, local user paths (UTF8/JSON/UTF16), PDF extracted text/metadata and bounded nested ZIP members. Credentials are never echoed, including in filenames. Existing 64 MB ZIP / 200 MB expansion limits were not enlarged; nested archives reject unsafe/duplicate paths and symlinks. Exact certifi public CA is still the only PEM exemption.
+- `scripts/scan_release.py` calls shared guards over the actual final tree and rejects symlinks. Assembler scans after creating release-manifest and public evidence metadata; checks exact final file hashes before atomic publication into a new destination. Existing destination is refused.
+- Normalized public report/doc copies have separate raw/public SHA256 and explicit copy status in public-evidence-copies.json. Raw internal evidence and user originals are not overwritten. report-build references the actual public evidence copy hash; original report/build hashes remain independently recorded. PDFs stay byte-exact.
+
+Validation, exit 0:
+
+`$env:PYTHONPATH='backend'; & <integration-venv>/Scripts/python.exe -m pytest tests/platform/test_night_delivery_v3.py tests/platform/test_release_guards.py tests/test_release_additions.py -q`
+
+36 PASS. Focused regressions assemble actual recorded differing OPEN/CONTEST CSV/PDF cohorts with an explicitly synthetic small source pin fixture (not a new native acceptance claim); confirm registry/order separation, original economics bytes, empty prepublication closed_run, OPEN-only package, legacy layout, future official receipt rejection, wrong registry/digest refusal, final Windows private-state/path rejection, compressed PDF/ZIP paths, public/raw evidence hashes and byte-exact original case/spec copying.
+
+`& <integration-venv>/Scripts/python.exe -m ruff check scripts/assemble_release.py scripts/scan_release.py backend/glassflow/core/artifact_safety.py tests/platform/test_night_delivery_v3.py`
+
+PASS. Read-only scan of 359 curated tracked source files: zero findings in non-doc code/assets/original inputs. Public docs are normalized separately. This is a source selection diagnostic, not a final release scan.
+
+Integration handoff:
+
+1. Root should cherry-pick delivery implementation commit onto current root. Hook shared artifact_findings into legacy and dual runtime release_check branches (owned by root). The shared helper adds runtime source bytes: rebuild/freeze and regenerate accepted runtime runs afterward.
+2. Assemble into a new path: `uv run python scripts/assemble_release.py --descriptor <release-descriptor.json> --open-export <accepted-open-dir> --export <accepted-contest-dir> --reports <reviewed-reports-dir> --readme <reviewed-release-readme> --output <NEW-dir> --team Vtiposhniki [--windows-bundle <exact-native-dir>]`. For OPEN-only omit --export and set contest_source=null.
+3. Fresh final candidate/native reports/code ZIP endpoint check, native launch, guest-download and official operator provenance are root/final acceptance work. No official input, Drive creation time, portal submission, clean-human-machine launch, measured commercial effect or full rubric acceptance is claimed here.
+
+Known limits: scanner checks known credential signatures/private-state filenames and text-based local paths, not arbitrary undisclosed secrets or OCR of screenshots. Native binary source paths are intentionally not exempt; the final scanner may reveal build-environment contamination requiring a reproducible rebuild. Existing final user materials must remain protected; every actual assembly target must be a new directory.
