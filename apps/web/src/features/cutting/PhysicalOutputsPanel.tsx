@@ -6,8 +6,8 @@ import {useApi} from '../../api/context';
 import {newIdempotencyKey} from '../../api/client';
 import {formatDateTime, formatDims} from '../../lib/format';
 import {parseLength} from '../../lib/units';
-import {Button, ErrorState, Panel, StatusBadge} from '../../ui/kit';
-import {humanText} from '../../ui/human';
+import {Button, Details, ErrorState, Panel, StatusBadge} from '../../ui/kit';
+import {humanActor, humanText} from '../../ui/human';
 
 type ChildRequest = components['schemas']['ChildRemnantsRequest'];
 type Usage = components['schemas']['MaterialUseRecord'];
@@ -87,7 +87,8 @@ function OutputForm({dataset, parent, children, usages}: {dataset: Dataset; pare
       <label>Отступ снизу, мм<input aria-label={`Выход ${index + 1}: отступ снизу`} inputMode="numeric" value={entry.y} onChange={event => edit(index, 'y', event.target.value)} /></label>
     </div>{!existing && entries.length > 1 && <Button onClick={() => {setEntries(current => current.filter((_, row) => row !== index)); setChecked(false); setKey(newIdempotencyKey());}}>Убрать этот выход</Button>}</fieldset>)}
     {!existing && <Button onClick={() => {setEntries(current => [...current, blank()]); setChecked(false); setKey(newIdempotencyKey());}}>Добавить ещё выход</Button>}
-    <label>Подтверждённое исполнение<select value={executionId} onChange={event => {setExecutionId(event.target.value); setChecked(false); setKey(newIdempotencyKey());}}><option value="">Без подтверждения — только черновик</option>{executions.map(usage => <option key={usage.usage_id} value={usage.usage_id}>{formatDateTime(usage.created_at)} · {usage.operator} · версия {usage.receipt.assessment.execution_version}</option>)}</select></label>
+    <label>Подтверждённое исполнение<select value={executionId} onChange={event => {setExecutionId(event.target.value); setChecked(false); setKey(newIdempotencyKey());}}><option value="">Без подтверждения — только черновик</option>{executions.map(usage => <option key={usage.usage_id} value={usage.usage_id}>{formatDateTime(usage.created_at)} · {humanActor(usage.operator)} · версия {usage.receipt.assessment.execution_version}</option>)}</select></label>
+    {executionId && <Details summary="Сведения о сотруднике исполнения для поддержки"><p>Идентификатор сотрудника: {executions.find(usage => usage.usage_id === executionId)?.operator}</p></Details>}
     <label>Проверивший сотрудник<input value={operator} onChange={event => {setOperator(event.target.value); setChecked(false); setKey(newIdempotencyKey());}} /></label>
     <label>Основание и результат осмотра<textarea value={note} onChange={event => {setNote(event.target.value); setKey(newIdempotencyKey());}} /></label>
     <p className="small">Черновик недоступен для подбора и резерва. Для постановки на склад нужны подтверждённый расход, координаты каждого выхода и проверка непересечения с деталями и другими выходами.</p>

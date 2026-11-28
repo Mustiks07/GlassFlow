@@ -28,6 +28,12 @@ export const FIELD_LABELS: Record<string, string> = {
 };
 export function fieldLabel(name: string): string { return FIELD_LABELS[name] ?? 'Поле формы'; }
 
+/** Known application identities are roles, not invented employee names. Requests keep their exact IDs. */
+export function humanActor(actor?: string | null): string {
+  if (!actor) return 'Сотрудник не указан';
+  return ({system: 'Приложение', 'local-manager': 'Менеджер'} as Record<string, string>)[actor] ?? actor;
+}
+
 export function humanText(text: string | null | undefined, fallback = 'Требуется проверка данных.'): string {
   if (text && /evaluation\/служебный файл исключен из runtime/.test(text)) return 'Файл с эталонными ответами исключён из рабочих данных.';
   if (!text || !/[А-Яа-яЁё]/.test(text) || /[{}]|Traceback|\b(?:SELECT|INSERT|TypeError|KeyError|AssertionError)\b/.test(text)) return fallback;
