@@ -10,6 +10,7 @@ import { OrderFlowPanel } from './OrderFlowPanel';
 import { Button, Details, StatusBadge } from '../../ui/kit';
 import { formatMoney, formatDims } from '../../lib/format';
 import { useAppStore, useQuoteDraft } from '../../state/store';
+import { href } from '../../state/router';
 
 export function WorkplacePage() {
   return <RequireDataset>{dataset => <Workplace dataset={dataset} key={dataset.dataset_id} />}</RequireDataset>;
@@ -24,6 +25,7 @@ function Workplace({ dataset }: { dataset: Dataset }) {
   return <div className="page request-page">
     <header className="page-head"><div><h1>Заявка</h1><p className="lead">Разберите запрос, проверьте параметры и подтвердите предложение.</p></div></header>
     {!quote && !draft.request && <div className="panel stack"><strong>Первая заявка: три шага</strong>
+      {dataset.mode !== 'workspace' && <p>Для сохранения заказа и резерва нужна рабочая копия. <a href={href('settings', 'data')}>Открыть наборы и создать рабочую копию</a>.</p>}
       <p>1. Введите запрос клиента ниже и нажмите «Отправить ассистенту». 2. Проверьте товар, размеры, количество и обработку в расчёте. 3. Подтвердите предложение; для заказа отдельно выберите кусок и резерв.</p>
       <div><Button onClick={() => updateDraft(dataset.dataset_id, { request: 'Стекло 6 мм прозрачное 45 см × 370 мм, 2 штуки, евро-кромка по всем сторонам' })}>Вставить учебный пример</Button></div>
       <p className="small muted">Ожидаемый учебный итог по исходному прайсу: 3 976 ₸. Кнопка только заполняет запрос; проверку запускаете вы.</p>

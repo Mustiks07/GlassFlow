@@ -1,12 +1,17 @@
 """Protocol regressions: no recomputation when delivering pinned bytes."""
 
+import csv
 import hashlib
 import io
 import json
+import time
 import zipfile
 from datetime import timedelta
+from pathlib import Path
 
+from conftest import import_dataset
 from fastapi.testclient import TestClient
+from integration.test_runtime import post
 
 from glassflow.core.jobs import enqueue
 from glassflow.core.models import DatasetRow, JobRow, ObjectRow
@@ -14,7 +19,7 @@ from glassflow.core.uow import write_transaction
 from glassflow.main import create_app
 from glassflow.modules.platform.accepted_delivery import router
 from glassflow.modules.platform.budgets import create_budget, utc_now
-from glassflow.modules.platform.runs import schedule_improvement
+from glassflow.modules.platform.runs import schedule_cards, schedule_improvement
 
 
 def test_improvement_does_not_require_full_acceptance_and_is_bounded_once(client, imported):
@@ -95,3 +100,63 @@ def test_pinned_download_survives_new_partial_deadline_and_restart(tmp_path, mon
         (directory / 'answers.csv').write_bytes(b'tampered')
         assert client.get('/api/v1/runs/pinned-run/accepted-result').status_code == 409
         assert client.get(first.json()['archive_url']).status_code == 409
+
+
+def test_real_partial_qa_does_not_prevent_extended_search_or_downloads(tmp_path, uploads):
+    files = []
+    for name, payload in uploads:
+        if name == 'dialogs_open.csv':
+            reader = csv.DictReader(io.StringIO(payload.decode('utf-8-sig')))
+            fields, rows = reader.fieldnames, list(reader)
+            rows[0].update(client='Почём зеркало 4 мм?', manager='Цена 99999 тг.')
+            stream = io.StringIO(newline='')
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+            payload = stream.getvalue().encode()
+        files.append((name, payload))
+    root = Path(__file__).parents[2]
+    with TestClient(create_app(tmp_path, testing=True)) as client:
+        client.get('/api/v1/session')
+        source = import_dataset(client, files)
+        registry = client.post('/api/v1/buyers/import', params={'dataset_id': source['dataset_id']},
+            files={'file': ('buyers.csv', (root / 'data/buyers/buyers.platform.csv').read_bytes()),
+                   'evidence': ('evidence.json', (root / 'data/buyers/evidence.platform.json').read_bytes())},
+            headers={'Idempotency-Key': 'partial-verified-buyers'})
+        assert registry.status_code == 200 and registry.json()['status'] == 'verified'
+        started = post(client, '/runs', dict(dataset_id=source['dataset_id'], config_version='partial-regression',
+            buyer_registry_version=registry.json()['version'], total_budget_seconds=100, export_reserve_seconds=15,
+            solver_config={'profile': 'extended', 'time_limit_seconds': 25, 'workers': 1, 'minimum_free_remnants': 5}))
+        run_id = started['run_id']
+        first = client.get('/api/v1/runs/' + run_id).json()
+        deadline = time.monotonic() + 75
+        while time.monotonic() < deadline:
+            view = client.get('/api/v1/runs/' + run_id).json()
+            jid = view['budget'].get('improvement_job_id')
+            if jid:
+                job = client.get('/api/v1/jobs/' + jid).json()
+                if job['state'] == 'completed':
+                    break
+            time.sleep(.1)
+        else:
+            raise AssertionError(view)
+        for _ in range(3):
+            schedule_cards(client.app.state.session_factory)
+        assert view['budget']['deadline_utc'] == first['budget']['deadline_utc']
+        assert view['budget']['work_deadline_utc'] == first['budget']['work_deadline_utc']
+        with client.app.state.session_factory() as session:
+            jobs = session.query(JobRow).filter_by(run_id=run_id, kind='cutting').all()
+            assert len(jobs) == 2
+            assert {(j.input['phase'], j.input['solver_config']['profile']) for j in jobs} == {
+                ('baseline', 'quick'), ('improvement', 'extended')}
+        exported = post(client, f'/runs/{run_id}/export')
+        assert exported['status'] == 'partial' and any('UNRESOLVED_VERDICT' in e for e in exported['errors'])
+        assert 'verdicts.csv' not in exported['files'] and 'solution.csv' in exported['files']
+        manifest = client.get(exported['files']['manifest.json']).json()
+        assert manifest['validators']['cutting_official']['passed'] is True
+        assert manifest.get('accepted_export_id') is None
+        for name, url in exported['files'].items():
+            response = client.get(url)
+            assert response.status_code == 200
+            if name != 'manifest.json':
+                assert hashlib.sha256(response.content).hexdigest() == manifest['files'][name]
