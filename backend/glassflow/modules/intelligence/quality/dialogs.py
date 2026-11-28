@@ -168,7 +168,7 @@ def _references(kb: KnowledgeBase, product: Product, client: str, manager: str) 
         ex.quantity, ex.quantity_source, ex.invalid_quantity = count_in_text(client, product.name)
     order_words = bool(re.search(r"итого|за все|общая|общую|за заказ|сумм|весь заказ", ex.text))
     piece_question = bool(re.search(r"за (?:одну |1 )?(?:деталь|штуку|шт\b)|одна деталь", ex.text))
-    total_requested = bool(ex.dimensions or ex.quantity or ex.invalid_quantity or order_words or ex.unknown_services)
+    total_requested = bool(ex.dimensions or ex.named_axis or ex.quantity or ex.invalid_quantity or order_words or ex.unknown_services)
     price_basis = "unit" if product.is_hardware else ("per_sheet" if ex.price_basis == "per_sheet" else "per_m2")
     dims = ex.dimensions[0] if len(ex.dimensions) == 1 else None
     if total_requested:
@@ -178,7 +178,7 @@ def _references(kb: KnowledgeBase, product: Product, client: str, manager: str) 
             quantity=count, processing="none" if ex.processing_negated else ex.processing,
             edge_sides=ex.edge_sides, selected_sides=ex.selected_sides, price_basis=price_basis,
         )
-        blocked = (ex.invalid_quantity or ex.invalid_dimensions or ex.ambiguous_dimensions or len(ex.dimensions) > 1
+        blocked = (ex.invalid_quantity or ex.invalid_dimensions or ex.ambiguous_dimensions or ex.named_axis or len(ex.dimensions) > 1
                    or edge_unknown or ex.unknown_services)
         values["total"] = None if blocked else calculate(kb, request).total
         evidence["total"] = ev_total = Evidence(source="pricing", source_version=kb.version, record_id=product.product_id, field="total")
@@ -187,7 +187,9 @@ def _references(kb: KnowledgeBase, product: Product, client: str, manager: str) 
             evidence["piece"] = ev_total
     bulk_context = ex.tier_inquiry or bool(re.search(r"от\s+\d+\s*(?:шт|штук)|оптом", normalize(manager)))
     unit_question = unit_price_basis(ex.text) is not None
-    if product.is_hardware and (piece_question or not total_requested):
+    if ex.basis_undecided:
+        requested_key = "basis_undecided"
+    elif product.is_hardware and (piece_question or not total_requested):
         bulk = product.price("bulk_unit")
         use_bulk = (ex.tier_inquiry or (ex.quantity and bulk and bulk.minimum_quantity and ex.quantity >= bulk.minimum_quantity))
         requested_key = "bulk_unit" if use_bulk else "retail_unit"

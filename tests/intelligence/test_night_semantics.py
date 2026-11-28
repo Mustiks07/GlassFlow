@@ -269,3 +269,75 @@ def test_changed_kb_qa_uses_requested_unit_batch_and_itemized_total(client, uplo
         assert single == result
         assert (result["verdict"], result["correct"]) == (verdict, correct), (row, result)
         assert all(e["record_id"].startswith("release-qa-") for e in result["evidence"])
+
+def test_additive_order_and_explicit_facet_removal_reopen_and_confirm(client, imported):
+    ds = imported["dataset_id"]
+    scope = dict(dataset_id=ds, kb_version=imported["kb_version"], allow_ai=False)
+    def say(text, conversation=None):
+        body = scope | {"text": text}
+        if conversation:
+            body["conversation_id"] = conversation
+        result = client.post("/api/v1/assistant/turns", json=body)
+        result.raise_for_status()
+        return result.json()
+    def persisted(quote, expected_status):
+        path = "/api/v1/quotes/" + quote["quote_id"]
+        view = client.get(path, params={"dataset_id": ds, "revision": quote["revision"]}).json()
+        assert view["total_tg"] == quote["total_tg"] and view["processing"] == quote["processing"]
+        response = client.post(path + "/confirm", json={"dataset_id":ds, "expected_revision":quote["revision"], "confirmed_by":"semantic-regression"})
+        assert response.status_code == expected_status, response.text
+    first = say("Стекло 6 мм прозрачное, обе группы 568×325 мм, одной спецификации без обработки. "
+                "Сначала 2 шт., добавьте ещё 4 таких же. Стоимость всех?")
+    assert first["quote"]["quantity"] == 6 and first["quote"]["total_tg"] == "8860.80"
+    persisted(first["quote"], 200)
+    facet = say("Добавьте к Стекло 4 мм прозрачное 391×267 мм (1 шт.) фацет на всех сторонах. Цена за всё?")
+    quote = facet["quote"]
+    assert quote["quantity"] == 1 and quote["known_subtotal_tg"] == "469.79" and quote["total_tg"] is None
+    assert quote["processing"]["kind"] == "facet" and quote["processing"]["unpriced_services"] == []
+    persisted(quote, 409)
+    removed = say("Тогда без фацета и без всякой обработки, только исходная деталь.", facet["conversation_id"])["quote"]
+    assert (removed["quote_id"], removed["revision"], removed["total_tg"]) == (quote["quote_id"], quote["revision"]+1, "469.79")
+    assert removed["dimensions"] == quote["dimensions"] and removed["processing"]["kind"] == "none"
+    persisted(removed, 200)
+
+
+def test_scalar_dimension_and_unresolved_unit_have_specific_persistent_questions(client, imported):
+    scope = {"dataset_id":imported["dataset_id"], "kb_version":imported["kb_version"], "allow_ai":False}
+    def say(text, conversation=None):
+        body = scope | {"text":text}
+        if conversation:
+            body["conversation_id"] = conversation
+        result = client.post("/api/v1/assistant/turns", json=body)
+        result.raise_for_status()
+        return result.json()
+    partial = say("Стекло 4 мм прозрачное. Одна прямоугольная деталь, длинная сторона 568 мм. "
+                  "Короткую сообщу позже. Нужен общий расчёт без обработки.")
+    assert partial["quote"] is None and partial["status"] == "clarification" and "коротк" in partial["clarification"]
+    convo = partial["conversation_id"]
+    state = client.get("/api/v1/assistant/conversations/" + convo, params={"dataset_id":scope["dataset_id"]}).json()
+    assert state["context"]["length_mm"] == "568" and "width_mm" not in state["context"]
+    fixed = say("32,5 см", convo)["quote"]
+    assert fixed["dimensions"] == {"length_mm":568,"width_mm":325} and fixed["total_tg"] == "830.70"
+    assert client.post("/api/v1/quotes/"+fixed["quote_id"]+"/confirm", json={"dataset_id": scope["dataset_id"],
+                       "expected_revision":fixed["revision"], "confirmed_by":"semantic-regression"}).status_code == 200
+    basis = say("Сколько за Стекло серое 8 мм? У нас закупка может быть как листами, "
+                "так и квадратными метрами; прошу одну цену.")
+    assert basis["quote"] is None and basis["status"] == "clarification"
+    assert "лист" in basis["clarification"] and "квадрат" in basis["clarification"] and "price_basis" in basis["card"]["missing_parameters"]
+    chosen = say("За один лист.", basis["conversation_id"])
+    assert chosen["quote"]["price_basis"] == "per_sheet" and chosen["quote"]["total_tg"] == "90000.00"
+
+
+@pytest.mark.parametrize(("question","count","invalid"), [
+    ("Сначала две детали, прибавьте еще пять таких же", 7, False), ("(семь штук)", 7, False),
+    ("(-2 шт.)", None, True), ("2 шт., из них 1 шт.", None, True),
+])
+def test_count_operators_require_exact_arithmetic(question, count, invalid):
+    data = extract(question)
+    assert data.quantity == count and bool(data.invalid_quantity) == invalid
+
+
+def test_postposed_negation_does_not_hide_additional_service(engine):
+    result = engine.respond("Стекло прозрачное 6 мм 400×300 мм; кромка мне не нужна, с декоративной росписью.")
+    assert result.pricing and result.pricing.total is None and result.pricing.known_subtotal == 960
+    assert result.context.processing == "none" and any("роспис" in s for s in result.context.unpriced_services)

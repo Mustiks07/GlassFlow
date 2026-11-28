@@ -91,6 +91,7 @@ class TurnContext:
     selected_sides: tuple[str, ...] = ()
     unpriced_services: tuple[str, ...] = ()
     price_basis: str = "auto"
+    pending_price_basis: bool = False
     customer_id: str | None = None
     pending_query: str | None = None
 
@@ -111,7 +112,7 @@ class TurnContext:
         for key, value in (data or {}).items():
             if key in {"length_mm", "width_mm", "quantity"}:
                 setattr(context, key, int(value))
-            elif key in {"quantity_assumed", "invalid_quantity", "invalid_dimensions"}:
+            elif key in {"quantity_assumed", "invalid_quantity", "invalid_dimensions", "pending_price_basis"}:
                 setattr(context, key, value == "True")
             elif key == "unpriced_services":
                 context.unpriced_services = tuple(json.loads(value))
@@ -240,6 +241,11 @@ class LocalEngine:
     def _single_turn(self, text: str, context: TurnContext | None, *, inventory_mode: str) -> LocalOutcome:
         context = replace(context) if context else TurnContext()
         ex = extract(text, format_exclusions=self.formats)
+        if not ex.named_axis and (context.length_mm is None) != (context.width_mm is None):
+            scalar = re.fullmatch(r"\s*(?:тогда\s+)?([\d.,]+\s*(?:мм|см|м))\s*[.!]?\s*", ex.text)
+            if scalar:
+                axis = "ширина" if context.width_mm is None else "длина"
+                ex = extract(f"{axis} {scalar[1]}", format_exclusions=self.formats)
         if context.invalid_quantity and ex.quantity_source is None:
             reply = re.sub(r"^(?:(?:беру|нужно|возьмем|пусть будет|точно)\s+)", "", ex.text).strip(" .!")
             count = quantity_value(reply)
@@ -272,7 +278,12 @@ class LocalEngine:
         )
         match: MatchResult | None = None
         if product_turn and not ex.model_codes:
-            match = match_products(self.kb, text)
+            # A standalone answer to the unit question carries no product identifier.
+            # Searching "один лист" as a product can match unrelated "одинарный" devices.
+            basis_reply = context.pending_price_basis and ex.price_basis != "auto" and re.fullmatch(
+                r"(?:(?:тогда|нужно|нужна|выбираю|цену|цена|только|за|на|один|одного|1|целый)\s+)*"
+                r"(?:лист(?:а|ом|ами)?|квадратн\w*\s+метр\w*|м2|кв\.?\s*м)\s*[.!?]?", ex.text)
+            match = MatchResult("not_found", []) if basis_reply else match_products(self.kb, text)
             text_for_pending = text
             strong = match.status == "exact" and match.candidates[0].score >= 4.0
             if context.pending_query and not strong:
@@ -536,7 +547,7 @@ class LocalEngine:
             self._ambiguous(ex, out, match)
             return True
         elif context.product_id and not match.reason_code and (
-            ex.dimensions or ex.quantity or ex.invalid_quantity or ex.invalid_dimensions or ex.ambiguous_dimensions
+            ex.dimensions or ex.named_axis or ex.basis_undecided or ex.quantity or ex.invalid_quantity or ex.invalid_dimensions or ex.ambiguous_dimensions
             or ex.processing_negated or ex.excluded_services or ex.unknown_services or ex.processing != "none" or ex.price_basis != "auto" or ex.edge_sides is not None
         ):
             product = self.kb.product(context.product_id)
@@ -620,7 +631,7 @@ class LocalEngine:
                 out.status, out.clarification = "clarification", question
                 out.missing_parameters.append("dimensions_invalid")
                 out.sentences.append(question)
-        elif context.invalid_dimensions and not (ex.ambiguous_dimensions or ex.invalid_dimensions):
+        elif context.invalid_dimensions and not (ex.ambiguous_dimensions or ex.invalid_dimensions or ex.named_axis):
             if not out.clarification:
                 out.clarification = "Укажите положительные длину и ширину с единицами: прежний размер требует исправления."
                 out.sentences.append(out.clarification)
@@ -628,6 +639,20 @@ class LocalEngine:
             out.missing_parameters.append("dimensions_invalid")
         if ex.quantity is not None:
             context.quantity, context.quantity_assumed = ex.quantity, False
+        if ex.named_axis:
+            axis, size = ex.named_axis
+            setattr(context, axis, size)
+            context.invalid_dimensions = False
+            if ex.missing_axis:
+                setattr(context, ex.missing_axis, None)
+            out.facts.add("dimension", size, "мм", "input:named_axis")
+        if (context.length_mm is None) != (context.width_mm is None):
+            missing_width = context.width_mm is None
+            question = ("Какова ширина детали (короткая сторона) в мм, см или м?" if missing_width
+                        else "Какова длина детали (длинная сторона) в мм, см или м?")
+            out.status, out.clarification = "clarification", out.clarification or question
+            out.missing_parameters.append("width_mm" if missing_width else "length_mm")
+            out.sentences.append(question)
         services = list(context.unpriced_services)
         if ex.clear_services:
             services.clear()
@@ -645,8 +670,17 @@ class LocalEngine:
             context.edge_sides, context.selected_sides = ex.edge_sides, ex.selected_sides
         if ex.price_basis != "auto":
             context.price_basis = ex.price_basis
+            context.pending_price_basis = False
         elif ex.dimensions:
             context.price_basis = "auto"
+            context.pending_price_basis = False
+        if ex.basis_undecided:
+            context.price_basis, context.pending_price_basis = "auto", True
+        if context.pending_price_basis:
+            question = "Какую цену указать: за целый лист или за квадратный метр?"
+            out.status, out.clarification = "clarification", out.clarification or question
+            out.missing_parameters.append("price_basis")
+            out.sentences.append(question)
 
     def _ambiguous(self, ex: Extraction, out: LocalOutcome, match: MatchResult) -> None:
         options = [c.product for c in match.candidates[:4]]

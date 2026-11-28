@@ -27,6 +27,8 @@ _TRIPLE = re.compile(r"\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+
 
 _THRESHOLD = re.compile(r"\bот\s+(\d+)\s*(?:шт|штук)|\bопт(?:ом|ов\w*)?\b|оптов")
 _THICKNESS = re.compile(r"(?<![\dx.,])(\d{1,2})\s*-?\s*(?:мм|миллиметр\w*)\b")
+_AXIS = re.compile(rf"\b(длина|длиной|ширина|шириной|длинн(?:ая|ую)(?: сторона| сторону)?|"
+                   rf"коротк(?:ая|ую)(?: сторона| сторону)?)\s*[:=]?\s*({_NUMBER})\s*({_UNIT})?")
 
 
 def unit_price_basis(text: str) -> str | None:
@@ -56,6 +58,9 @@ class DimensionsProposal:
 class Extraction:
     text: str
     dimensions: list[DimensionsProposal] = field(default_factory=list)
+    named_axis: tuple[str, int] | None = None
+    missing_axis: str | None = None
+    basis_undecided: bool = False
     ambiguous_dimensions: list[str] = field(default_factory=list)
     invalid_dimensions: list[str] = field(default_factory=list)
     quantity: int | None = None
@@ -137,7 +142,7 @@ def extract_dimensions(text: str, exclude: set[str] | None = None) -> tuple[list
                 continue
             found.append(DimensionsProposal(int(a), int(b), match.group(0).strip(), unit, explicit))
     # Explicitly named axes may appear in either order. Each unit belongs to its axis.
-    named = list(re.finditer(rf"\b(длина|длиной|ширина|шириной)\s*[:=]?\s*({_NUMBER})\s*({_UNIT})?", value))
+    named = list(_AXIS.finditer(value))
     axes = {"length" if m.group(1).startswith("длин") else "width": m for m in named}
     if len(named) == 2 and len(axes) == 2 and not found:
         length, width = axes["length"], axes["width"]
@@ -198,8 +203,17 @@ def unpriced_services_for(product_name: str, labels: list[str]) -> list[str]:
     """A named catalogue feature is part of its SKU price. Retain unmatched order modifiers."""
     name = normalize(product_name)
     features = {stem(word) for word in words(name)}
-    return [label for label in labels if label not in name
-            and not all(stem(word) in features for word in words(label))]
+    retained = []
+    for label in labels:
+        item = label
+        if item.startswith("к "):
+            # In «добавьте к [товар с размером и количеством] ...» only the object
+            # of the preposition is a product reference. Preserve every leftover word.
+            item = _PAIR.sub(" ", item[2:])
+            item = re.sub(r"\(?\s*\d+\s*(?:шт\.?|штук\w*|детал\w*)\s*\)?", " ", item)
+        if item not in name and not all(stem(word) in features for word in words(item)):
+            retained.append(label)
+    return retained
 
 
 def _service_scope(value: str, result: Extraction) -> None:
@@ -213,8 +227,13 @@ def _service_scope(value: str, result: Extraction) -> None:
         label = match["label"].strip(" :-")
         if not label:
             continue
+        if match["op"].startswith("добав"):
+            added = re.sub(r"^еще\s+", "", label)
+            _, source, invalid = count_in_text(added)
+            if source and not invalid and source.rstrip(".") == added.rstrip("."):
+                continue
         negated = match["op"].startswith(("без", "исключ", "уб"))
-        if negated and re.fullmatch(r"(?:всей |любой |дополнительной )?обработк[иу]|(?:дополнительных )?услуг", label):
+        if negated and re.fullmatch(r"(?:всей |всякой |любой |дополнительной )?обработк[иу]|(?:дополнительных )?услуг", label):
             result.clear_services = result.processing_negated = True
             covered.append(match.span("label"))
             continue
@@ -233,7 +252,7 @@ def _service_scope(value: str, result: Extraction) -> None:
     for match in tails.finditer(value):
         if not any(left < match.end("label") and match.start("label") < right for left, right in covered):
             label = match["label"].strip()
-            if not re.search(r"\b(?:без|не)\b", label):
+            if not re.search(r"\b(?:без|не)\b", label) and not re.fullmatch(r"(?:одн\w*|един\w*|одинаков\w*) спецификаци\w*", label):
                 active.append(label)
                 covered.append(match.span("label"))
     for name, pattern in _UNKNOWN_SERVICES:
@@ -256,6 +275,19 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
     result = Extraction(text=value)
     dims, ambiguous, invalid = extract_dimensions(text, format_exclusions)
     result.dimensions, result.ambiguous_dimensions, result.invalid_dimensions = dims, ambiguous, invalid
+    axes = list(_AXIS.finditer(value))
+    if not dims and len(axes) == 1:
+        axis, size, unit = axes[0].groups()
+        mm = _to_mm(size, _unit_code(unit) or "mm")
+        if mm is None or mm <= 0 or mm != mm.to_integral() or mm > 20000:
+            result.invalid_dimensions.append(axes[0].group())
+        elif not unit and any(c in size for c in ",."):
+            result.ambiguous_dimensions.append(axes[0].group())
+        else:
+            result.named_axis = ("length_mm" if axis.startswith("длин") else "width_mm", int(mm))
+        missing = re.search(r"\b(коротк\w*|ширин\w*|длин\w*)\s+(?:сторон\w*\s+)?(?:пока\s+)?(?:сообщ\w*|уточн\w*|неизвест\w*|не знаю|позже|потом)", value)
+        if missing:
+            result.missing_axis = "length_mm" if missing[1].startswith("длин") else "width_mm"
 
     threshold = _THRESHOLD.search(value)
     result.tier_inquiry = bool(threshold)
@@ -266,7 +298,9 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
 
     result.thickness_mm = {int(t) for t in _THICKNESS.findall(re.sub(r"\d+(?:x\d+)+", " ", value))}
 
-    if re.search(r"без (?:обработки|кромки)|\b(?:кромк\w*|края|обработк\w*)\s+не\s+(?:нужн\w*|надо|требу\w*|дела\w*|трога\w*|обрабатыва\w*)", value):
+    if re.search(r"без (?:обработки|кромки)|\b(?:кромк\w*|края|обработк\w*)\s+"
+                 r"(?:(?:мне|нам|здесь|делать|добавлять|ставить|учитывать)\s+)?не\s+"
+                 r"(?:нужн\w*|надо|требу\w*|дела\w*|трога\w*|обрабатыва\w*|добавля\w*)", value):
         result.processing_negated = True
     elif re.search(r"кромк", value):
         result.processing = "euro_edge"
@@ -294,6 +328,12 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
     elif re.search(r"за (?:квадратн\w* метр|кв\.? ?м|м2|м²|квадрат)|по цене за м|за 1 м|за метр квадратн", value):
         result.price_basis = "per_m2"
     result.price_basis = unit_price_basis(value) or result.price_basis
+    if (re.search(r"\bлист\w*", value) and re.search(r"квадратн\w*\s+метр|\bм2\b", value)
+            and re.search(r"\b(?:или|либо|как\b.+\bтак и)\b", value)
+            and not re.search(r"обе\s+цен|оба\s+варианта|и ту и другую", value)
+            and re.search(r"одн[уауы]\s+цен|не (?:реш|выбр|определ)|может быть|позже|потом", value)):
+        result.basis_undecided = True
+        result.price_basis = "auto"
     if re.search(r"в розниц|розничн", value) or result.tier_inquiry:
         result.intents.add("tier_prices")
 

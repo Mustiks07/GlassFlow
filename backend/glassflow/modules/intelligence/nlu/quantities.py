@@ -35,7 +35,7 @@ _GROUP_WORD = "|".join(sorted(_GROUP, key=len, reverse=True))
 _ATOM = rf"(?:{_WORDS}|{_DIGITS}\s+(?:{_GROUP_WORD})\b|{_DIGITS})"
 _EXPR = rf"(?:(?:от|до|по|не менее|не более|не|минус|около|примерно|ориентировочно|возможно|то ли|либо|или)\s+)?{_ATOM}(?:\s*,?\s*(?:до|или|либо|то ли|с половиной|с четвертью|[-–])\s*(?:{_ATOM})?)?"
 _NOUN = r"(?:(?:(?:точно|совершенно|абсолютно)\s+)?таки[ех] же|шт\b\.?|штук\w*|штуч\w*|детал\w*|лист(?:а|ов)?\b|издели[йяе]|зеркал(?:а|о)?\b|стек(?:ол|ла|ло)\b|полок)"
-_ADJ = r"(?:одинаков\w*|идентичн\w*|аналогичн\w*|обычн\w*|прозрачн\w*|сер\w*|бронзов\w*|кален\w*|закален\w*|рифлен\w*|зеркальн\w*|черн\w*|бел\w*|матов\w*|тонированн\w*)"
+_ADJ = r"(?:одинаков\w*|идентичн\w*|аналогичн\w*|прямоугольн\w*|квадратн\w*|обычн\w*|прозрачн\w*|сер\w*|бронзов\w*|кален\w*|закален\w*|рифлен\w*|зеркальн\w*|черн\w*|бел\w*|матов\w*|тонированн\w*)"
 _START = r"(?:(?<![\w.,/+\-−])|(?<=[a-zа-я][.,]))"
 _COUNT = re.compile(rf"{_START}(?P<amount>{_EXPR})\s*(?:{_ADJ}\s+){{0,4}}{_NOUN}")
 _EXPLICIT = re.compile(rf"\b(?:в количестве|количеств\w*|кол-?во)\s*[:=]?\s*(?P<amount>{_EXPR}|[^\s,;.?!]+)")
@@ -100,6 +100,8 @@ def count_in_text(value: str, product_name: str = "") -> tuple[int | None, str |
     spans = {}
     for m in matches:
         raw = m["amount"].strip()
+        if raw.startswith("(") and not raw.endswith(")") and value[m.end():].lstrip().startswith(")"):
+            raw = raw[1:].strip()
         if _THRESHOLD.fullmatch(raw) and not re.search(r"\bдо\b", m.group()):
             continue
         start = m.start("amount")
@@ -123,7 +125,8 @@ def count_in_text(value: str, product_name: str = "") -> tuple[int | None, str |
     else:
         connectors = [value[previous[1][0]:following[0]].strip(" ,") for previous, following in zip(ordered, ordered[1:])]
         counts = [item[2] for _, item in ordered]
-        if all(re.fullmatch(r"(?:и\s+)?(?:еще|плюс)(?:\s+еще)?", c) for c in connectors):
+        if all(re.fullmatch(r"(?:и\s+)?(?:еще|плюс|добав(?:ьте|ь|им|ить)|прибав(?:ьте|ь|им|ить))(?:\s+еще)?", c)
+               for c in connectors):
             if all(n > 0 and n == n.to_integral() for n in counts) and sum(counts) <= 2_147_483_647:
                 return int(sum(counts)), source, None
         if len(ordered) == 2 and ordered[0][1][1].startswith("не ") and connectors[0] in {"а", ""}:
