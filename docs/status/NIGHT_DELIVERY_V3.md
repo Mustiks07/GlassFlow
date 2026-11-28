@@ -119,3 +119,17 @@ Hashes:
 Validation:50unique rows/IDs,49Astana,9categories, exact7columns/UTF8-noBOM; Buyer and BuyerApplicationEvidence DTO validation, evidence CSVcity/source/date consistency, validated_csv_sha256, strict artifact guard, one-row/49unchanged invariants PASS. These are static/source checks, not native import/matching/export acceptance. Root quiet OPEN600 using v3 was not touched. No services/native/solver started; no shared scripts/runtime/README changed.
 
 Raw page/HTTP metadata and exact delta summary retained separately under ignored .qa/buyers-v4/. Root should import v4 only into a NEW rehearsal/CONTEST registry and bind its own five cards/manifest; preserve OPEN historical v3 registry inside open_run. New v4 files require subsequent real app import/rehearsal validation by root.
+
+## Staged projection capture → seed → joint facts → one PDF render
+
+Adapted only ignored .qa/helpers/prepare_night_materials.py; production/shared scripts/runtime/README untouched. Operator instructions: .qa/helpers/NIGHT_MATERIALS_STAGES.txt. Helper SHA2562cbc25562b4324224095fe0df35c5db340c900d3090b545a96ce1e7b5dc68bd5.
+
+New explicit --capture-open mode: --repo ROOT --series actualpassedOPEN --output NEW --exe EXACT --data originalOPENprivateDB --port20163. It checks exact frozen stamp and quiescent existing store, uses actual accepted manifest/public-facts, API POST projection with stable idempotency key, GETs persisted snapshot, then gracefully shuts down only its owned EXE. No PDF/solver/newrun/export. Success seed marker is written only after clean exit/no launch-WAL state; database hash recorded. No forced process termination fallback. Default helper mode remains file-only.
+
+Root must then call existing night_rehearsal.py --seed-data-from-stopped OPEN_DB --data NEW_REHEARSAL_DB --output NEW_REHEARSAL_OUTPUT --exe SAME --port19893 --seconds25. This root-owned script copies full quiescent store including projection and accepted exports; do not pre-copy into the fresh data path. Check current DBhash against open-capture.json before seed.
+
+After actual rehearsalPASS/process exit, new --capture-contest mode takes --open-capture OPEN_CAPTURE --contest-export REHEARSAL_OUTPUT/downloaded --readable-evidence OPEN_SERIES/examples-readable-evidence.json and exact EXE/existing seeded rehearsalDB. It GETs both manifests/facts and original projection from the SAME store; checks exact preservation/current assumptions/refs; gracefully stops; writes combined report-evidence-input.json plus descriptor/facts/projection snapshots to NEW output. It creates no projection or PDF. Evidence examples/manifest/economics remain OPEN, contest_public_facts points to rehearsal. Actual readable auxiliary evidence can be prepared with existing prepare_audit_examples.py without touching raw series bytes.
+
+Only then root runs build_reports.py --evidence COMBINED/report-evidence-input.json --output NEW_FINAL_REPORTS --font C:/Windows/Fonts/arial.ttf --only all once, followed by actual page rendering/visual review. Full commands and guards are in the ignored operator text above.
+
+Validation of this adaptation: --help/AST syntax/Ruff PASS only. Capture modes were NOT executed, no HTTP/native/CPU solver run started. Active output/night-open-final-v2 series/runtime59fda remains undisturbed. First actual capture/seed/combined facts results must be recorded by root after quiet completion; no final acceptance is claimed.
