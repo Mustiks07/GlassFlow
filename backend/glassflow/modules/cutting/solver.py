@@ -28,7 +28,7 @@ import numpy as np
 
 from .domain import GAP_MM, NEW, TRIM_MM, Assignment, Snapshot, oriented_size
 from .eligibility import build_eligibility, pair_reason
-from .geometry import Issue, validate_plan
+from .geometry import Issue, canonical_tempered, tempered_orientation_ok, validate_plan
 from .packing import HEURISTICS, SPLITS, Item, MaxRectsBin, make_bin
 
 # --------------------------------------------------------------------------------------------- config
@@ -194,7 +194,15 @@ class _Problem:
                 continue
             self.lock_remnant[lock.part_id] = lock.remnant_id
             self.required[lock.remnant_id].add(lock.part_id)
-            if lock.lock_kind == "placement" and not snapshot.is_tempered(part.material_id):
+            if lock.lock_kind == "placement":
+                if snapshot.is_tempered(part.material_id):
+                    if (lock.x_mm, lock.y_mm, lock.rot) == (None, None, None):
+                        continue  # Legacy whole-piece lock, either valid orientation is allowed.
+                    if lock.x_mm != 0 or lock.y_mm != 0 or lock.rot is None or not tempered_orientation_ok(
+                            part, remnant, lock.rot):
+                        self.conflicts.append(Issue("LOCK_CONFLICT", "Некорректная ориентация или позиция целой детали.",
+                                                    lock.part_id, lock.remnant_id))
+                        continue
                 if lock.x_mm is None or lock.y_mm is None or lock.rot is None:
                     self.conflicts.append(Issue("LOCK_CONFLICT", "Закрепление размещения без координат.",
                                                 lock.part_id, lock.remnant_id))
@@ -339,8 +347,11 @@ class CuttingSolver:
             got = assignments.get(lock.part_id)
             if lock.lock_kind == "none" or got is None or got.remnant_id != lock.remnant_id:
                 continue
-            if lock.lock_kind == "placement" and (got.x_mm, got.y_mm, got.rot) != (lock.x_mm, lock.y_mm, lock.rot)                     and not self.s.is_tempered(self.s.parts[lock.part_id].material_id):
-                continue
+            if lock.lock_kind == "placement":
+                unspecified_whole_piece = (self.s.is_tempered(self.s.parts[lock.part_id].material_id)
+                    and (lock.x_mm, lock.y_mm, lock.rot) == (None, None, None))
+                if not unspecified_whole_piece and (got.x_mm, got.y_mm, got.rot) != (lock.x_mm, lock.y_mm, lock.rot):
+                    continue
             satisfied.append(lock.part_id)
         return SolveOutcome(
             assignments={pid: (Assignment(a.part_id, a.remnant_id, a.x_mm, a.y_mm, a.rot,
@@ -393,38 +404,49 @@ class CuttingSolver:
             part = self.s.parts[pid]
             for rid in self.p.elig.eligible[pid]:
                 remnant = self.s.remnants[rid]
-                rot = 0 if (abs(part.length_mm - remnant.length_mm) <= 2 and abs(part.width_mm - remnant.width_mm) <= 2) else 1
-                patterns.append(Pattern(rid, ((pid, 0, 0, rot),), part.area))
+                placement = canonical_tempered(part, remnant)
+                if placement is None:
+                    continue
+                x, y, rot = self.p.fixed_place.get(rid, {}).get(pid, (0, 0, placement.rot))
+                patterns.append(Pattern(rid, ((pid, x, y, rot),), part.area))
         return patterns
 
     def tempered_matching(self) -> dict[str, Assignment]:
-        """Exact maximum-weight bipartite matching by covered area (Hungarian algorithm)."""
+        """Fix mandatory endpoints before optimizing the remaining bipartite graph."""
+        edges = {(p.part_ids[0], p.remnant_id): p.placements[0] for p in self.tempered_patterns()}
+        mandatory = {}
+        taken = set()
+        for pid in self.p.tempered_parts:
+            rid = self.p.lock_remnant.get(pid)
+            if rid is None or (pid, rid) not in edges:
+                continue
+            if rid in taken:
+                self.p.conflicts.append(Issue("LOCK_CONFLICT", "Две закреплённые детали требуют один целый остаток.",
+                                              pid, rid))
+                continue
+            _, x, y, rot = edges[pid, rid]
+            mandatory[pid] = Assignment(pid, rid, x, y, rot)
+            taken.add(rid)
+        free = {(pid, rid): row for (pid, rid), row in edges.items()
+                if pid not in self.p.lock_remnant and rid not in taken}
+        if not free:
+            return mandatory
         from scipy.optimize import linear_sum_assignment
 
-        parts = [p for p in self.p.tempered_parts if self.p.elig.eligible[p]]
-        remnants = sorted({r for p in parts for r in self.p.elig.eligible[p]})
-        if not parts:
-            return {}
-        index = {r: j for j, r in enumerate(remnants)}
+        parts = sorted({pid for pid, _ in free})
+        remnants = sorted({rid for _, rid in free})
+        rows = {pid: i for i, pid in enumerate(parts)}
+        cols = {rid: j for j, rid in enumerate(remnants)}
         weight = np.zeros((len(parts), len(remnants)))
-        for i, pid in enumerate(parts):
-            for rid in self.p.elig.eligible[pid]:
-                weight[i, index[rid]] = self.s.parts[pid].area
-        rows, cols = linear_sum_assignment(weight, maximize=True)
-        result = {}
-        by_part = {p.part_ids[0] + "|" + p.remnant_id: p for p in self.tempered_patterns()}
-        for i, j in zip(rows, cols, strict=True):
-            if weight[i, j] > 0:
-                pattern = by_part[parts[i] + "|" + remnants[j]]
-                pid, x, y, rot = pattern.placements[0]
-                result[pid] = Assignment(pid, remnants[j], x, y, rot)
-        # A locked tempered part must stay on its remnant: Hungarian on the restricted graph ensures it
-        # when feasible; otherwise report it.
-        for pid, rid in self.p.lock_remnant.items():
-            if pid in self.p.tempered_parts and (pid not in result or result[pid].remnant_id != rid):
-                self.p.conflicts.append(Issue("LOCK_CONFLICT", "Калёная деталь не может остаться на закрепленном куске.",
-                                              pid, rid))
-        return result
+        for pid, rid in free:
+            weight[rows[pid], cols[rid]] = self.s.parts[pid].area
+        selected_rows, selected_cols = linear_sum_assignment(weight, maximize=True)
+        for i, j in zip(selected_rows, selected_cols, strict=True):
+            pid, rid = parts[i], remnants[j]
+            if (pid, rid) in free:
+                _, x, y, rot = free[pid, rid]
+                mandatory[pid] = Assignment(pid, rid, x, y, rot)
+        return mandatory
 
     def greedy_global(self, run: int, kind: str, heuristic: str, split: str, policy: str) -> dict[str, Assignment]:
         keys: list[str] = []
@@ -864,11 +886,15 @@ class CuttingSolver:
         # incumbent merely because MILP has not run yet. Requested locks are
         # still independently enforced by the engine before publication.
         self.offer({}, "initial_complete_plan")
+        if self.p.previous and set(self.p.previous) <= self.s.parts.keys():
+            self.offer({pid: a for pid, a in self.p.previous.items() if a.remnant_id != NEW}, "previous_plan")
         if self.should_stop():
             self.best.search_status = 'limited'
             self.best.stop_reason = self.stop_reason
             return self._finish(self.best, interim=False)
         tempered = self.tempered_matching()
+        if self.p.required:
+            self.offer({pid: a for pid, a in tempered.items() if pid in self.p.lock_remnant}, "mandatory_tempered")
         for pattern in self.tempered_patterns():
             if self.p.pattern_ok_for_locks(pattern):
                 self.pool.add(pattern)
@@ -934,7 +960,8 @@ class CuttingSolver:
         if not outcome.meets_min_free:
             status = 'limited'
         eligible_area = sum(self.s.parts[p].area for p in self.s.part_order if self.p.elig.eligible[p])
-        if outcome.covered_area == eligible_area and outcome.meets_min_free:
+        if (outcome.covered_area == eligible_area and outcome.meets_min_free and not self.p.conflicts
+                and outcome.locks_satisfied == sum(lk.lock_kind != "none" for lk in self.locks)):
             status = "proven_optimal"  # trivial certificate: every individually eligible part is covered
         outcome.search_status = status
         outcome.stop_reason = self.stop_reason
@@ -956,8 +983,8 @@ class CuttingSolver:
         for lock in self.locks:
             got = outcome.assignments.get(lock.part_id)
             if lock.lock_kind != "none" and lock.part_id not in reported and (got is None or got.lock_kind == "none"):
-                conflicts.append(Issue("LOCK_CONFLICT", f"Закрепление {lock.part_id} → {lock.remnant_id} не удалось "
-                                       "выполнить совместно с другими закреплениями.", lock.part_id, lock.remnant_id))
+                conflicts.append(Issue("LOCK_SEARCH_INCOMPLETE", f"Поиск не нашёл размещение {lock.part_id} → "
+                                       f"{lock.remnant_id} в выделенном бюджете.", lock.part_id, lock.remnant_id))
         outcome.conflicts = conflicts
         stats = dict(self.stats)
         stats.update(

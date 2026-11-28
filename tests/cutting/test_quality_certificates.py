@@ -125,3 +125,68 @@ def test_fixed_occupied_area_not_lost_or_laundered_as_new_feasible(availability)
     assert certificate.upper_bound_numerator_mm2 >= 8 * certificate.denominator
     report = verify_certificate(data, certificate)
     assert report.feasible_area_mm2 is None and not report.certified_area_optimal
+
+
+@pytest.mark.parametrize("restriction", ["free_quota", "occupied", "foreign_owner", "placement_lock"])
+def test_single_original_constrained_exact_oracle(restriction):
+    data = input_from_snapshot(make_snapshot([("only", "clear-4", 25, 25, False)],
+        [("p", "o", "clear-4", 10, 10, False)]),
+        config=SolverConfig(profile="quick", time_limit_seconds=2, minimum_free_remnants=0))
+    plan = CuttingEngine().solve(data)
+    assert plan.metrics.covered_area_mm2 == 100
+    previous = create_certificate(data)
+    if restriction == "free_quota":
+        data.config.minimum_free_remnants = 1
+    elif restriction == "occupied":
+        data.occupied_remnant_ids = ["only"]
+    elif restriction == "foreign_owner":
+        data.remnants[0].status = "reserved"
+        data.unavailable_remnant_ids = ["only"]
+    else:
+        data.locks = [Placement(part_id="p", remnant_id="only", x_mm=6, y_mm=6, rot=0, lock_kind="placement")]
+    report = verify_certificate(data, create_certificate(data), plan)
+    assert report.feasible_area_mm2 is None and not report.certified_area_optimal
+    with pytest.raises(ValueError, match="input/rules"):
+        verify_certificate(data, previous)
+    feasible = CuttingEngine().solve(data)
+    expected = 100 if restriction == "placement_lock" else 0
+    assert feasible.metrics.covered_area_mm2 == expected
+    assert verify_certificate(data, create_certificate(data), feasible).feasible_area_mm2 == expected
+
+
+@pytest.mark.parametrize("kind", ["assignment", "placement"])
+def test_tempered_required_pair_wins_before_larger_competitor(kind):
+    data = input_from_snapshot(make_snapshot([("t", "temp-6", 100, 70, False)],
+        [("required", "o", "temp-6", 69, 98, False), ("larger", "o", "temp-6", 102, 72, False)]),
+        config=SolverConfig(profile="quick", time_limit_seconds=2, minimum_free_remnants=0))
+    data.locks = [Placement(part_id="required", remnant_id="t", x_mm=0, y_mm=0, rot=1, lock_kind=kind)]
+    plan = CuttingEngine().solve(data)
+    assert plan.status == "validated" and plan.metrics.covered_area_mm2 == 69 * 98
+    assert [(p.remnant_id, p.rot) for p in plan.placements] == [("t", 1), ("NEW", None)]
+    data.locks.append(Placement(part_id="larger", remnant_id="t", lock_kind="assignment"))
+    conflict = CuttingEngine().solve(data)
+    assert conflict.status == "invalid" and any(i.code == "LOCK_CONFLICT" for i in conflict.issues)
+
+
+def test_http_certificate_no_false_optimum_when_free_original_lost(app_client):
+    from .conftest import register
+    from .test_inventory_api import solve
+
+    app, client = app_client
+    dataset = "quota-http"
+    register(app, dataset, make_snapshot([("fit", "clear-4", 25, 25, False),
+        ("spare", "mirror-4", 25, 25, False)], [("p", "o", "clear-4", 10, 10, False)]))
+    plan = solve(app, client, dataset=dataset,
+        config={"profile": "quick", "time_limit_seconds": 2, "minimum_free_remnants": 1})
+    path = f"/api/v1/plans/{plan['plan_id']}/quality-certificate"
+    initial = client.get(path, params={"dataset_id": dataset}).json()
+    assert initial["report"]["certified_area_optimal"]
+    blocked = client.post("/api/v1/remnants/spare/withdraw", json={
+        "dataset_id": dataset, "expected_version": 0, "reason": "Physical damage"})
+    assert blocked.status_code == 200, blocked.text
+    previous = client.post("/api/v1/cutting/certificates/verify", json={
+        "dataset_id": dataset, "base_plan_id": plan["plan_id"], "certificate": initial["certificate"]})
+    assert previous.status_code == 422
+    after = client.get(path, params={"dataset_id": dataset}).json()
+    assert after["report"]["feasible_area_mm2"] is None and not after["report"]["certified_area_optimal"]
+    assert initial["certificate"]["snapshot_sha256"] != after["certificate"]["snapshot_sha256"]

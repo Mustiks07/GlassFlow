@@ -30,10 +30,8 @@ from glassflow.core.uow import canonical_hash, get_object
 from .conversion import to_assignment
 from .domain import NEW
 from .engine import CuttingEngine
-from .geometry import validate_plan
-from .metrics import compute_metrics
 from .models import CutReservation
-from .proofs import RULES, create_certificate, normalised, snapshot_hash, verify_certificate
+from .proofs import RULES, create_certificate, feasible_metrics, normalised, snapshot_hash, verify_certificate
 from .service import CuttingError, CuttingService
 from .solver import CuttingSolver, Pattern, SolverSettings
 
@@ -133,15 +131,10 @@ def prepare_scenario_job(session, body: ScenarioSolveRequest):
 
 def canonical_candidate(data, plan):
     """Recompute metrics on the COMMON snapshot; worker's metrics and labels are not evidence."""
-    full = normalised(data)
-    report = validate_plan(full, [to_assignment(p) for p in plan.placements],
-        unavailable_remnant_ids=set(data.unavailable_remnant_ids), locks=[to_assignment(p) for p in data.locks])
-    if not report.valid:
+    checked = feasible_metrics(data, plan)
+    if checked is None:
         return None
-    metrics, free = compute_metrics(full, report, plan.metrics.new_reasons,
-        excluded_remnant_ids=set(data.unavailable_remnant_ids) | set(data.occupied_remnant_ids))
-    if metrics.free_original_remnants < data.config.minimum_free_remnants:
-        return None
+    metrics, free = checked
     return plan.model_copy(update={"metrics": metrics, "free_original_remnant_ids": free}, deep=True)
 
 
@@ -280,7 +273,7 @@ def solve_scenarios(payload, context):
             last_published.update(id=value["scenario"]["scenario_id"], quality=quality,
                                   milestones=len(known), at=time.perf_counter())
 
-    if baseline is None or not CuttingEngine().validate(data, baseline).valid:
+    if not reference_current:
         task = data.model_copy(deep=True)
         task.config.time_limit_seconds = max(1, request.config.time_limit_seconds // 3)
         baseline = CuttingEngine().solve(task, _NoIncumbent(context, on_incumbent=checkpoint))
@@ -297,6 +290,19 @@ def solve_scenarios(payload, context):
             candidate = baseline.model_copy(deep=True)
             explanation = ("Текущий допустимый план по площади; глобальный максимум требует сертификата."
                 if strategy == "max_area" else "Стабильный кандидат среди найденных полных планов; изменения сравниваются с явно указанным исходным планом.")
+            if strategy == "max_area" and remaining > .1 and not bridge.cancelled():
+                task = data.model_copy(deep=True)
+                task.previous_placements = list(baseline.placements)
+                task.config.time_limit_seconds = max(1, int(remaining / (len(candidate_ids) - len(alternatives))))
+                attempted = CuttingEngine().solve(task, bridge)
+                checked = canonical_candidate(data, attempted)
+                if (checked is not None and robust_valid(data, request, checked)
+                        and checked.metrics.covered_area_mm2 >= baseline.metrics.covered_area_mm2
+                        and (not robust_valid(data, request, baseline)
+                             or (checked.metrics.covered_area_mm2, checked.metrics.fully_covered_orders)
+                             > (baseline.metrics.covered_area_mm2, baseline.metrics.fully_covered_orders))):
+                    candidate = checked
+                    explanation = "Поиск улучшил допустимый план по площади или числу целых заказов при равной площади."
         elif strategy == "whole_orders":
             # The complete validated baseline is already a feasible point of
             # this objective, even when no search time remains. A timeout must
@@ -410,6 +416,8 @@ def validate_scenarios(payload, result):
             if canonical_candidate(data, candidate) != candidate or not robust_valid(data, request, candidate):
                 return False
             if alternative.proof != verify_certificate(data, certificate, candidate):
+                return False
+            if alternative.strategy == "max_area" and candidate.metrics.covered_area_mm2 < scenario.baseline.metrics.covered_area_mm2:
                 return False
             if alternative.strategy == "whole_orders" and candidate.metrics.covered_area_mm2 < scenario.baseline.metrics.covered_area_mm2 - request.area_concession_mm2:
                 return False

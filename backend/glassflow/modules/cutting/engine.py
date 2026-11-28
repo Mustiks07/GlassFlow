@@ -84,6 +84,8 @@ class CuttingEngine:
         previous = {p.part_id: to_assignment(p) for p in snapshot.previous_placements}
         meta = {
             "engine": ENGINE_VERSION,
+            "occupied_remnants_json": json.dumps(snapshot.occupied_remnant_ids, ensure_ascii=False),
+            "unavailable_remnants_json": json.dumps(snapshot.unavailable_remnant_ids, ensure_ascii=False),
             "input_sha256": input_hash(snapshot),
             "python": platform.python_version(),
             "machine": platform.machine(),
@@ -131,8 +133,8 @@ class CuttingEngine:
         # Validate against the ORIGINAL task: every requested lock, not only the ones the solver satisfied.
         # A geometrically valid alternative that breaks a lock is returned as ``invalid`` with LOCK_* issues,
         # i.e. a proposal for the manager, never a validated solution of the requested task.
-        report = validate_plan(full, rows, unavailable_remnant_ids=unavailable,
-                               locks=requested + [a for a in rows if a.lock_kind != "none"])
+        report = validate_plan(full, rows, unavailable_remnant_ids=set(data.unavailable_remnant_ids) | unavailable,
+                               occupied_remnant_ids=data.occupied_remnant_ids, locks=requested)
         metrics, free = compute_metrics(full, report, outcome.new_reasons,
             excluded_remnant_ids=set(data.unavailable_remnant_ids) | set(data.occupied_remnant_ids))
         status = "validated" if report.valid else "invalid"
@@ -158,7 +160,7 @@ class CuttingEngine:
                                     invalid_part_ids=[], missing_part_ids=[])
         report = validate_plan(full, [to_assignment(p) for p in plan.placements],
                                unavailable_remnant_ids=snapshot.unavailable_remnant_ids,
-                               locks=[to_assignment(p) for p in snapshot.locks])
+                               occupied_remnant_ids=snapshot.occupied_remnant_ids, locks=[to_assignment(p) for p in snapshot.locks])
         return ValidationResult(valid=report.valid, errors=[i.as_text() for i in report.issues],
                                 invalid_part_ids=report.invalid_part_ids, missing_part_ids=report.missing_part_ids,
                                 issues=[to_plan_issue(i) for i in report.issues], plan_revision=plan.revision)

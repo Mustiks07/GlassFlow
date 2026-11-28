@@ -26,6 +26,7 @@ from .conversion import snapshot_from_input, to_assignment
 from .domain import GAP_MM, TEMPERED_TOLERANCE_MM, TRIM_MM, Snapshot
 from .eligibility import pair_reason
 from .geometry import validate_plan
+from .metrics import compute_metrics
 
 RULES = {"schema": "assignment-relaxation-v1", "trim_mm": TRIM_MM, "gap_mm": GAP_MM,
          "tempered_tolerance_mm": TEMPERED_TOLERANCE_MM, "premium_on_defect": False,
@@ -33,7 +34,9 @@ RULES = {"schema": "assignment-relaxation-v1", "trim_mm": TRIM_MM, "gap_mm": GAP
 
 
 def snapshot_hash(data: SolveInput):
-    return canonical_hash(data.model_dump(mode="json", exclude={"config"}))
+    fields = data.model_dump(mode="json", exclude={"config"})
+    fields["minimum_free_remnants"] = data.config.minimum_free_remnants
+    return canonical_hash(fields)
 
 
 def normalised(data):
@@ -112,6 +115,24 @@ def expected_coefficients(row, columns, snapshot):
     raise ValueError("Unknown inequality")
 
 
+def feasible_metrics(data, plan):
+    """Check a complete coordinate witness against the actual captured commitments."""
+    if plan.dataset_id != data.dataset_id:
+        return None
+    actual = normalised(data)
+    unavailable = set(data.unavailable_remnant_ids)
+    occupied = set(data.occupied_remnant_ids)
+    locks = [to_assignment(p) for p in data.locks]
+    report = validate_plan(actual, [to_assignment(p) for p in plan.placements],
+        unavailable_remnant_ids=unavailable, occupied_remnant_ids=occupied, locks=locks)
+    if not report.valid:
+        return None
+    metrics, free = compute_metrics(actual, report, plan.metrics.new_reasons, excluded_remnant_ids=occupied | unavailable)
+    if len(free) < data.config.minimum_free_remnants:
+        return None
+    return metrics, free
+
+
 def verify_certificate(data: SolveInput, certificate: AreaCertificate, plan=None):
     """Pure verifier: no SciPy/OR-Tools or trust in solver status, floats or supplied totals."""
     if (certificate.dataset_id != data.dataset_id or certificate.snapshot_sha256 != snapshot_hash(data)
@@ -142,11 +163,9 @@ def verify_certificate(data: SolveInput, certificate: AreaCertificate, plan=None
     if plan is not None:
         # Bound relaxation may reopen fixed consumed pieces. This is NEVER
         # evidence that the old historical allocation can be newly executed.
-        actual = normalised(data)
-        report = validate_plan(actual, [to_assignment(p) for p in plan.placements],
-            unavailable_remnant_ids=set(data.unavailable_remnant_ids), locks=[to_assignment(p) for p in data.locks])
-        if plan.dataset_id == data.dataset_id and report.valid:
-            feasible = sum(snapshot.parts[pid].area for pid in report.ok_part_ids)
+        checked = feasible_metrics(data, plan)
+        if checked is not None:
+            feasible = checked[0].covered_area_mm2
             if feasible * certificate.denominator > bound:
                 raise ValueError("Feasible plan exceeds certificate")
     return AreaProofReport(certificate_verified=True, snapshot_sha256=certificate.snapshot_sha256,

@@ -292,3 +292,50 @@ def test_real_multiline_basket_choice_returns_canonical_selection_without_reserv
     basket = helpers.action(client, basket, "confirm", kind="baskets")
     basket = helpers.action(client, basket, "reserve", kind="baskets")
     assert basket["reservation"]["state"] == "active"
+
+
+def test_max_area_job_improves_valid_stored_all_new(scenario_runtime):
+    from glassflow.contracts.cutting import SolverConfig
+    from glassflow.modules.cutting.conversion import input_from_snapshot
+    from glassflow.modules.cutting.engine import CuttingEngine
+    from glassflow.modules.cutting.service import CuttingService
+
+    app, client = scenario_runtime
+    with write_transaction(app.state.session_factory) as session:
+        service = CuttingService(session)
+        data = input_from_snapshot(service.load_snapshot("decision-new"), config=SolverConfig(
+            profile="quick", time_limit_seconds=2, minimum_free_remnants=0))
+        data.unavailable_remnant_ids = [r.remnant_id for r in data.remnants]
+        stored = service.store_solver_plan("decision-new", CuttingEngine().solve(data))
+    scenario = solve(client, base_plan_id=stored.plan_id, strategies=["max_area"])
+    alt = scenario["alternatives"][0]
+    assert scenario["baseline"]["metrics"]["covered_area_mm2"] == 0
+    assert alt["plan"]["metrics"]["covered_area_mm2"] == alt["delta_covered_area_mm2"] == 400
+    assert alt["proof"]["certified_area_optimal"]
+    assert all(r["status"] == "available" for r in client.get(
+        "/api/v1/remnants", params={"dataset_id": "decision-new"}).json())
+
+
+def test_durable_tempered_job_honors_rotated_required_part(scenario_runtime):
+    app, client = scenario_runtime
+    dataset = "tempered-worker"
+    with write_transaction(app.state.session_factory) as session:
+        session.add(DatasetRow(id=dataset, name=dataset, mode="workspace", fingerprint=dataset,
+                              source_hashes={}, row_counts={}))
+    register(app, dataset, make_snapshot([("sheet", "temp-6", 100, 70, False)],
+        [("p", "o", "temp-6", 68, 99, False), ("bigger", "o", "temp-6", 102, 72, False)]))
+    job = client.post("/api/v1/cutting/solve", json={"dataset_id": dataset, "locks": [
+        {"part_id": "p", "remnant_id": "sheet", "lock_kind": "placement", "x_mm": 0, "y_mm": 0, "rot": 1}],
+        "config": {"profile": "quick", "time_limit_seconds": 3, "minimum_free_remnants": 0}})
+    assert job.status_code == 202, job.text
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        state = client.get(f"/api/v1/jobs/{job.json()['job_id']}").json()
+        if state["state"] not in {"queued", "running"}:
+            break
+        time.sleep(.05)
+    assert state["state"] == "completed", state
+    plan = state["result"]
+    assert plan["metrics"]["covered_area_mm2"] == 68 * 99
+    required = next(row for row in plan["placements"] if row["part_id"] == "p")
+    assert required["remnant_id"] == "sheet" and required["rot"] == 1

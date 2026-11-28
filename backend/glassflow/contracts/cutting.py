@@ -176,6 +176,7 @@ class QualityCertificateEvidence(DTO):
 
 
 class CertificateVerifyRequest(DatasetRequest):
+    revision: NonnegativeInt | None = None
     certificate: AreaCertificate
     base_plan_id: str | None = None
 
@@ -570,6 +571,8 @@ class PlanSummary(DTO):
 
 
 class SolveInput(DatasetRequest):
+    reservation_state_sha256: str = ""
+    """Digest of active reservation identities, owners and versions at capture time."""
     materials: list[Material]
     remnants: list[Remnant]
     parts: list[Part]

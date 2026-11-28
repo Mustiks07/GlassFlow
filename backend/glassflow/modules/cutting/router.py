@@ -303,12 +303,12 @@ def confirm_decision_scenario(request: Request, scenario_id: str, body: Scenario
 def verify_area_certificate(request: Request, body: CertificateVerifyRequest):
     from .proofs import verify_certificate
 
-    data = _run(request, lambda s: s.solve_input(SolveRequest(
-        dataset_id=body.dataset_id, base_plan_id=body.base_plan_id)), write=False)
-    if isinstance(data, JSONResponse):
-        return data
+    captured = _run(request, lambda s: s.quality_snapshot(body.dataset_id, body.base_plan_id, body.revision), write=False)
+    if isinstance(captured, JSONResponse):
+        return captured
+    data, plan = captured
     try:
-        return verify_certificate(data, body.certificate)
+        return verify_certificate(data, body.certificate, plan)
     except ValueError as exc:
         return _error(CuttingError(422, "INVALID_CERTIFICATE", str(exc)), str(uuid.uuid4()))
 
@@ -318,10 +318,7 @@ def plan_quality_certificate(request: Request, plan_id: str, dataset_id: str,
                              revision: Annotated[int | None, Query(ge=0)] = None):
     from .proofs import create_certificate, verify_certificate
 
-    def capture(service):
-        return (service.solve_input(SolveRequest(dataset_id=dataset_id, base_plan_id=plan_id)),
-                service.get_plan(dataset_id, plan_id, revision))
-    captured = _run(request, capture, write=False)
+    captured = _run(request, lambda s: s.quality_snapshot(dataset_id, plan_id, revision), write=False)
     if isinstance(captured, JSONResponse):
         return captured
     data, plan = captured
