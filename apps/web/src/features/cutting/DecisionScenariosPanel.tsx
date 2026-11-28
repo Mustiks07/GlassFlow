@@ -9,6 +9,7 @@ import {useAppStore} from '../../state/store';
 import {Button, Details, ErrorState, Panel, StatusBadge, TableWrap} from '../../ui/kit';
 import {JobPanel} from '../shell/JobPanel';
 import {useJob} from '../shell/useJob';
+import {humanActor} from '../../ui/human';
 
 type Scenario = components['schemas']['DecisionScenario'];
 type Summary = components['schemas']['DecisionScenarioSummary'];
@@ -69,7 +70,8 @@ export function DecisionScenariosPanel({dataset, plan, remnants, parts}: {datase
     {strategies.includes('free_original') && <Details summary="Какие исходные куски освободить">{remnants.filter(row => row.original || row.origin === 'source').map(row => <label key={row.remnant_id}><input type="checkbox" checked={free.includes(row.remnant_id)} onChange={event => {setFree(current => event.target.checked ? [...current, row.remnant_id] : current.filter(id => id !== row.remnant_id)); changed();}} /> {row.remnant_id} · {row.location_raw}</label>)}</Details>}
     {strategies.includes('preserve_known_orders') && <Details summary="Какие известные заказы учитывать">{[...new Set(parts.map(part => part.order_id))].map(id => <label key={id}><input type="checkbox" checked={protectedOrders.includes(id)} onChange={event => {setProtectedOrders(current => event.target.checked ? [...current, id] : current.filter(value => value !== id)); changed();}} /> Заказ {id}</label>)}</Details>}
     <label>Профиль размеров<select aria-label="Профиль размеров" value={profile} onChange={event => {setProfile(event.target.value as typeof profile); changed();}}><option value="actual">Текущие фактические размеры</option><option value="operator_interval_lower">Нижняя граница подтверждённого диапазона</option></select></label>
-    {profile === 'operator_interval_lower' && <label>Подтверждённый диапазон наблюдения<select aria-label="Подтверждённый диапазон наблюдения" value={intervalId} onChange={event => {setIntervalId(event.target.value); changed();}}><option value="">Выберите реальный замер</option>{intervals.data?.filter(event => event.measurement_interval && event.remnant_id).map(event => <option key={event.event_id} value={event.event_id}>{event.remnant_id} · {formatDateTime(event.created_at)} · {event.operator}</option>)}</select></label>}
+    {profile === 'operator_interval_lower' && <label>Подтверждённый диапазон наблюдения<select aria-label="Подтверждённый диапазон наблюдения" value={intervalId} onChange={event => {setIntervalId(event.target.value); changed();}}><option value="">Выберите реальный замер</option>{intervals.data?.filter(event => event.measurement_interval && event.remnant_id).map(event => <option key={event.event_id} value={event.event_id}>{event.remnant_id} · {formatDateTime(event.created_at)} · {humanActor(event.operator)}</option>)}</select></label>}
+    {profile === 'operator_interval_lower' && interval && <Details summary="Сведения о сотруднике замера для поддержки"><p>Идентификатор сотрудника: {interval.operator}</p></Details>}
     <Button busy={busy} disabled={!requestValid || (job.data && !['completed', 'failed', 'cancelled', 'interrupted'].includes(job.data.state))} onClick={solve}>Рассчитать полные варианты</Button>
     {jobId && <JobPanel jobId={jobId} title="Сравнение полных вариантов" />}
     {scenario.data && scenario.data.scenario_id === jobScenarioId && job.data && ['cancelled', 'interrupted', 'failed'].includes(job.data.state) && <p role="status">Поиск остановлен. Открыт последний сохранённый допустимый комплект; это не завершённый поиск всех целей. Перед применением перепроверьте выбранный вариант.</p>}
