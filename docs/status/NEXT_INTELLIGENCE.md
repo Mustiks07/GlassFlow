@@ -37,3 +37,11 @@ Critical LUNA завершён:12 задач,41 реальный model call,0 pr
 ## Осталось и следующий шаг
 
 Подключить D1 compare/choose canonical scenarios после C2 API checkpoint и независимого ревью; затем конкретные исправления по hidden workflow. Интеграционные C1 browser/EXE и hidden acceptance ещё not_run. Предложения по улучшению model path перечислены в LIVE_REVIEW; будущие эксперименты не считаются выполненными. Старый disclosed149/149 и независимые baseline30/30+QA8/8 не являются live приёмкой.
+
+## Wave2 после интеграции 5c4afe8
+
+Актуальная общая база 5c4afe88f2124c14cf758f826b87abc39fc78790 fast-forward включена без потери root/C2/C1/independent fixes. D4 теперь использует public C2 сценарии: compare_variants job→два полных варианта одного snapshot→choose_variant с явными версиями→новый canonical cut_selection→bind/confirm/reserve. Реальный HTTP/import/SQLite тест прошёл, выбор не резервирует автоматически; ошибки piece versions блокируются.
+
+Добавлен model-assisted proposal API через существующий ResilientClient и строгий ToolSpec. Он допускает лишь bounded goal/refs/steps, не команды/прямые mutations; deterministic/fallback проходит тот же граф. Применение proposal_ref проверяет customer/operator/request/KB. Реальный BasisWeb gpt-6.1-terra вызов: origin=model,1 call,553 input/64 output; plan origin=model_assisted_typed_plan,0 reserves. Evidence real-intent-proposal.json. Прямое исполнение остаётся доменным, это не свободный «чистый LLM ответ» и не quality PASS.
+
+Тесты proposal3/3 PASS (scripted provider boundary, явно не live); targeted D4+ai_resilience+live_acceptance37 PASS, включая новый D1 сквозной путь. PROMPT v9 усилен по конкретным сбоям v8: краткий catalog→quote→submit и отсутствие перефразирования signed commercial refs. Renderer каталожной reference теперь выводит ₸/м²/лист/шт. человечески, без enum per_m2 и без неверного «10000 м²». F5 verifier/evaluator не ослаблены. Ограниченное повторное сравнение live — следующим checkpoint, ещё не PASS.

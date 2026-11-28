@@ -22,7 +22,19 @@
 
 Применение требует исходных customer/operator, expected plan/basket versions, актуальных KB и quote revisions. Совместная геометрия/резерв проходят прежние guards. Повтор с тем же ключом возвращает прежний результат, завершённый шаг с актуальной версией и новым ключом не повторяет effects. До human confirmation нет резерва/расхода. План никогда сам не подтверждает физический расход.
 
-Текущий planner — `deterministic_typed_plan`, model_call_count=0. Это рабочий локальный путь и форма той же задачи, не live-ответ модели. Существующие model-first/hybrid измеряются отдельно. Множественные D1 альтернативы подключаются к canonical scenario API отдельным checkpoint после его готовности; один joint selection не называется двумя вариантами.
+Исполнение графа типизированное, model_call_count=0: модель не исполняет действия. При прямом создании planner имеет origin=deterministic_typed_plan. Существующие model-first/hybrid ответы измеряются отдельно.
+
+## Полные варианты D1
+
+`compare_variants=true` добавляет после joint_selection шаг compare_variants: canonical cutting.scenarios job для max_area/whole_orders на одном снимке. Никаких отдельных независимых кандидатов, выдаваемых за совместную раскладку. `IntentPlan.decision_scenario` содержит полные планы/дельты/proof scope. Следующий шаг choose_variant требует candidate_id, expected_scenario_version и expected_remnant_versions всех используемых кусков. Canonical confirm создаёт новый cut_selection без резерва; затем обычный bind/confirm/reserve использует именно его. Если оба подхода нашли одинаковый план, это отражено same_as_baseline, а не выдано за улучшение. Бюджет задаётся comparison_budget_seconds, допустимая уступка площади — area_concession_mm2.
+
+## Проверяемое предложение модели
+
+`POST /assistant/intent-proposals`: dataset/customer/operator/request_text; requested_goal/compare_variants optional, allow_ai=false по умолчанию. Тот же локальный разбор сохраняет строки и missing facts. При явно разрешённом AI используется существующий ResilientClient с единственным ToolSpec submit_intent_plan. Модель может предложить только enum goal, compare flag, текущие line_refs/missing_line_ids и строго разрешённый порядок шагов. Любые SQL/URL/дополнительные поля, чужие ссылки, иной DAG или противоречие явному выбору отвергаются; сохраняется fallback с причиной и реальными attempts. Модель не задаёт цены, размеры или количество и ничего не применяет.
+
+Результат — immutable proposal с origin=model/deterministic/fallback, model_call_count, provider/model_id, prompt_version и input_hash. Создание плана с proposal_ref проверяет исходных customer/operator/request/KB и соответствие выбранной цели/вариантов. Настоящее подтверждённое предложение модели даёт plan origin=model_assisted_typed_plan; proposal_model_call_count отдельно отражает уже выполненные вызовы, execution model_call_count остаётся0 (не считать их второй раз). Неизвестные параметры уточняются теми же формами и версиями.
+
+`docs/ai/evidence/next-stage/real-intent-proposal.json` — реальный HTTP/SQLite и BasisWeb gpt-6.1-terra:1 model call,553 input/64 output tokens, валидный typed draft→канонический план,0 резервов. Это доказательство подключения, не независимый экзамен качества и не «чистый ответ LLM»: модель предложила структуру, код проверил факты/граф и будет выполнять команды.
 
 ## Проверки и границы
 
