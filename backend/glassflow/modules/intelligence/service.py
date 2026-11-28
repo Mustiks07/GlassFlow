@@ -11,6 +11,7 @@ import hashlib
 import json
 import statistics
 import uuid
+from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -514,7 +515,8 @@ class IntelligenceService:
             )
         )
 
-    def calculate_quote(self, request: QuoteRequest) -> Quote:
+    def prepare_quote(self, request: QuoteRequest) -> Quote:
+        """Compute a checked draft without writing; caller may store it in its own UoW."""
         catalog = self._current(request.dataset_id, request.kb_version)
         product, result, mapping = self._price(catalog, request)
         inventory = self._inventory(catalog, request, mapping)
@@ -522,6 +524,10 @@ class IntelligenceService:
             catalog, request, product, result, mapping,
             quote_id=str(uuid.uuid4()), revision=1, created_at=self.clock(), inventory=inventory,
         )
+        return quote
+
+    def calculate_quote(self, request: QuoteRequest) -> Quote:
+        quote = self.prepare_quote(request)
         with self.session_factory.begin() as session:
             self._store_revision(session, quote, request)
         return quote
@@ -623,10 +629,12 @@ class IntelligenceService:
             self._store_revision(session, quote, new_request)
         return quote
 
-    def confirm_quote(self, quote_id: str, request: QuoteConfirmRequest, idempotency_key: str | None = None) -> Quote:
+    def confirm_quote(self, quote_id: str, request: QuoteConfirmRequest, idempotency_key: str | None = None,
+                      *, session=None) -> Quote:
+        caller_session = session
         body_hash = hashlib.sha256(request.model_dump_json().encode()).hexdigest()
         catalog = self.catalog_for(request.dataset_id)
-        with self.session_factory() as session:
+        with nullcontext(caller_session) if caller_session is not None else self.session_factory() as session:
             rows = self._rows(session, request.dataset_id, quote_id)
         latest = rows[-1]
         target = next((r for r in rows if r.revision == request.expected_revision), None)
@@ -646,7 +654,7 @@ class IntelligenceService:
         quote = self._view(target, catalog.kb.version)
         # Also protect persisted assistant drafts from before the completeness
         # guard: their linked turn may contain an unresolved mandatory parameter.
-        with self.session_factory() as session:
+        with nullcontext(caller_session) if caller_session is not None else self.session_factory() as session:
             turns = session.scalars(
                 select(TurnRow).join(ConversationRow, TurnRow.conversation_id == ConversationRow.conversation_id)
                 .where(ConversationRow.dataset_id == request.dataset_id,
@@ -671,7 +679,7 @@ class IntelligenceService:
         quote.status = "confirmed"
         quote.preliminary = False
         quote.confirmed_at, quote.confirmed_by = self.clock(), request.confirmed_by
-        with self.session_factory.begin() as session:
+        with nullcontext(caller_session) if caller_session is not None else self.session_factory.begin() as session:
             row = session.get(QuoteRevisionRow, target.id)
             if row.status != "calculated":
                 raise IntelligenceError(409, "ALREADY_CONFIRMED", "Ревизия изменена параллельно.")
