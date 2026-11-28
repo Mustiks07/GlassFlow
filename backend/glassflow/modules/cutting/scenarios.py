@@ -151,12 +151,14 @@ def robust_valid(data, request, plan):
 
 
 class _NoIncumbent:
-    def __init__(self, context, on_incumbent=None):
+    def __init__(self, context, on_incumbent=None, deadline=None):
+        self.deadline = deadline
         self.context = context
         self.on_incumbent = on_incumbent
 
     def cancelled(self):
-        return bool(self.context is not None and self.context.cancelled())
+        return bool((self.context is not None and self.context.cancelled()) or
+                    (self.deadline is not None and time.perf_counter() >= self.deadline))
 
     def incumbent(self, value):
         # Only a complete bundle validated against its snapshot is published.
@@ -264,7 +266,8 @@ def solve_scenarios(payload, context):
                 alternative.proof = verify_certificate(data, certificate, alternative.plan)
             all_alternatives.append(alternative)
         value = bundle(current_baseline, all_alternatives, "search_in_progress")
-        quality = (current_baseline.metrics.covered_area_mm2, current_baseline.metrics.fully_covered_orders)
+        plans = [current_baseline, *(a.plan for a in all_alternatives if a.plan)]
+        quality = max((p.metrics.covered_area_mm2, p.metrics.fully_covered_orders) for p in plans)
         changed_state = (last_published["id"] != value["scenario"]["scenario_id"])
         significant = (last_published["quality"] is None or quality > last_published["quality"] or
                        len(known) > last_published["milestones"])
@@ -281,6 +284,19 @@ def solve_scenarios(payload, context):
     if baseline is None:
         raise ValueError("No complete independently valid baseline for these hard constraints")
     checkpoint(baseline)
+    def alternative_for(strategy, candidate, explanation):
+        before = {p.part_id: p for p in (comparison_reference or baseline).placements}
+        changed = [] if candidate is None else [a.part_id for a in candidate.placements
+            if a.part_id not in before or (a.remnant_id, a.x_mm, a.y_mm, a.rot) != (before[a.part_id].remnant_id,
+                before[a.part_id].x_mm, before[a.part_id].y_mm, before[a.part_id].rot)]
+        return ScenarioAlternative(candidate_id=candidate_ids[strategy], strategy=strategy,
+            status="not_found" if candidate is None else ("available" if changed else "same_as_baseline"),
+            plan=candidate, explanation_ru=explanation if candidate else "Вариант не найден; обязательства и склад не изменены.",
+            delta_covered_area_mm2=0 if candidate is None else candidate.metrics.covered_area_mm2 - baseline.metrics.covered_area_mm2,
+            delta_fully_covered_orders=0 if candidate is None else candidate.metrics.fully_covered_orders - baseline.metrics.fully_covered_orders,
+            changed_part_ids=changed, new_part_ids=[] if candidate is None else [p.part_id for p in candidate.placements if p.remnant_id == NEW],
+            free_original_remnant_ids=[] if candidate is None else candidate.free_original_remnant_ids)
+
     alternatives = []
     for strategy in dict.fromkeys(request.strategies):
         candidate = None
@@ -293,16 +309,26 @@ def solve_scenarios(payload, context):
             if strategy == "max_area" and remaining > .1 and not bridge.cancelled():
                 task = data.model_copy(deep=True)
                 task.previous_placements = list(baseline.placements)
-                task.config.time_limit_seconds = max(1, int(remaining / (len(candidate_ids) - len(alternatives))))
-                attempted = CuttingEngine().solve(task, bridge)
-                checked = canonical_candidate(data, attempted)
-                if (checked is not None and robust_valid(data, request, checked)
-                        and checked.metrics.covered_area_mm2 >= baseline.metrics.covered_area_mm2
-                        and (not robust_valid(data, request, baseline)
-                             or (checked.metrics.covered_area_mm2, checked.metrics.fully_covered_orders)
-                             > (baseline.metrics.covered_area_mm2, baseline.metrics.fully_covered_orders))):
+                allocation = remaining / (len(candidate_ids) - len(alternatives))
+                task.config.time_limit_seconds = max(1, int(allocation))
+                end = time.perf_counter() + allocation
+
+                def keep_area(proposal):
+                    nonlocal candidate, explanation
+                    checked = canonical_candidate(data, proposal)
+                    if checked is None or not robust_valid(data, request, checked):
+                        return
+                    key = (checked.metrics.covered_area_mm2, checked.metrics.fully_covered_orders)
+                    if key[0] < baseline.metrics.covered_area_mm2:
+                        return
+                    if robust_valid(data, request, candidate) and key <= (
+                            candidate.metrics.covered_area_mm2, candidate.metrics.fully_covered_orders):
+                        return
                     candidate = checked
-                    explanation = "Поиск улучшил допустимый план по площади или числу целых заказов при равной площади."
+                    explanation = "Сохранён лучший найденный допустимый вариант по площади и целым заказам при равной площади."
+                    checkpoint(baseline, [*alternatives, alternative_for(strategy, candidate, explanation)])
+
+                keep_area(CuttingEngine().solve(task, _NoIncumbent(context, on_incumbent=keep_area, deadline=end)))
         elif strategy == "whole_orders":
             # The complete validated baseline is already a feasible point of
             # this objective, even when no search time remains. A timeout must
@@ -349,17 +375,7 @@ def solve_scenarios(payload, context):
             valid = False
         if not valid:
             candidate = None
-        before = {p.part_id: p for p in (comparison_reference or baseline).placements}
-        changed = [] if candidate is None else [a.part_id for a in candidate.placements
-            if a.part_id not in before or (a.remnant_id, a.x_mm, a.y_mm, a.rot) != (before[a.part_id].remnant_id,
-                before[a.part_id].x_mm, before[a.part_id].y_mm, before[a.part_id].rot)]
-        alternatives.append(ScenarioAlternative(candidate_id=candidate_ids[strategy], strategy=strategy,
-            status="not_found" if candidate is None else ("available" if changed else "same_as_baseline"),
-            plan=candidate, explanation_ru=explanation if candidate else "Вариант не найден; обязательства и склад не изменены.",
-            delta_covered_area_mm2=0 if candidate is None else candidate.metrics.covered_area_mm2 - baseline.metrics.covered_area_mm2,
-            delta_fully_covered_orders=0 if candidate is None else candidate.metrics.fully_covered_orders - baseline.metrics.fully_covered_orders,
-            changed_part_ids=changed, new_part_ids=[] if candidate is None else [p.part_id for p in candidate.placements if p.remnant_id == NEW],
-            free_original_remnant_ids=[] if candidate is None else candidate.free_original_remnant_ids))
+        alternatives.append(alternative_for(strategy, candidate, explanation))
         checkpoint(baseline, alternatives)
     # Stability is evaluated against the preserved approved/historical reference,
     # never against a silently substituted repaired baseline.

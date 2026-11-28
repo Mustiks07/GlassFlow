@@ -349,7 +349,7 @@ def test_area_proof_background_job_persists_verified_minimum(scenario_runtime):
     from glassflow.contracts.cutting import SolverConfig, SolveRequest
     from glassflow.core.models import ObjectRow
     from glassflow.modules.cutting.engine import CuttingEngine
-    from glassflow.modules.cutting.proofs import create_certificate, store_area_proof
+    from glassflow.modules.cutting.proofs import certificate_cache_id, create_certificate, store_area_proof
     from glassflow.modules.cutting.service import CuttingService
 
     app, client = scenario_runtime
@@ -384,5 +384,50 @@ def test_area_proof_background_job_persists_verified_minimum(scenario_runtime):
         weaker.upper_bound_numerator_mm2 *= 2
         store_area_proof(session, dataset, {"cutting_snapshot": data.model_dump(mode="json"),
                                            "certificate": weaker.model_dump(mode="json")})
-        entry = session.get(ObjectRow, (dataset, "cut_area_certificate", weaker.snapshot_sha256))
+        entry = session.get(ObjectRow, (dataset, "cut_area_certificate", certificate_cache_id(data)))
         assert entry.version == 1 and entry.data == result["certificate"]
+        entry.data = entry.data | {"upper_bound_numerator_mm2": 0}
+    recovered = client.get(path, params={"dataset_id": dataset})
+    assert recovered.status_code == 200 and recovered.json()["report"]["certified_area_optimal"]
+    with app.state.session_factory() as session:
+        assert session.get(ObjectRow, (dataset, "cut_area_certificate", certificate_cache_id(data))).version == 2
+
+
+def test_d1_retains_improved_checkpoint_if_inner_search_is_interrupted(scenario_runtime, monkeypatch):
+    from glassflow.contracts.cutting import ScenarioSolveRequest, SolveRequest
+    from glassflow.modules.cutting.engine import CuttingEngine
+    from glassflow.modules.cutting.scenarios import prepare_scenario_job
+    from glassflow.modules.cutting.service import CuttingService
+
+    app, _ = scenario_runtime
+    with write_transaction(app.state.session_factory) as session:
+        service = CuttingService(session)
+        body = ScenarioSolveRequest(dataset_id="decision-new", strategies=["max_area"],
+            config={"profile": "quick", "time_limit_seconds": 3, "minimum_free_remnants": 0})
+        task = service.solve_input(SolveRequest(dataset_id=body.dataset_id, config=body.config))
+        task.unavailable_remnant_ids = [r.remnant_id for r in task.remnants]
+        body.base_plan_id = service.store_solver_plan(body.dataset_id, CuttingEngine().solve(task)).plan_id
+        payload = prepare_scenario_job(session, body)
+
+    class Interrupted:
+        values = []
+        def progress(self, *args):
+            pass
+        def cancelled(self):
+            return False
+        def incumbent(self, value):
+            self.values.append(value)
+
+    ctx = Interrupted()
+    actual = CuttingEngine.solve
+    def interrupt_before_return(engine, task, bridge):
+        result = actual(engine, task, bridge)
+        assert result.metrics.covered_area_mm2 == 400
+        raise RuntimeError("simulated process loss before inner solver returns")
+    monkeypatch.setattr(CuttingEngine, "solve", interrupt_before_return)
+    with pytest.raises(RuntimeError, match="simulated process loss"):
+        solve_scenarios(payload, ctx)
+    assert ctx.values and all(validate_scenarios(payload, value) for value in ctx.values)
+    last = ctx.values[-1]["scenario"]
+    assert last["stop_reason"] == "search_in_progress" and last["baseline"]["metrics"]["covered_area_mm2"] == 0
+    assert last["alternatives"][0]["plan"]["metrics"]["covered_area_mm2"] == 400

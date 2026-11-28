@@ -1146,6 +1146,10 @@ class CuttingService:
         if active is not None:
             for res in self.session.scalars(select(CutReservation).where(CutReservation.plan_row_id == active.id,
                                                                          CutReservation.status == "active")):
+                if res.owner_context != request.owner_context:
+                    raise CuttingError(409, "COMMITMENT_OWNER_CHANGED",
+                        "Перенос действующего резерва требует его исходного владельца.",
+                        conflict_objects=[res.id])
                 physical = self.session.get(CutRemnant, res.remnant_row_id)
                 if any(p.data.get("completed_operations", {}).get(physical.remnant_id, 0) > 0
                        for p in self._production_progress(physical)):
@@ -1251,6 +1255,14 @@ class CuttingService:
         if plan.config is not None:
             task.config = plan.config
         data = self.solve_input(task)
+        # Replanning may propose a future transfer from the active plan. A witness for a
+        # specific stored revision can use only reservations that it already owns.
+        owner = self._plan_row(dataset_id, plan_id, plan.revision)
+        foreign = {rid for reservation, rid in self.session.execute(
+            select(CutReservation, CutRemnant.remnant_id).join(CutRemnant, CutRemnant.id == CutReservation.remnant_row_id)
+            .where(CutReservation.dataset_id == dataset_id, CutReservation.status == "active"))
+            if reservation.plan_row_id != owner.id}
+        data.unavailable_remnant_ids = sorted(set(data.unavailable_remnant_ids) | foreign)
         data.base_revision = plan.revision
         data.previous_placements = [p for p in plan.placements if p.remnant_id != NEW]
         data.occupied_remnant_ids = json.loads(plan.evidence.get("occupied_remnants_json", "[]"))
