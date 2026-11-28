@@ -366,13 +366,17 @@ class CuttingService:
         rows = self.session.scalars(query.order_by(order, CutRemnant.remnant_id).limit(limit).offset(offset)).all()
         return RemnantPage(items=[self._remnant_dto(r) for r in rows], total=total or 0, limit=limit, offset=offset)
 
-    def add_remnant(self, request: NewRemnant) -> Remnant:
+    def add_remnant(self, request: NewRemnant, *, _output_execution_ref=None) -> Remnant:
         self._require_mutable(request.dataset_id)
         material = self.session.get(CutMaterial, (request.dataset_id, request.material_id))
         if material is None:
             raise CuttingError(422, "UNKNOWN_MATERIAL", f"Материал {request.material_id} отсутствует в materials.",
                                field_errors=[{"field": "material_id", "message": "unknown"}])
         remnant_id = request.remnant_id or self._next_working_id(request.dataset_id)
+        from glassflow.core.models import ObjectRow
+        claim = self.session.get(ObjectRow, (request.dataset_id, "cut_output_identity", remnant_id))
+        if claim and (claim.data.get("execution_ref") != _output_execution_ref or claim.data.get("retired")):
+            raise CuttingError(409, "OUTPUT_ID_RESERVED", "Номер выделен ожидаемому физическому выходу.", conflict_objects=[remnant_id])
         if remnant_id.upper() == NEW:
             raise CuttingError(422, "RESERVED_ID", "ID NEW зарезервирован.")
         exists = self.session.scalar(select(CutRemnant.id).where(CutRemnant.dataset_id == request.dataset_id,
@@ -395,13 +399,15 @@ class CuttingService:
         return self._remnant_dto(row)
 
     def _next_working_id(self, dataset_id: str) -> str:
+        from glassflow.core.models import ObjectRow
         count = self.session.scalar(select(func.count()).select_from(CutRemnant).where(
             CutRemnant.dataset_id == dataset_id, CutRemnant.origin != "source")) or 0
         while True:
             count += 1
             candidate = f"W{count:04d}"
             if not self.session.scalar(select(CutRemnant.id).where(CutRemnant.dataset_id == dataset_id,
-                                                                   CutRemnant.remnant_id == candidate)):
+                                                                   CutRemnant.remnant_id == candidate)) and not self.session.get(
+                    ObjectRow, (dataset_id, "cut_output_identity", candidate)):
                 return candidate
 
     def _cas(self, row: CutRemnant, expected_version: int, allowed: set[str], **values) -> None:
@@ -672,7 +678,7 @@ class CuttingService:
             dto = self.add_remnant(NewRemnant(dataset_id=request.dataset_id, material_id=row.material_id,
                                               dimensions=child.dimensions, defect=row.defect,
                                               location_raw=child.location_raw, age_days=row.age_days,
-                                              remnant_id=child.remnant_id))
+                                              remnant_id=child.remnant_id), _output_execution_ref=request.execution_ref)
             child_row = self._remnant_row(request.dataset_id, dto.remnant_id)
             child_row.origin = "child"
             child_row.parent_id = row.id

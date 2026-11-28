@@ -269,7 +269,10 @@ def physical_snapshot(session, scope, parts):
 class MaterialSource:
     def assess(self, session, scope, execution_ref, execution_version):
         row = get_object(session, scope.dataset_id, "cut_execution", execution_ref, execution_version)
-        data = row.data
+        from .output_identities import resolved_output_data
+        data = resolved_output_data(session, row.data)
+        if data.get("production_recorded") and any(c.get("remnant_id") is None for group in data.get("output_sets", []) for c in group["children"]):
+            raise AppError(409, "OUTPUT_IDENTITIES_REQUIRED", "Сначала выделите номера выходов отдельной операцией маркировки.")
         if data["scope"] != scope.model_dump(mode="json"):
             raise AppError(409, "EXECUTION_SCOPE_CHANGED", "Исполнение относится к другому состоянию заказа.")
         ensure_execution_continuation(session, scope, execution_ref)
@@ -311,7 +314,8 @@ class MaterialSource:
         else:
             reservations = get_object(session, scope.dataset_id, "cut_bundle_history", scope.reservation_id).data["reservations"]
         service = CuttingService(session)
-        data = get_object(session, scope.dataset_id, "cut_execution", assessment.execution_ref, assessment.execution_version).data
+        from .output_identities import resolved_output_data
+        data = resolved_output_data(session, get_object(session, scope.dataset_id, "cut_execution", assessment.execution_ref, assessment.execution_version).data)
         production_evidence = None
         if data.get("production_recorded"):
             from .execution_production import validate_execution_production
