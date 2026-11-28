@@ -1,0 +1,22 @@
+{
+  "InterVariable.woff2": {
+    "С": true,
+    "т": true,
+    "е": true,
+    "к": true,
+    "л": true,
+    "о": true,
+    "Ё": true,
+    "₸": true
+  },
+  "JetBrainsMono-Variable.woff2": {
+    "С": true,
+    "т": true,
+    "е": true,
+    "к": true,
+    "л": true,
+    "о": true,
+    "Ё": true,
+    "₸": false
+  }
+}

@@ -1,0 +1,1 @@
+{"status":"blocked_test_port","requested_port":20010,"windows_excluded_tcp_range":[19987,20086],"observed_error":"PermissionError before readiness","resolution":"Use 20110 outside the OS exclusion range; no application or validation rule change","normal_launcher":"Uses an OS-assigned port by default"}

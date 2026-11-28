@@ -1,0 +1,12 @@
+{
+  "directory": "C:\\Users\\User\\Documents\\ChatGPT\\Genezis\\dist\\GlassFlow-design-88ce975-r2",
+  "archive": "C:\\Users\\User\\Documents\\ChatGPT\\Genezis\\dist\\GlassFlow-design-88ce975-r2.zip",
+  "archive_sha256": "1d83ea28ad40cd6689d66d62fe792cc710ec0dc21938b64df18feb26b30a59d4",
+  "archive_bytes": 152442586,
+  "exe_sha256": "087c9c849f1a327b5b18c4b938e2bf831ae75229f625984cd34c3041c47836d5",
+  "runtime_commit": "88ce9758c80490554b45969b55678d85e8b3108c",
+  "source_digest": "2cb971932362963d0ba948989a9239db9e46d1199b65c10d629e1dc77ad7786c",
+  "files": 1425,
+  "scan": "passed",
+  "zip_crc": "passed"
+}

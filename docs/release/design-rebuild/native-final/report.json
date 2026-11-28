@@ -1,0 +1,48 @@
+{
+  "transport": "actual_windows_exe_browser",
+  "status": "passed",
+  "human_labor": "not_run",
+  "clean_windows": "not_run",
+  "suites": {
+    "audit": {
+      "startTime": "2026-11-28T15:31:19.240Z",
+      "duration": 11291.945,
+      "expected": 4,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "real": {
+      "startTime": "2026-11-28T15:31:35.982Z",
+      "duration": 12291.412,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "integrated": {
+      "startTime": "2026-11-28T15:31:53.198Z",
+      "duration": 11029.110999999999,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "post": {
+      "startTime": "2026-11-28T15:32:09.787Z",
+      "duration": 8045.18,
+      "expected": 4,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "design": {
+      "startTime": "2026-11-28T15:32:23.044Z",
+      "duration": 25115.265,
+      "expected": 6,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "sha": "88ce9758c80490554b45969b55678d85e8b3108c",
+  "url": "https://github.com/Mustiks07/GlassFlow/actions/runs/46161447548",
+  "jobs": [
+    {
+      "name": "windows-platform",
+      "conclusion": "success",
+      "status": "completed"
+    },
+    {
+      "name": "verify",
+      "conclusion": "success",
+      "status": "completed"
+    }
+  ]
+}

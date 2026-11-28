@@ -1,0 +1,14 @@
+{
+  "status": "reviewed_actual_open_pack_examples",
+  "visual_review": "passed",
+  "evidence_sha256": "a3d3f010938bf82f25a246491fb6119c9f3e4c84f9c82b1b26ab947c02ab91a8",
+  "examples": {
+    "run_id": "a734215e-a996-4a0a-b950-d907c336df6a",
+    "pages": 6
+  },
+  "files": {
+    "examples.pdf": "3be0d970dd1d75c8d3ec86179d95426df835b7fdd8e2831b53945e4297814666"
+  },
+  "document_metadata": "Title/Author/Subject set before rendering; page content unchanged",
+  "visual_review_by": "Codex agent: all six rendered pages checked; actual short open-pack smoke, not a new performance benchmark or human economics"
+}

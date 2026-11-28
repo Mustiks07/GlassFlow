@@ -1,0 +1,8 @@
+{
+  "transport": "actual_windows_exe_browser",
+  "status": "failed",
+  "human_labor": "not_run",
+  "clean_windows": "not_run",
+  "suites": {},
+  "failure": "RuntimeError: Owned EXE exited before readiness"
+}

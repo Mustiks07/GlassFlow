@@ -1,0 +1,70 @@
+{
+  "runtime_commit": "88ce9758c80490554b45969b55678d85e8b3108c",
+  "runtime_digest": "2cb971932362963d0ba948989a9239db9e46d1199b65c10d629e1dc77ad7786c",
+  "base": "8ebbd0e0bf99afad20a58f3dbf5ceb072db9b9c9",
+  "design_zip_sha256": "fdb4becfd110484f43726d3481161337d52d9d1b1f5ea4645670a9c0cb805e82",
+  "working_version": "passed",
+  "contest_release": "not_accepted_external_conditions",
+  "checks": {
+    "python_passed": 736,
+    "python_skipped": 4,
+    "python_seconds": 412.29,
+    "frontend_tests": 27,
+    "fixture_browser": 65,
+    "native_browser": 26,
+    "portable_browser": 1,
+    "actual_zip_browser": 1,
+    "total_actual_browser": 28,
+    "ruff": "passed",
+    "foundation": "14 immutable inputs, exact specification and coverage passed",
+    "contracts": "Python DTO to OpenAPI/TS regenerated without schema changes",
+    "typecheck_build_bundle": "passed",
+    "native_protocol_seconds": 52.625,
+    "backup_restore": "passed in build and delivered folders",
+    "scanner": "passed",
+    "runtime_source_hashes": "175 exact bytes; no Git/source mismatches"
+  },
+  "local_exam": {
+    "correct": 149,
+    "total": 149,
+    "distinct_correct": 79,
+    "quality_correct": 10,
+    "provider_calls": 0,
+    "origins": {
+      "deterministic": 149
+    },
+    "scope": "Disclosed regression cases, not blind/live AI acceptance"
+  },
+  "package": {
+    "directory": "C:\\Users\\User\\Documents\\ChatGPT\\Genezis\\dist\\GlassFlow-design-88ce975-r2",
+    "archive": "C:\\Users\\User\\Documents\\ChatGPT\\Genezis\\dist\\GlassFlow-design-88ce975-r2.zip",
+    "archive_sha256": "1d83ea28ad40cd6689d66d62fe792cc710ec0dc21938b64df18feb26b30a59d4",
+    "archive_bytes": 152442586,
+    "exe_sha256": "087c9c849f1a327b5b18c4b938e2bf831ae75229f625984cd34c3041c47836d5",
+    "runtime_commit": "88ce9758c80490554b45969b55678d85e8b3108c",
+    "source_digest": "2cb971932362963d0ba948989a9239db9e46d1199b65c10d629e1dc77ad7786c",
+    "files": 1425,
+    "scan": "passed",
+    "zip_crc": "passed"
+  },
+  "examples": {
+    "source": "open-smoke/reports/examples.pdf",
+    "pages": 6,
+    "visual_review": "all pages passed",
+    "scope": "actual short open-pack smoke; no synthetic human economics"
+  },
+  "benchmark": {
+    "new_design_performance_benchmark": "not_run",
+    "historical_comparison_runtime": "ab5b44af42d8822647f5758077874029765e58a1",
+    "reference": "../audit/final-series-ab5b44a/series.json",
+    "reason": "Backend bytes unchanged; the new 5s/5s series validates integration, not a 600s improvement claim"
+  },
+  "external": [
+    "Stable live AI with tools and independent >=95% acceptance",
+    "New operator on another clean reference Windows11 laptop",
+    "Ten genuine counterbalanced labor pairs, economic assumptions and final economics.pdf",
+    "HTTPS judge gateway and revocable token",
+    "Agreed presentation/video and human rehearsal",
+    "Official closed inputs/KEY, submission and guest access"
+  ]
+}

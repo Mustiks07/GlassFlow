@@ -1,0 +1,75 @@
+{
+  "measured_at": "2026-11-28T15:49:36.744326+00:00",
+  "os": "Windows-10-10.0.19045-SP0",
+  "exe_sha256": "087c9c849f1a327b5b18c4b938e2bf831ae75229f625984cd34c3041c47836d5",
+  "native_worker": {
+    "scipy_x": 2,
+    "ortools_x": 2,
+    "ortools_optimal": true,
+    "frozen_worker": true,
+    "worker_executable": "GlassFlow.exe",
+    "pid": 3884
+  },
+  "pe_subsystem": {
+    "main": 2,
+    "diagnostics": 3
+  },
+  "clean_windows": "not_run",
+  "ui_flow": "browser E2E recorded separately; this smoke drives actual EXE HTTP API",
+  "frozen_web_assets": {
+    "/assets/index-CBLoz6b9.css": "5018cee8288d02493c887268e5b2ae2a290629e9bffff795e8aedcf9a81605aa",
+    "/assets/index-CKqY7CMl.js": "49d2b8db671e1ff71f84e041a25806a7b322da9ab8cb6f9efa23c060021ecc07"
+  },
+  "build_commit": "88ce9758c80490554b45969b55678d85e8b3108c",
+  "runtime_source_digest": "2cb971932362963d0ba948989a9239db9e46d1199b65c10d629e1dc77ad7786c",
+  "official_validator_cli": {
+    "fixture": "synthetic all-NEW; format only, not solver acceptance",
+    "exit_code": 0,
+    "stdout": "деталей всего: 298; из остатков: 0; ошибок: 0; не указано в решении: 0\nплощадь деталей: 187.87 м²; закрыто остатками: 0.00 м²; ДОЛЯ = 0.00 %\nне пришлось резать нового стекла на 0 тг\nRESULT coverage=0.000000 invalid=0 money=0\n",
+    "stderr": ""
+  },
+  "first_start_ms": 2437.000000034459,
+  "singleton": "passed",
+  "downloaded_picks_sha256": "b01cd1035793666d1c7d25db66e087d77c7b59a4c752606148bec311dcd02482",
+  "official_crm_open_evaluation": {
+    "exit_code": 0,
+    "stdout": "точность (доля вернувшихся среди 25 выбранных) 0.80; случайный выбор 0.43; эталон 0.80; ИТОГО за CRM-модуль 10.0 из 10\n",
+    "stderr": "",
+    "closed_accuracy": null
+  },
+  "import_counts": {
+    "materials": 8,
+    "stock": 200,
+    "orders": 298,
+    "kb": 1,
+    "applications": 700,
+    "questions": 18,
+    "dialogs": 8,
+    "distinct_orders": 110
+  },
+  "crm_rows": 25,
+  "upgrade_checks": {
+    "u01": "draft+canonical missing quote404+restart; actual domain check reported separately",
+    "u07": "synthetic scenario+native PDF+same hash+restart; human labor not_run",
+    "u04": "unknown total null+canonical unresolved lines+restart; actual domain check separately",
+    "u06": "migrated shared database+empty actual ledger before confirmation; actual domain check separately",
+    "pdf_sha256": "33be1fb15307de978619d034d69a877871b1f72a5745d6f915e5fedae783f7e3",
+    "result_hash": "991c40c2e0bfd2dfca824c641c08ffbb390b6df12e377e39fac23eff0fb100b1"
+  },
+  "actual_domain_checks": {
+    "dataset_id": "7aef5a6a-dd70-4bed-8fca-26c1e295bc70",
+    "order_id": "60da1a8c-b195-483a-8b21-0df66c8cef31",
+    "usage_id": "9fb86de7-ae25-4fd5-8987-faf85541f5e0",
+    "confirmed_actual_area_mm2": 166500,
+    "confirmed_actual_material_value_tg": "1332.00",
+    "solver_plan_id": "plan-56a80a941e54",
+    "cancelled_job_id": "df669146-b119-4baa-abee-a47e203f0da3",
+    "cancel_kept_valid_incumbent": true,
+    "status": "passed_actual_ports"
+  },
+  "restart_ms": 2266.0000000614673,
+  "persistence": "passed",
+  "backup_restore": "passed",
+  "restore_restart_ms": 2391.0000000614673,
+  "status": "passed_on_build_machine"
+}

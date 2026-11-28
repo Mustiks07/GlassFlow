@@ -23,6 +23,7 @@ def main():
         raise ValueError('Use new directories; preserve previous evidence')
     args.output.mkdir(parents=True)
     report = dict(transport='actual_windows_exe_browser', status='running',
+                  runtime=json.loads((args.exe.resolve().parent / '_internal/glassflow/build-info.json').read_text('utf-8')),
                   human_labor='not_run', clean_windows='not_run', suites={})
     configs = [('audit', 4), ('real', 10), ('integrated', 2), ('post', 4), ('design', 6)]
     try:
