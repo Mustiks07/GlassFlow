@@ -1,0 +1,79 @@
+{
+  "source_sha256": "c4461a70618a6b022694dcbb3e8ab38208a268d769e0a2a469f6a2f07df65c47",
+  "bundle": "f06d541c44b6a6fa6cd643ed047f20652bc19c41d5240c83456ca568902cb4ad",
+  "kb_version": "kb-f464c67fb8633008",
+  "png_identifiers_joined": 50,
+  "png_hash_manifest_sha256": "8899e75872d25dbcfd68fad361c15f5e59dcd0a81a2aa83327e1d50672668507",
+  "orders_compared": 50,
+  "line_gets_compared": 119,
+  "mismatches": 0,
+  "source_bytes_identical": true,
+  "pricing_sources": {
+    "document": 33,
+    "kb_edge": 17,
+    "kb": 66,
+    "document_policy": 3
+  },
+  "unit_counts": {
+    "м2": 83,
+    "усл": 20,
+    "шт": 16
+  },
+  "warnings": [
+    "Позиций со ставкой из документа без однозначного подтверждения прайсом: 33."
+  ],
+  "sample": {
+    "order_no": "14705",
+    "total": "209168.00",
+    "line1_pieces": 4,
+    "line1_qty": "5.92",
+    "line1_sum": "47360.00"
+  },
+  "api_provider_calls": 0,
+  "usage_counter_before_after": [
+    0,
+    0
+  ],
+  "input_kind": "organisers synthetic training lines CSV; no OCR",
+  "selected_edge_control": {
+    "first_origin": "deterministic",
+    "stale_confirm_http": 409,
+    "incomplete_quote_status": null,
+    "resolved_confirm_http": 200,
+    "no_full_quote": true,
+    "clarification": "Какие стороны детали 620×260 мм обработать? Укажите их расположение, например «по одной короткой стороне».",
+    "resolved_origin": "deterministic",
+    "resolved_total_tg": "803.40"
+  },
+  "restart": {
+    "orders": 50,
+    "lookup_verified": true,
+    "original_verified": true,
+    "returncode": 0
+  },
+  "mode": "frozen-native-http",
+  "exe_sha256": "3c1df12048be55f88f5258bfc09d761c230a5528047e8656adf5579bcccacfa7",
+  "commit": "2bb47dca7d1f3b0984a4f0b86666d1b31ca25380",
+  "source_digest": "de4815580dd28d7c6563b6fb750f0b1c974db6b1fe84f74227f8a1e0bf464098",
+  "process_returncode": 0,
+  "private_controller_report_sha256": "9c5061efe87cac7a4dfa1d7f8f8a097311b0386af3bdb1d1a8e6204d62c293ab",
+  "native_no_credentials_fallback": {
+    "exe_sha256": "3c1df12048be55f88f5258bfc09d761c230a5528047e8656adf5579bcccacfa7",
+    "commit": "2bb47dca7d1f3b0984a4f0b86666d1b31ca25380",
+    "source_digest": "de4815580dd28d7c6563b6fb750f0b1c974db6b1fe84f74227f8a1e0bf464098",
+    "operation": "real TCP model_first with no configured credentials or included quota",
+    "profile_key_configured": false,
+    "included_quota": false,
+    "origin": "fallback",
+    "verifier_status": "not_applicable",
+    "full_quote": null,
+    "answer": "Стекло 4 мм прозрачное, 357×187 мм: 0,066759 м² × 4 500 ₸ = 300,42 ₸. Какие стороны детали 357×187 мм обработать? Укажите их расположение, например «по одной короткой стороне».",
+    "clarification": "Какие стороны детали 357×187 мм обработать? Укажите их расположение, например «по одной короткой стороне».",
+    "model_call_count": 0,
+    "usage_counter_before_after": [
+      0,
+      0
+    ],
+    "exit_code": 0
+  }
+}
