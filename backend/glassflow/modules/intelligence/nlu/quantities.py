@@ -40,7 +40,8 @@ _EXPR = rf"(?:(?:от|до|по|(?:не )?(?:меньше|больше|мене�
 # These nouns describe individual cut pieces. Containers stay outside this grammar:
 # a count of boxes does not reveal the count of pieces inside them.
 _CUT_PIECE = (r"(?:заготов(?:к(?:а|и|у|е|ой|ами|ам|ах)|ок)|панел(?:ь|и|ей|ям|ями|ях|ью)|"
-              r"пластин(?:а|ы|у|е|ой|ами|ам|ах)?|полот(?:но|на|ен|ном|ну|нами|нам|нах))\b")
+              r"пластин(?:а|ы|у|е|ой|ами|ам|ах)?|полот(?:но|на|ен|ном|ну|нами|нам|нах)|"
+              r"прямоугольник(?:а|ов|и|у|ом|е|ами|ам|ах)?|пол(?:к|очк)(?:а|и|у|е|ой|ами|ам|ах)|полочек)\b")
 _NOUN = rf"(?:(?:(?:точно|совершенно|абсолютно)\s+)?таки[ех] же|шт\b\.?|штук\w*|штуч\w*|единиц\w*|ед\b\.?|экземпляр\w*|детал\w*|лист(?:а|ов)?\b|издели[йяе]|зеркал(?:а|о)?\b|стек(?:ол|ла|ло)\b|полок|{_CUT_PIECE})"
 _ADJ = r"(?:[а-я]+(?:ая|яя|ую|юю|ое|ее|ые|ие|ый|ий|ой|ых|их|ого|его|ыми|ими))"
 _START = r"(?:(?<![\w.,/+\-−])|(?<=[a-zа-я][.,]))"
@@ -52,12 +53,14 @@ _CHANGE = re.compile(rf"\b(?P<verb>увелич\w*|уменьш\w*|сократ\
 _BEFORE_NAME = re.compile(rf"{_START}(?P<amount>{_EXPR})\s+(?P<name>[а-яa-z-]+)")
 # An explicit lower bound can describe a conditional tariff, without choosing an order quantity.
 _THRESHOLD = re.compile(r"от\s+\d+$")
+_TARIFF_BOUND = re.compile(r"не (?:меньше|менее)(?: чем)?\s+(?:\d+|" + _WORDS + r")$")
+_TARIFF_CONTEXT = re.compile(r"\bпри (?:покупке|заказе|закупке)\s*$")
 _FIELD_END = re.compile(rf"\b(?:в количестве|{_FIELD})\s*[:=]?\s*(?:(?:на|до)\s+)?\(?\s*$")
 _NOUN_START = re.compile(rf"^\s*\)?\s*(?:{_ADJ}\s+){{0,4}}{_NOUN}")
 _PACKAGING = re.compile(r"\b(?:короб\w*|пач\w*|упаков\w*|набор\w*|комплект\w*|парт\w*|ящик\w*|стоп\w*)\b")
 _MIXED_OPERATORS = re.compile(rf"{_START}(?P<a>{_WORDS}|\d+)\s*(?P<op>[^\w\s,;.!?()]+)\s*(?P<b>{_WORDS}|\d+)(?!\w)")
 _OPAQUE_PHRASE = re.compile(rf"{_START}(?P<count>{_WORDS}|\d+)(?:\s+|(?<=\d))(?P<opaque>(?:[а-яa-z-]+\s+){{1,3}}?)(?P<noun>{_NOUN})")
-_OTHER_ROLE = re.compile(r"^(?:мм|см|м|шт|тг|тенге|дн\w*|час\w*|минут\w*|сторон\w*|руб\w*|"
+_OTHER_ROLE = re.compile(r"^(?:мм|см|м|шт|тг|тенге|(?:милли|санти)?метр(?:а|у|ов|ом|е|ы|ами|ах)?|дн\w*|час\w*|минут\w*|сторон\w*|руб\w*|"
                          r"за|по|не|из|на|в|для|от|до|с|и|или|либо|к|без|толщин\w*|цен\w*|ставк\w*|"
                          r"длин\w*|ширин\w*|при|плюс|еще|размер\w*)$")
 _AMEND_PREFIX = re.compile(r"^(?:(?:нет|поправка|точнее|исправление|вернее|на самом деле|"
@@ -89,6 +92,9 @@ def _unparsed_bound_span(source: str, product_name: str) -> str | None:
     for expr in _OPAQUE_PHRASE.finditer(value):
         qualifiers = expr["opaque"].split()
         if any(_OTHER_ROLE.fullmatch(w) or _NOUN_START.fullmatch(w) for w in qualifiers):
+            continue
+        if (re.search(r"\b(?:в|для|по)\s+$", value[:expr.start()])
+                and re.fullmatch(r"(?:комнат|помещени|кабинет|офис)\w*", qualifiers[0])):
             continue
         if not _COUNT.match(value, expr.start()) and not _FIELD_END.search(value[:expr.start()]):
             return expr[0]
@@ -207,6 +213,9 @@ def count_in_text(value: str, product_name: str = "", *, previous_quantity: int 
             raw = raw[1:].strip()
         if _THRESHOLD.fullmatch(raw) and not re.search(r"\bдо\b", m.group()):
             continue
+        if (_TARIFF_BOUND.fullmatch(raw) and _TARIFF_CONTEXT.search(value[:m.start()])
+                and re.search(r"розни[цч]|тариф|оптов", value)):
+            continue
         start = m.start("amount")
         count = quantity_value(raw)
         change = _CHANGE.search(value[:start])
@@ -227,6 +236,17 @@ def count_in_text(value: str, product_name: str = "", *, previous_quantity: int 
             count = Decimal(0)
         spans[start] = (m.end(), str(m.group()).strip(), count)
     if not spans:
+        # A named but unrecognized unit between a count and the cut dimensions cannot
+        # be priced as one piece. A length, price or time unit belongs to another field.
+        for candidate in _BEFORE_NAME.finditer(value):
+            unit = candidate["name"]
+            after = value[candidate.end():]
+            next_dimensions = re.match(r"\s*[,:(]?\s*(?:(?:размером|размерами)\s+)?\d+(?:[.,]\d+)?\s*(?:мм|см|м)?\s*(?:x|на)\s*\d", after)
+            ordered_material = (re.search(r"\b(?:за|заказать|заказываю|нужны|берем)\s+$", value[:candidate.start()])
+                                and re.match(r"\s+из\s+(?:материал|стекл|зеркал)", after))
+            if (not _OTHER_ROLE.fullmatch(unit) and not _NOUN_START.fullmatch(unit)
+                    and (next_dimensions or ordered_material)):
+                return None, candidate.group(), candidate.group()
         return None, None, None
     # Unrepeated count nouns in an addition / contrast still bind the whole phrase.
     first = min(spans)
@@ -242,7 +262,8 @@ def count_in_text(value: str, product_name: str = "", *, previous_quantity: int 
     else:
         connectors = [value[previous[1][0]:following[0]].strip(" ,") for previous, following in zip(ordered, ordered[1:])]
         counts = [item[2] for _, item in ordered]
-        if all(re.fullmatch(r"(?:и\s+)?(?:еще|плюс|добав(?:ьте|ь|им|ить)|прибав(?:ьте|ь|им|ить))(?:\s+еще)?", c)
+        if all(re.fullmatch(r"(?:и\s+)?(?:(?:в|во|на|для)\s+(?:перв|втор|трет)\w+(?:\s+(?:комнат|помещени|кабинет|офис)\w*)?\s+)?"
+                            r"(?:еще|плюс|добав(?:ьте|ь|им|ить)|прибав(?:ьте|ь|им|ить))(?:\s+еще)?", c)
                for c in connectors):
             if all(n > 0 and n == n.to_integral() for n in counts) and sum(counts) <= 2_147_483_647:
                 return int(sum(counts)), source, None

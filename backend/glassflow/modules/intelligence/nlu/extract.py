@@ -23,6 +23,9 @@ _UNIT_WORDS = [
 _UNIT = r"(?:мм|миллиметр\w*|см|сантиметр\w*|м(?![²2а-я])|метр\w*)"
 _NUMBER = r"(?:[+\-−]\s*)?(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?"
 _SEP = r"\s*(?:[x×х*]|на)\s*"
+_JOINED_AXES = re.compile(r"\b((?:стороны|сторонами|размеры)\s*[:=]?\s*[+\-−]?\s*"
+                          r"[\d¼½¾⅓⅔][\d\s.,±~/⁄∕−+¼½¾⅓⅔-]*"
+                          rf"(?:{_UNIT})?)\s+и\s+(?=[+\-−\d¼½¾⅓⅔])", re.I)
 _PAIR = re.compile(rf"(?<![\d.,x+\-−])({_NUMBER})\s*({_UNIT})?{_SEP}({_NUMBER})\s*({_UNIT})?(?!\d|[.,]\d|\s*x\s*\d)")
 _TRIPLE = re.compile(r"\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?")
 
@@ -34,12 +37,18 @@ _AXIS = re.compile(rf"\b(длина|длиной|ширина|шириной|д�
 
 def unit_price_basis(text: str) -> str | None:
     """A named denominator is a unit rate even when the reply gives a bare amount."""
+    text = _without_negated_basis(text)
     one = r"(?:(?:1|один|одного)\s+)?"
     if re.search(rf"\b(?:за|на|по)\s+{one}(?:м2\b|кв\.?\s*м\b|квадратур\w*|квадрат(?:н\w*\s+метр\w*)?\b|метр\w* квадратн\w*)", text):
         return "per_m2"
     if re.search(rf"\b(?:за|на)\s+{one}(?:цел\w*\s+)?лист\b|\bпо листам\b|\b(?:цен\w*|стоимость|ставк\w*)\s+(?:одного |целого )?листа\b", text):
         return "per_sheet"
     return None
+
+
+def _without_negated_basis(text: str) -> str:
+    return re.sub(r"\b(?:а\s+)?не\s+(?:(?:ставк\w*|цен[ауые]|стоимость)\s+)?(?:(?:за|по)\s+)?"
+                  r"(?:(?:один\s+)?квадратн\w*\s+метр\w*|м2\b|кв\.?\s*м\b|(?:цел\w*\s+)?лист\w*)", " ", text)
 
 
 @dataclass(frozen=True)
@@ -105,6 +114,7 @@ def extract_dimensions(text: str, exclude: set[str] | None = None) -> tuple[list
     are skipped. Explicit cm/m are converted to integer mm; numbers without a unit default to
     mm when they are integers, decimals without a unit are ambiguous.
     """
+    text = _JOINED_AXES.sub(r"\1 на ", text)
     # Validate source code points before normalization can turn 2² into 22 or ½ into 1⁄2.
     for start, end in unsafe_numeric_spans(text, separate_axes=True):
         left, right = text[:start], text[end:]
@@ -170,10 +180,11 @@ def extract_dimensions(text: str, exclude: set[str] | None = None) -> tuple[list
 
 _INTENT_PATTERNS = [
     ("business_hours", r"график работ|режим работ|часы работы|\bработаете\s+с\s+[^?.!;]+?\s+до\s+"),
-    ("installation", r"установ|устанавлива|монтаж|смонтир|приед\w*|выезд|повес\w* на стен|замер"),
+    ("installation", r"установ|устанавлива|монтаж|монтир|приед\w*|выезд|повес\w* на стен|замер"),
     ("payment", r"оплат|картой|карточк|kaspi|каспи|рассроч|перевод\w* на|наличн\w* расчет|безнал|счет на оплату"),
     ("delivery", r"доставк|достав|привез|отправ\w* (?:в|до|по)|самовывоз|забрать"),
-    ("discount", r"скидк|скидоч|акци|дешевле|уступ|промокод|бонус|подешевле|сбавь"),
+    ("discount", r"скидк|скидоч|акци|дешевле|уступ|промокод|бонус|подешевле|сбавь|"
+                 r"(?:уменьш|сниз|сниж|сократ)\w*\s+(?:(?:общую|итоговую)\s+)?(?:цену|стоимость)\b"),
     ("deadline", r"\bсрок|когда будет|сколько дней|за сколько|успеете|к завтра|до завтра|сегодня сделать|как быстро|через сколько"),
     ("availability", r"в наличии|наличи[ея]|есть ли|остал\w*|на складе"),
     ("warranty", r"гаранти"),
@@ -229,6 +240,8 @@ def unpriced_services_for(product_name: str, labels: list[str]) -> list[str]:
 def _service_scope(value: str, result: Extraction) -> None:
     active, excluded = [], []
     covered = []
+    if re.search(r"\bникак(?:ой\s+обработки|их\s+(?:дополнительных\s+)?услуг)\b", value):
+        result.clear_services = result.processing_negated = True
     # A standalone service noun after a conjunction/comma also denotes an order component.
     verbs = r"(?:нанес\w*|накле\w*|прикле\w*|обкле\w*|ламинир\w*|упаков\w*|декорир\w*)"
     operations = r"(?:\w+(?:ировк\w*|аци[яиюей]+|ировани\w*|покрыти\w*)|покрыти\w*|роспис\w*|пленк\w*)"
@@ -236,6 +249,8 @@ def _service_scope(value: str, result: Extraction) -> None:
     for match in _MODIFIER.finditer(value):
         label = match["label"].strip(" :-")
         if not label:
+            continue
+        if result.processing == "euro_edge" and re.fullmatch(r"обработк(?:ой|ою)", label):
             continue
         if "business_hours" in result.intents and match["op"] == "с" and re.fullmatch(r"[^,;.?!]+\s+до\s+[^,;.?!]+", label):
             continue
@@ -320,7 +335,7 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
         result.processing = "facet"
     elif re.search(r"пескостру", value):
         result.processing = "sandblast"
-    if re.search(r"(?:по |со )?(?:всем|всех|четыр\w*|4-?м?)\s*сторон|по периметру|по кругу|кругом|вкруговую", value):
+    if re.search(r"(?:по |со )?(?:всем|всех|четыр\w*|4-?м?)\s*сторон|по (?:всему )?периметру|по кругу|кругом|вкруговую", value):
         result.edge_sides = "all"
     else:
         sides = _stated_sides(value)
@@ -329,21 +344,23 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
         elif result.processing == "euro_edge" and re.search(r"сторон", value):
             result.edge_sides = "selected"  # sides mentioned but not identifiable
 
+    basis_text = _without_negated_basis(value)
     if re.search(
         r"целого листа|целый лист|за лист\b|листом|цена листа|стоимость листа|лист цел|стоит лист|почем лист|"
         r"\bлист(?:а)? (?:стекла|зеркала)|\bлистами\b|\b(?:\d+|один|два|три|четыре|пять)\s+лист(?:а|ов)?\b",
-        value,
+        basis_text,
     ):
         result.price_basis = "per_sheet"
     if result.quantity_source and re.search(r"\bлист(?:а|ов)?\b", result.quantity_source):
         result.price_basis = "per_sheet"
-    elif re.search(r"за (?:квадратн\w* метр|кв\.? ?м|м2|м²|квадрат)|по цене за м|за 1 м|за метр квадратн", value):
+    elif re.search(r"за (?:квадратн\w* метр|кв\.? ?м|м2|м²|квадрат)|по цене за м|за 1 м|за метр квадратн", basis_text):
         result.price_basis = "per_m2"
     result.price_basis = unit_price_basis(value) or result.price_basis
+    choosing_between = re.search(r"\b(?:выбир\w*|выбор|выбрать|реша\w*)\s+между\b", value)
     if (re.search(r"\bлист\w*", value) and re.search(r"квадратн\w*\s+метр|квадратур\w*|\bм2\b", value)
-            and re.search(r"\b(?:или|либо|как\b.+\bтак и)\b", value)
+            and (choosing_between or re.search(r"\b(?:или|либо|как\b.+\bтак и)\b", value))
             and not re.search(r"обе\s+цен|оба\s+варианта|и ту и другую", value)
-            and re.search(r"(?:одн[уауы]|единственн\w+)\s+цен|не (?:реш|выбр|определ)|может быть|позже|потом|еще согласу", value)):
+            and (choosing_between or re.search(r"(?:одн[уауы]|единственн\w+)\s+цен|не (?:реш|выбр|определ)|может быть|позже|потом|еще согласу", value))):
         result.basis_undecided = True
         result.price_basis = "auto"
     if re.search(r"в розниц|розничн", value) or result.tier_inquiry:
