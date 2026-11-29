@@ -614,6 +614,20 @@ export function createFixtureTransport(): Transport {
     }
     if (path === '/buyers/import') return ok({ version: 'fixture-registry-1', count: data.buyers.length });
     if (path === '/sale-cards' && method === 'GET') return ok(state.cards[datasetId!] ?? []);
+    if (path === '/sale-cards/export' && method === 'POST') {
+      const refs = body.cards as {card_id: string; expected_version: number}[];
+      if (!Array.isArray(refs) || refs.length !== 5 || new Set(refs.map(ref => ref.card_id)).size !== 5) return fail(422, 'INVALID_CARD_SET', 'Выберите пять разных карточек.');
+      const chosen = refs.map(ref => (state.cards[datasetId!] ?? []).find(card => card.card_id === ref.card_id && card.version === ref.expected_version));
+      if (chosen.some(card => !card || card.status !== 'ready')) return fail(409, 'STALE_CARD', 'Карточки изменились. Обновите их перед скачиванием.');
+      const cards = chosen as SaleCard[];
+      if (new Set(cards.map(card => card.remnant_id)).size !== 5 || new Set(cards.map(card => `${card.plan_id}:${card.plan_revision}:${card.buyer_registry_version}`)).size !== 1) return fail(409, 'CARD_SET_MISMATCH', 'Выберите пять карточек одного плана и реестра.');
+      const plan = state.plans[datasetId!].find(value => value.plan_id === cards[0].plan_id);
+      if (plan?.status !== 'committed') return fail(409, 'PLAN_CONFIRMATION_REQUIRED', 'Сначала подтвердите выбранный план.');
+      if (cards.some(card => {const piece = state.remnants[datasetId!].find(row => row.remnant_id === card.remnant_id); return piece?.status !== 'available' || piece.version !== card.remnant_version;})) return fail(409, 'STALE_CARD', 'Кусок занят или изменён. Обновите карточки.');
+      const fields = ['remnant_id', 'title', 'price_tg', 'description', 'target_buyer', 'top3_buyers'] as const;
+      const csv = [fields.join(','), ...cards.map(card => fields.map(field => `"${String(field === 'top3_buyers' ? card.top3_buyers.join(';') : card[field]).replaceAll('"', '""')}"`).join(','))].join('\r\n')+'\r\n';
+      return {status: 200, headers: {'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="GlassFlow-working-sale-cards.csv"'}, body: new Blob([csv], {type: 'text/csv;charset=utf-8'})};
+    }
     if (path === '/sale-cards' && method === 'POST') {
       const plan = state.plans[datasetId!].find(item => item.plan_id === body.plan_id);
       if (!plan) return fail(404, 'PLAN_NOT_FOUND', 'План не найден.');

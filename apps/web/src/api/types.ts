@@ -550,6 +550,7 @@ export interface BuyerRegistry {
   [field: string]: unknown;
 }
 export type CardsRequest = S['CardsRequest'] & Partial<{ factor: string }>;
+export type SaleCardsExportRequest = S['SaleCardsExportRequest'];
 export type SaleCard = S['SaleCard'] &
   Partial<{
     card_id: string | null;

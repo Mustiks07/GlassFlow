@@ -216,6 +216,19 @@ def source_plan(session, services, dataset_id, plan_id, revision):
     return plan
 
 
+def card_description(remnant, original, material, primary):
+    length, width = int(original['длина_мм']), int(original['ширина_мм'])
+    condition = 'с дефектом' if remnant.defect else 'без отмеченного дефекта'
+    return (
+        f"{material['название']}, толщина {material['толщина_мм']} мм. "
+        f"Целый исходный остаток {length}×{width} мм, {condition}. Место: {remnant.location_raw}. "
+        f"Гипотеза для {primary.name}: {primary.application}. "
+        f"Основание: {primary.activity}. Источник: {primary.source_url} (проверено {primary.checked_at}). "
+        f"Размерный допуск — инженерное предположение: {primary.dimensions_basis}. "
+        f"Ограничения: {' '.join(primary.constraints)}"
+    )
+
+
 def generate_cards(session, body, services, correlation):
     plan = source_plan(session, services, body.dataset_id, body.plan_id, body.plan_revision)
     buyer_registry = registry(session, body.dataset_id, body.buyer_registry_version)
@@ -258,16 +271,7 @@ def generate_cards(session, body, services, correlation):
         if len(top) < 3:
             continue
         price = card_price(length, width, material["цена_нового_стекла_тг_за_м2"], body.factor)
-        condition = "с дефектом" if remnant.defect else "без отмеченного дефекта"
-        primary = top[0]
-        description = (
-            f"{material['название']}, толщина {material['толщина_мм']} мм. "
-            f"Целый исходный остаток {length}×{width} мм, {condition}. Место: {remnant.location_raw}. "
-            f"Гипотеза для {primary.name}: {primary.application}. "
-            f"Основание: {primary.activity}. Источник: {primary.source_url} (проверено {primary.checked_at}). "
-            f"Размерный допуск — инженерное предположение: {primary.dimensions_basis}. "
-            f"Ограничения: {' '.join(primary.constraints)}"
-        )
+        description = card_description(remnant, original, material, top[0])
         card = SaleCard(
             card_id=uid(),
             dataset_id=body.dataset_id,
@@ -366,3 +370,67 @@ def current_matches(session, dataset_id, version, remnant_id, services):
     if material is None:
         raise AppError(409, "MATERIAL_NOT_FOUND", "Материал текущего куска неизвестен.")
     return match_buyers(registry(session, dataset_id, version), remnant, material)
+
+
+def export_working_cards(session, body, services):
+    """All-or-nothing CSV from one caller-owned current read snapshot; never writes."""
+    from glassflow.modules.platform.exports import SCHEMAS, csv_bytes
+
+    owner = dataset(session, body.dataset_id)
+    if owner.mode != 'workspace':
+        raise AppError(409, 'WORKSPACE_REQUIRED', 'Для рабочих карточек выберите рабочую копию. Принятый комплект скачивается в разделе прогонов.')
+    rows = [get_object(session, body.dataset_id, 'sale_card', ref.card_id, ref.expected_version)
+            for ref in body.cards]
+    cards = [SaleCard.model_validate(row.data) for row in rows]
+    if any(card.dataset_id != body.dataset_id or card.card_id != row.id or card.version != row.version
+           or card.status != 'ready' for card, row in zip(cards, rows, strict=True)):
+        raise AppError(409, 'STALE_CARD', 'Карточки изменились. Перечитайте их и выберите пять готовых карточек заново.')
+    identity = {(card.plan_id, card.plan_revision, card.buyer_registry_version) for card in cards}
+    if len(identity) != 1 or len({card.remnant_id for card in cards}) != 5:
+        raise AppError(409, 'CARD_SET_MISMATCH', 'Выберите пять разных исходных кусков одного плана, ревизии и реестра покупателей.')
+    first = cards[0]
+    if services.sales_source is None:
+        raise AppError(503, 'CUTTING_SERVICE_UNAVAILABLE', 'Источник подтверждённого плана не подключен.')
+    selected = services.sales_source.get_plan(session, body.dataset_id, first.plan_id)
+    if selected.status != 'committed':
+        raise AppError(409, 'PLAN_CONFIRMATION_REQUIRED', 'Сначала подтвердите выбранную ревизию плана в разделе раскроя.')
+    # A committed plan's independent C2 validator does not flush draft statuses.
+    plan = source_plan(session, services, body.dataset_id, first.plan_id, first.plan_revision)
+    buyers = registry(session, body.dataset_id, first.buyer_registry_version)
+    originals = {row.public_id: row.data for row in records(session, body.dataset_id, 'stock')}
+    materials = {row.public_id: row.data for row in records(session, body.dataset_id, 'materials')}
+    used = {placement.remnant_id for placement in plan.placements if placement.remnant_id != 'NEW'}
+    for card in cards:
+        current = services.sales_source.get_remnant(session, body.dataset_id, card.remnant_id)
+        original = originals.get(card.remnant_id)
+        material = materials.get(current.material_id)
+        if (not original or not material or current.dataset_id != body.dataset_id
+                or current.remnant_id != card.remnant_id or not current.original or current.origin != 'source'
+                or current.parent_remnant_id is not None or current.status != 'available'
+                or current.active_reservation_id is not None or current.version != card.remnant_version
+                or current.material_id != original['material_id']
+                or current.dimensions.length_mm != int(original['длина_мм'])
+                or current.dimensions.width_mm != int(original['ширина_мм'])
+                or card.remnant_id not in plan.free_original_remnant_ids or card.remnant_id in used):
+            raise AppError(409, 'STALE_CARD', 'Исходный кусок изменён или занят. Обновите подбор и создайте карточки заново.', conflicts=[card.card_id])
+        eligible = {match.buyer_id: match for match in match_buyers(buyers, current, material)}
+        if (card.matching_policy != 'evidence-v1'
+                or card.match_snapshot_hash != snapshot_hash(current, card.buyer_registry_version)
+                or len(card.buyer_matches) != 3 or len(set(card.top3_buyer_ids)) != 3
+                or len(set(card.top3_buyers)) != 3
+                or [match.buyer_id for match in card.buyer_matches] != card.top3_buyer_ids
+                or [match.name for match in card.buyer_matches] != card.top3_buyers
+                or card.target_buyer != card.top3_buyers[0]
+                or any(match.buyer_id not in eligible or match != eligible[match.buyer_id]
+                       for match in card.buyer_matches)):
+            raise AppError(409, 'STALE_CARD', 'Пригодность или реестр покупателей изменились. Создайте карточки заново.', conflicts=[card.card_id])
+        expected_price = card_price(int(original['длина_мм']), int(original['ширина_мм']),
+                                    material['цена_нового_стекла_тг_за_м2'], card.factor)
+        if Decimal(card.price_tg) != Decimal(expected_price):
+            raise AppError(409, 'STALE_CARD', 'Цена карточки не совпадает с проверенным расчётом. Создайте карточки заново.', conflicts=[card.card_id])
+        title = f"{material['название']}, {int(original['длина_мм'])}×{int(original['ширина_мм'])} мм"
+        if card.title != title or card.description != card_description(current, original, material, card.buyer_matches[0]):
+            raise AppError(409, 'STALE_CARD', 'Описание карточки не соответствует текущему куску и покупателям. Создайте карточки заново.', conflicts=[card.card_id])
+    serialized = [{field: ';'.join(card.top3_buyers) if field == 'top3_buyers' else getattr(card, field)
+                   for field in SCHEMAS['sale_cards.csv']} for card in cards]
+    return csv_bytes('sale_cards.csv', serialized)

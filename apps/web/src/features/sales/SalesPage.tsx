@@ -1,6 +1,6 @@
 import { MaterialThumb } from '../../ui/MaterialThumb';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ExternalLink, RefreshCw, Sparkles, Upload } from 'lucide-react';
+import { Download, ExternalLink, RefreshCw, Sparkles, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { newIdempotencyKey } from '../../api/client';
 import { useApi } from '../../api/context';
@@ -61,8 +61,10 @@ function Sales({ dataset }: { dataset: Dataset }) {
   const [factor, setFactor] = useState('0.50');
   const [open, setOpen] = useState(false);
   const [key, setKey] = useState(newIdempotencyKey);
+  const [exportSelection, setExportSelection] = useState<{key: string; ids: string[]} | null>(null);
   const chosenPlan: PlanSummary | undefined =
     plans.data?.find(plan => plan.plan_id === (planId || activePlanId)) ?? plans.data?.find(plan => plan.status === 'committed') ?? plans.data?.[0];
+  const selectionKey = `${dataset.dataset_id}:${chosenPlan?.plan_id ?? ''}:${chosenPlan?.revision ?? ''}:${version ?? ''}`;
   // Live re-check of fully free ORIGINAL pieces right now (C2 /plans/{id}/free-remnants), not the stored list.
   const free = useQuery({
     queryKey: ['free-remnants', dataset.dataset_id, chosenPlan?.plan_id, chosenPlan?.revision],
@@ -77,9 +79,10 @@ function Sales({ dataset }: { dataset: Dataset }) {
         { dataset_id: dataset.dataset_id, plan_id: plan.plan_id, plan_revision: plan.revision, buyer_registry_version: version as string, factor: factor.replace(',', '.') },
         key,
       ),
-    onSuccess: () => {
+    onSuccess: created => {
       setOpen(false);
       setKey(newIdempotencyKey());
+      setExportSelection({key: selectionKey, ids: created.flatMap(card => card.card_id ? [card.card_id] : [])});
       queryClient.invalidateQueries({ queryKey: ['sale-cards', dataset.dataset_id] });
     },
   });
@@ -88,7 +91,20 @@ function Sales({ dataset }: { dataset: Dataset }) {
   const staleCount = list.filter(card => card.status === 'stale').length;
   const selectedCards = list.filter(card => card.plan_id === chosenPlan?.plan_id && card.plan_revision === chosenPlan?.revision && card.buyer_registry_version === version);
   const readyCount = new Set(selectedCards.filter(card => card.status === 'ready').map(card => card.remnant_id)).size;
-  const exportReady = readyCount === 5 && selectedCards.every(card => card.status === 'ready');
+  const readyCards = selectedCards.filter(card => card.status === 'ready' && card.card_id && Number.isInteger(card.version));
+  const exportIds = exportSelection?.key === selectionKey ? exportSelection.ids : readyCards.length === 5 ? readyCards.map(card => card.card_id as string) : [];
+  const exportCards = readyCards.filter(card => exportIds.includes(card.card_id as string));
+  const exportReady = isMutable(dataset) && Boolean(version) && chosenPlan?.status === 'committed' && !registryNeedsReview && !cards.isFetching && !cards.isError &&
+    exportCards.length === 5 && new Set(exportCards.map(card => card.remnant_id)).size === 5;
+  const download = useMutation({mutationFn: () => api.exportSaleCards({dataset_id: dataset.dataset_id,
+    cards: exportCards.map(card => ({card_id: card.card_id as string, expected_version: card.version as number}))}),
+    onSuccess: blob => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a'); link.href = url; link.download = 'GlassFlow-working-sale-cards.csv';
+      document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1_000);
+    },
+    onError: () => { void cards.refetch(); void free.refetch(); void plans.refetch(); },
+  });
   const buyerByName = useMemo(() => new Map((buyers.data ?? []).map(buyer => [buyer.name, buyer])), [buyers.data]);
   const factorProblem = factorError(factor);
 
@@ -161,17 +177,25 @@ function Sales({ dataset }: { dataset: Dataset }) {
         title="Карточки"
         subtitle={staleCount ? `${staleCount} карточек устарели после изменения плана или резерва — перепроверьте или создайте заново` : undefined}
         actions={
-          <StatusBadge tone={exportReady ? 'ok' : list.length ? 'warn' : 'neutral'}>
+          <div className="row wrap"><StatusBadge tone={exportReady ? 'ok' : list.length ? 'warn' : 'neutral'}>
             {exportReady ? 'Экспорт разрешен' : list.length ? `Экспорт заблокирован: готовы ${readyCount} из 5` : 'Нет карточек'}
-          </StatusBadge>
+          </StatusBadge><Button icon={<Download size={14} aria-hidden="true" />} disabled={!exportReady} busy={download.isPending} onClick={() => download.mutate()}>Скачать рабочие карточки CSV</Button></div>
         }
       >
         {cards.isLoading && <LoadingState />}
         {cards.isError && <ErrorState error={cards.error} onRetry={() => cards.refetch()} context="Карточки" />}
+        {download.error && <ErrorState error={download.error} context="Экспорт рабочих карточек" />}
+        {chosenPlan && chosenPlan.status !== 'committed' && <p>Для скачивания подтвердите выбранную ревизию в разделе раскроя.</p>}
+        {readyCards.length > 0 && <p className="small">Выберите пять карточек разных свободных кусков. Сервер перепроверит их перед скачиванием. Это рабочий CSV; принятый конкурсный комплект скачивается в разделе прогонов.</p>}
         {cards.data && list.length === 0 && <EmptyState title="Карточек пока нет">Сгенерируйте их для выбранного плана.</EmptyState>}
         <div className="cards-grid">
           {list.map(card => (
-            <SaleCardView key={card.card_id ?? card.remnant_id} dataset={dataset} card={card} buyerByName={buyerByName} />
+            <div key={card.card_id ?? card.remnant_id}>
+              {readyCards.includes(card) && <label className="check"><input type="checkbox" aria-label={`Включить в CSV: ${card.remnant_id}`} checked={exportIds.includes(card.card_id as string)} onChange={event => {
+                setExportSelection({key: selectionKey, ids: event.target.checked ? [...exportIds, card.card_id as string] : exportIds.filter(id => id !== card.card_id)});
+              }} />Включить в рабочий CSV</label>}
+              <SaleCardView dataset={dataset} card={card} buyerByName={buyerByName} />
+            </div>
           ))}
         </div>
       </Panel>

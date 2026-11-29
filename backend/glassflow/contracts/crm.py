@@ -195,3 +195,19 @@ class CardUpdate(DatasetRequest):
     expected_version: int = Field(ge=0, strict=True)
     factor: MoneyString | None = None
     top3_buyer_ids: list[str] | None = Field(default=None, min_length=3, max_length=3)
+
+
+class SaleCardExportRef(DTO):
+    card_id: Identifier
+    expected_version: int = Field(ge=0, strict=True)
+
+
+class SaleCardsExportRequest(DatasetRequest):
+    cards: list[SaleCardExportRef] = Field(min_length=5, max_length=5)
+
+    @field_validator('cards')
+    @classmethod
+    def unique_cards(cls, cards):
+        if len({card.card_id for card in cards}) != 5:
+            raise ValueError('Выберите пять разных карточек.')
+        return cards

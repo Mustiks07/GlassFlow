@@ -159,6 +159,8 @@ export function createEndpoints(api: ApiClient) {
       api.post<T.SaleCard>(`/sale-cards/${enc(cardId)}/recheck`, undefined, { query: { dataset_id: datasetId } }),
     updateSaleCard: (cardId: string, body: T.CardUpdate, idempotencyKey: string) =>
       api.patch<T.SaleCard>(`/sale-cards/${enc(cardId)}`, body, { idempotencyKey }),
+    exportSaleCards: (body: T.SaleCardsExportRequest) =>
+      api.post<Blob>('/sale-cards/export', body, { validate: value => value instanceof Blob }),
   };
 }
 

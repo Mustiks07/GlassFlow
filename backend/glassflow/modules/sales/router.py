@@ -1,8 +1,16 @@
 from fastapi import APIRouter, File, Header, Query, Request, UploadFile
+from fastapi.responses import Response
 from sqlalchemy import select
 
 from glassflow.contracts.common import ApiError
-from glassflow.contracts.crm import Buyer, BuyerMatch, CardsRequest, CardUpdate, SaleCard
+from glassflow.contracts.crm import (
+    Buyer,
+    BuyerMatch,
+    CardsRequest,
+    CardUpdate,
+    SaleCard,
+    SaleCardsExportRequest,
+)
 from glassflow.core.errors import AppError
 from glassflow.core.models import ObjectRow
 from glassflow.core.uow import get_object, idempotent, write_transaction
@@ -94,6 +102,19 @@ def list_cards(dataset_id: str, request: Request, plan_id: str | None = None):
         )
 
 
+@router.post('/sale-cards/export', response_class=Response,
+    responses={200: {'content': {'text/csv': {'schema': {'type': 'string', 'format': 'binary'}}}}})
+def export_working_cards(body: SaleCardsExportRequest, request: Request):
+    from glassflow.modules.cutting.uow import read_session
+
+    # read_session issues a real SQLite BEGIN before the first domain SELECT.
+    # No durable recheck, version changes or idempotency replay can bypass current facts.
+    with read_session(request.app.state.session_factory) as session:
+        content = service.export_working_cards(session, body, request.app.state.services)
+    return Response(content, media_type='text/csv; charset=utf-8', headers={
+        'Content-Disposition': 'attachment; filename="GlassFlow-working-sale-cards.csv"'})
+
+
 @router.post("/sale-cards/{card_id}/recheck", response_model=SaleCard)
 def recheck(card_id: str, dataset_id: str, request: Request):
     with write_transaction(request.app.state.session_factory) as session:
@@ -133,6 +154,10 @@ def edit_card(card_id: str, body: CardUpdate, request: Request, idempotency_key:
             card.buyer_matches = [buyers[b] for b in body.top3_buyer_ids]
             card.top3_buyers = [buyers[b].name for b in body.top3_buyer_ids]
             card.target_buyer = card.top3_buyers[0]
+            current = request.app.state.services.sales_source.get_remnant(session, body.dataset_id, card.remnant_id)
+            original = next(r.data for r in records(session, body.dataset_id, 'stock') if r.public_id == card.remnant_id)
+            material = next(r.data for r in records(session, body.dataset_id, 'materials') if r.public_id == current.material_id)
+            card.description = service.card_description(current, original, material, card.buyer_matches[0])
         card.version += 1
         row.version, row.data = card.version, card.model_dump()
         return card.model_dump()
