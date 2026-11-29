@@ -42,6 +42,7 @@ def test_quantifier_anchors_reject_whole_unsupported_operands():
         ("2,0 шт.", 2, False),
         ("Полкодержатель 13x15x14 мм — 17 шт.", 17, False),
         ("Стекло 6 мм 500×400, 2 шт.", 2, False),
+        ("450×370 стекло 6 мм прозрачное", None, False),
         ("Цена 8 037 ₸/м²", None, False),
         ("DS-100-12", None, False),
         ("от 100 шт. оптовый тариф", None, False),

@@ -68,6 +68,14 @@ def _unparsed_bound_span(source: str, product_name: str) -> str | None:
         return (_FIELD_END.search(normalize(before)) or _NOUN_START.match(after)
                 or (next_word and any(stems_match(stem(next_word[0]), part) for part in product_words)))
     for start, end in unsafe_numeric_spans(source):
+        # Unlabelled format before a catalogue material (e.g. «450×370 стекло») is geometry.
+        raw = source[start:end]
+        next_text = normalize(source[end:])
+        if (re.fullmatch(r"\d+(?:[.,]\d+)?(?:\s*[xх×*]\s*\d+(?:[.,]\d+)?){1,2}", raw, re.I)
+                and (re.match(r"(?:стекл|зеркал)\w*", next_text)
+                     or (words(next_text) and stem(words(next_text)[0]) in product_words))
+                and not _FIELD_END.search(normalize(source[:start]))):
+            continue
         if anchored(source[:start], source[end:]):
             return source[start:end]
     value = normalize(source)
