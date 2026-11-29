@@ -19,24 +19,34 @@ def _independent_product(kb, text):
 
 
 def order_lines(kb: KnowledgeBase, text: str) -> list[str]:
-    pieces = list(_SEPARATOR.finditer(text))
+    # The dot in a quantity/measurement abbreviation belongs to the item.
+    # A following dimension in that very line must not truncate lookahead at a preceding «плюс».
+    pieces = [boundary for boundary in _SEPARATOR.finditer(text)
+              if not (boundary.group().isspace() and "\n" not in boundary.group()
+                      and re.search(r"\b(?:шт|ед|мм|см|кв|пог)\.$", text[:boundary.start()], re.I)
+                      and re.match(r"\s*(?:\(|\d|размер|длин|ширин)", text[boundary.end():], re.I))]
     if not pieces:
         return [text.strip()] if text.strip() else []
     start = 0
     lines = []
     for i, split in enumerate(pieces):
         left = text[start:split.start()].strip()
-        right = text[split.end():pieces[i + 1].start() if i + 1 < len(pieces) else None].strip()
+        # A tentative sentence break inside the next item is weaker than an explicit
+        # item conjunction. Evaluate the complete next operand before classifying it.
+        sentence = split.group().isspace() and "\n" not in split.group()
+        following = next((piece for piece in pieces[i + 1:]
+                          if sentence or not piece.group().isspace() or "\n" in piece.group()), None)
+        right = text[split.end():following.start() if following else None].strip()
         if not left or not right:
             continue
         normalized = normalize(right)
         hard_break = ";" in split.group() or "\n" in split.group()
-        if split.group().isspace() and not hard_break:
+        if sentence:
             # A sentence boundary alone does not separate the material from its dimensions
             # or quantity. Both sides must independently describe an identifiable order line.
             if not all(_independent_product(kb, part) for part in (left, right)):
                 continue
-        if _CONTINUATION.match(normalized) and not re.search(r"\b(?:стекл|зеркал|полкодержател)", normalized):
+        if _CONTINUATION.match(normalized) and not _independent_product(kb, right):
             continue
         if hard_break:
             # A bare service clause after a newline belongs to the preceding line.

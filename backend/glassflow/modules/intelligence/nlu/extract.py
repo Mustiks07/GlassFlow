@@ -34,9 +34,9 @@ _AXIS = re.compile(rf"\b(длина|длиной|ширина|шириной|д�
 def unit_price_basis(text: str) -> str | None:
     """A named denominator is a unit rate even when the reply gives a bare amount."""
     one = r"(?:(?:1|один|одного)\s+)?"
-    if re.search(rf"\b(?:за|на)\s+{one}(?:м2\b|кв\.?\s*м\b|квадрат(?:н\w*\s+метр\w*)?\b|метр\w* квадратн\w*)", text):
+    if re.search(rf"\b(?:за|на|по)\s+{one}(?:м2\b|кв\.?\s*м\b|квадратур\w*|квадрат(?:н\w*\s+метр\w*)?\b|метр\w* квадратн\w*)", text):
         return "per_m2"
-    if re.search(rf"\b(?:за|на)\s+{one}(?:цел\w*\s+)?лист\b|\b(?:цен\w*|стоимость|ставк\w*)\s+(?:одного |целого )?листа\b", text):
+    if re.search(rf"\b(?:за|на)\s+{one}(?:цел\w*\s+)?лист\b|\bпо листам\b|\b(?:цен\w*|стоимость|ставк\w*)\s+(?:одного |целого )?листа\b", text):
         return "per_sheet"
     return None
 
@@ -160,6 +160,7 @@ def extract_dimensions(text: str, exclude: set[str] | None = None) -> tuple[list
 
 
 _INTENT_PATTERNS = [
+    ("business_hours", r"график работ|режим работ|часы работы|\bработаете\s+с\s+[^?.!;]+?\s+до\s+"),
     ("installation", r"установ|устанавлива|монтаж|смонтир|приед\w*|выезд|повес\w* на стен|замер"),
     ("payment", r"оплат|картой|карточк|kaspi|каспи|рассроч|перевод\w* на|наличн\w* расчет|безнал|счет на оплату"),
     ("delivery", r"доставк|достав|привез|отправ\w* (?:в|до|по)|самовывоз|забрать"),
@@ -226,6 +227,8 @@ def _service_scope(value: str, result: Extraction) -> None:
     for match in _MODIFIER.finditer(value):
         label = match["label"].strip(" :-")
         if not label:
+            continue
+        if "business_hours" in result.intents and match["op"] == "с" and re.fullmatch(r"[^,;.?!]+\s+до\s+[^,;.?!]+", label):
             continue
         if match["op"].startswith("добав"):
             added = re.sub(r"^еще\s+", "", label)
@@ -328,10 +331,10 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
     elif re.search(r"за (?:квадратн\w* метр|кв\.? ?м|м2|м²|квадрат)|по цене за м|за 1 м|за метр квадратн", value):
         result.price_basis = "per_m2"
     result.price_basis = unit_price_basis(value) or result.price_basis
-    if (re.search(r"\bлист\w*", value) and re.search(r"квадратн\w*\s+метр|\bм2\b", value)
+    if (re.search(r"\bлист\w*", value) and re.search(r"квадратн\w*\s+метр|квадратур\w*|\bм2\b", value)
             and re.search(r"\b(?:или|либо|как\b.+\bтак и)\b", value)
             and not re.search(r"обе\s+цен|оба\s+варианта|и ту и другую", value)
-            and re.search(r"одн[уауы]\s+цен|не (?:реш|выбр|определ)|может быть|позже|потом", value)):
+            and re.search(r"(?:одн[уауы]|единственн\w+)\s+цен|не (?:реш|выбр|определ)|может быть|позже|потом|еще согласу", value)):
         result.basis_undecided = True
         result.price_basis = "auto"
     if re.search(r"в розниц|розничн", value) or result.tier_inquiry:

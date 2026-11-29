@@ -23,7 +23,7 @@ from ..catalog.matching import COLOR_LEXICON, MatchResult, match_products, query
 from ..catalog.text import format_decimal, format_money, normalize, stem, stems_match, words
 from ..nlu.extract import Extraction, extract, unpriced_services_for
 from ..nlu.lines import order_lines
-from ..nlu.quantities import count_in_text, quantity_value
+from ..nlu.quantities import contextual_count, count_in_text
 from ..ports_consumed import InventoryPort, ServiceUnavailable
 from ..pricing import PricingInput, PricingResult, calculate, pricing_input_for, resolve_sides
 from .facts import FactSet
@@ -35,8 +35,9 @@ PRICE_WORDS = re.compile(
 )
 _NAME_NUMBER = re.compile(r"\d+")
 RULE_INTENTS = {"installation", "payment", "delivery", "discount"}
-UNKNOWN_INTENTS = {"deadline", "availability", "warranty", "compatibility", "contacts"}
+UNKNOWN_INTENTS = {"deadline", "availability", "warranty", "compatibility", "contacts", "business_hours"}
 UNKNOWN_TOPIC_RU = {
+    "business_hours": "Часы работы уточнит менеджер.",
     "deadline": "Сроки изготовления в базе не указаны — их назовет менеджер.",
     "availability": "Наличие товара в базе знаний не указано — его проверит менеджер.",
     "warranty": "Гарантийные условия в базе не указаны — их уточнит менеджер.",
@@ -246,11 +247,12 @@ class LocalEngine:
             if scalar:
                 axis = "ширина" if context.width_mm is None else "длина"
                 ex = extract(f"{axis} {scalar[1]}", format_exclusions=self.formats)
-        if context.invalid_quantity and ex.quantity_source is None:
-            reply = re.sub(r"^(?:(?:беру|нужно|возьмем|пусть будет|точно)\s+)", "", ex.text).strip(" .!")
-            count = quantity_value(reply)
-            if 0 < count <= 2_147_483_647 and count == count.to_integral():
-                ex.quantity, ex.quantity_source = int(count), ex.text
+        quantity_reply = False
+        if context.product_id and (context.quantity is not None or context.invalid_quantity) and ex.quantity_source is None:
+            count, source, invalid = contextual_count(text, pending=context.invalid_quantity)
+            if source is not None:
+                ex.quantity, ex.quantity_source, ex.invalid_quantity = count, source, invalid
+                quantity_reply = True
         out = LocalOutcome([], "answered", "unknown", None, context, FactSet(), [], [])
         price_signal = bool(
             PRICE_WORDS.search(ex.text)
@@ -281,9 +283,9 @@ class LocalEngine:
             # A standalone answer to the unit question carries no product identifier.
             # Searching "один лист" as a product can match unrelated "одинарный" devices.
             basis_reply = context.pending_price_basis and ex.price_basis != "auto" and re.fullmatch(
-                r"(?:(?:тогда|нужно|нужна|выбираю|цену|цена|только|за|на|один|одного|1|целый)\s+)*"
-                r"(?:лист(?:а|ом|ами)?|квадратн\w*\s+метр\w*|м2|кв\.?\s*м)\s*[.!?]?", ex.text)
-            match = MatchResult("not_found", []) if basis_reply else match_products(self.kb, text)
+                r"(?:(?:тогда|нужно|нужна|выбираю|цену|цена|только|за|на|по|один|одного|1|целый)\s+)*"
+                r"(?:лист(?:а|ом|ам|ами)?|квадратур\w*|квадратн\w*\s+метр\w*|м2|кв\.?\s*м)\s*[.!?]?", ex.text)
+            match = MatchResult("not_found", []) if basis_reply or quantity_reply else match_products(self.kb, text)
             text_for_pending = text
             strong = match.status == "exact" and match.candidates[0].score >= 4.0
             if context.pending_query and not strong:

@@ -88,6 +88,27 @@ def quantity_value(raw: str) -> Decimal:
     return Decimal(0)
 
 
+def contextual_count(text: str, *, pending: bool) -> tuple[int | None, str | None, str | None]:
+    """Interpret an elliptical order amendment only when the complete utterance has a quantity scope."""
+    value = normalize(text).strip(" .!?")
+    prefix = re.match(r"^(?:(?:нет|поправка|точнее|исправление|вернее|на самом деле|"
+                      r"(?:я )?имел[аи]? в виду|все-таки|нужно|нужны|беру|возьмем|пусть будет|точно)\b[\s,:;-]*)+", value)
+    body = value[prefix.end():] if prefix else value
+    matched = re.fullmatch(rf"(?P<amount>{_EXPR})(?:\s*[-,;:]\s*(?P<uncertain>"
+                           r"(?:пока |еще )?не (?:свер\w*|реш\w*|зна\w*|увер\w*|определ\w*|выбр\w*)|"
+                           r"(?:уточню|скажу|сверю|решу)(?: позже| потом)?))?", body)
+    if not matched:
+        return None, None, None
+    amount = matched["amount"].strip()
+    uncertain = bool(matched["uncertain"] or re.search(r"\b(?:или|либо|то ли|от|до|примерно|около)\b|\w\s*-\s*\w", amount))
+    if not (prefix or pending or uncertain):
+        return None, None, None
+    count = quantity_value(amount)
+    if uncertain or count != count.to_integral() or not 0 < count <= 2_147_483_647:
+        return None, value, value
+    return int(count), value, None
+
+
 def count_in_text(value: str, product_name: str = "") -> tuple[int | None, str | None, str | None]:
     """Return exact count, source text and unresolved expression. Overlapping markers describe one count."""
     value = normalize(re.sub(r"(?<=\s)[—–](?=\s)", " ", value))

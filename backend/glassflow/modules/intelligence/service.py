@@ -593,6 +593,8 @@ class IntelligenceService:
             raise IntelligenceError(409, "REVISION_CONFLICT", "Предложение уже изменено; обновите данные.", conflict_objects=[f"{quote_id}@{latest.revision}"])
         if latest.status == "cancelled":
             raise IntelligenceError(409, "QUOTE_CANCELLED", "Отмененное предложение не пересчитывается.")
+        if latest.status == "superseded":
+            raise IntelligenceError(409, "QUOTE_SUPERSEDED", "Исходные параметры уже изменены; сначала завершите уточнение.")
         base = QuoteRequest.model_validate_json(latest.request_json)
         changes = request.changes
         changed: list[str] = []
@@ -632,7 +634,15 @@ class IntelligenceService:
         quote.diff = self._diff(previous, quote, changed)
         with self.session_factory.begin() as session:
             row = session.get(QuoteRevisionRow, latest.id)
-            if row.status not in {"confirmed", "cancelled", "superseded"}:
+            if row.status != latest.status:
+                raise IntelligenceError(409, "REVISION_CONFLICT", "Ревизия изменена параллельно.")
+            if row.status == "confirmed" and previous.origin_conversation_id:
+                owner = session.get(ConversationRow, previous.origin_conversation_id)
+                state = json.loads(owner.context_json) if owner and owner.dataset_id == request.dataset_id else {}
+                if state.get("quote_id") == quote_id and (state.get("context") or {}).get("invalid_quantity") in (True, "True"):
+                    raise IntelligenceError(409, "QUOTE_AMENDMENT_PENDING",
+                                            "Прежняя операция подтверждена; для нового расчёта укажите исправленное количество.")
+            if row.status != "confirmed":
                 row.status = "superseded"
             self._store_revision(session, quote, new_request)
         return quote
