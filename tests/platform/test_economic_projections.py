@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 import pytest
+from conftest import import_dataset
 from fastapi.testclient import TestClient
 from pypdf import PdfReader
 
@@ -26,9 +27,19 @@ def post(client, path, body, key):
 
 
 @pytest.fixture
-def projection_request(client, imported):
+def projection_request(client, uploads):
+    # Retain the open CSV headers and rows: only P0017 fits R001, P0004 requires a new sheet.
+    prefixes = {"stock_open.csv": (b"R001,",), "orders_open.csv": (b"O007,P0017,", b"O003,P0004,")}
+    selected = []
+    for name, content in uploads:
+        if name in prefixes:
+            header, *rows = content.splitlines(keepends=True)
+            content = header + b"".join(row for row in rows if row.startswith(prefixes[name]))
+        selected.append((name, content))
+    imported = import_dataset(client, selected)
     d = post(client, f"/datasets/{imported['dataset_id']}/working-copy", {}, "workspace")["dataset_id"]
-    job = post(client, "/cutting/solve", dict(dataset_id=d, config=dict(profile="quick", time_limit_seconds=2)), "solve")
+    config = dict(profile="quick", time_limit_seconds=2, minimum_free_remnants=0)
+    job = post(client, "/cutting/solve", dict(dataset_id=d, config=config), "solve")
     deadline = time.monotonic() + 35
     while time.monotonic() < deadline:
         value = client.get(f"/api/v1/jobs/{job['job_id']}").json()
@@ -39,13 +50,25 @@ def projection_request(client, imported):
         "coordinator_healthy": client.app.state.coordinator.healthy,
         "coordinator_failure": client.app.state.coordinator.last_failure}
     plan = value["result"]
-    placed = next(p for p in plan["placements"] if p["remnant_id"] != "NEW")
-    draft = post(client, f"/plans/{plan['plan_id']}/draft", dict(dataset_id=d, base_revision=plan["revision"],
-        edits=[dict(part_id=placed["part_id"], action="unplace")]), "draft")
-    response = client.post(f"/api/v1/plans/{plan['plan_id']}/validate", params=dict(dataset_id=d, revision=draft["plan"]["revision"]))
-    assert response.status_code == 200 and response.json()["valid"]
+    plan_path = f"/plans/{plan['plan_id']}"
+
+    def validated_edit(parent, edit, key):
+        body = dict(dataset_id=d, base_revision=parent["revision"], edits=[edit])
+        draft = post(client, plan_path + "/draft", body, key)["plan"]
+        params = dict(dataset_id=d, revision=draft["revision"])
+        validation = client.post("/api/v1" + plan_path + "/validate", params=params)
+        assert validation.status_code == 200 and validation.json()["valid"], validation.text
+        return draft
+
+    baseline = validated_edit(plan, dict(part_id="P0017", action="unplace"), "baseline")
+    placement = dict(part_id="P0017", action="move", remnant_id="R001", x_mm=5, y_mm=5, rot=0)
+    final = validated_edit(baseline, placement, "final")
+    assert {p["part_id"]: p["remnant_id"] for p in final["placements"]} == {"P0017": "R001", "P0004": "NEW"}
     sources = client.get("/api/v1/economics/scenarios/sources", params=dict(dataset_id=d)).json()["results"]
-    low, high = sorted(sources, key=lambda r: float(r["material_value_tg"]))[:2]
+    by_revision = {row["revision"]: row for row in sources if row["plan_id"] == plan["plan_id"]}
+    low, high = by_revision[baseline["revision"]], by_revision[final["revision"]]
+    # 480 mm × 380 mm at the clear-8 rate of 12,000 KZT/m².
+    assert low["material_value_tg"] == "0.00" and high["material_value_tg"] == "2188.80"
     return dict(dataset_id=d, name="Тест сценария с допущениями", baseline_ref=low["reference"], final_ref=high["reference"],
         assumptions=dict(monthly_dataset_multiplier="1", monthly_operations="100", hourly_rate_tg="3600",
             hourly_rate_basis="Явное тестовое допущение", monthly_volume_basis="Сценарий 100 операций",

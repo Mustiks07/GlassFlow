@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/readme/glassflow-hero-v1.webp" width="100%" alt="GlassFlow. Прямоугольные остатки стекла на рабочей поверхности стекольного цеха.">
+  <img src="https://raw.githubusercontent.com/Mustiks07/GlassFlow/efae26cbb2c0a7d26b8b7cb29c32b6a5b9e1684b/assets/readme/glassflow-hero-v1.webp" width="100%" alt="GlassFlow. Прямоугольные остатки стекла на рабочей поверхности стекольного цеха.">
 </p>
 
 # GlassFlow
@@ -8,7 +8,7 @@
 
 [**Скачать комплект для Windows**](https://drive.google.com/drive/folders/1mKvg8Zs1r753OyVUDiOWqfLeqloy4_z6) · [Первый запуск](#first-run) · [Результаты прогонов](#run-results)
 
-[![Экран заявки GlassFlow. Две детали из прозрачного стекла 6 мм с евро-кромкой оценены в 3 976 ₸. Совместный подбор доступен из корзины.](./assets/readme/request-workspace-02f9456.png)](./assets/readme/request-workspace-02f9456.png)
+[![Экран заявки GlassFlow. Две детали из прозрачного стекла 6 мм с евро-кромкой оценены в 3 976 ₸. Совместный подбор доступен из корзины.](https://raw.githubusercontent.com/Mustiks07/GlassFlow/efae26cbb2c0a7d26b8b7cb29c32b6a5b9e1684b/assets/readme/request-workspace-02f9456.png)](https://raw.githubusercontent.com/Mustiks07/GlassFlow/efae26cbb2c0a7d26b8b7cb29c32b6a5b9e1684b/assets/readme/request-workspace-02f9456.png)
 
 *Упакованное приложение, открытый набор, сборка `02f9456`. На экране рассчитанная цена, размеры заказа и переход к совместному подбору.*
 
