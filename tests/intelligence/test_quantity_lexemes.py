@@ -1,9 +1,11 @@
 """Maximal quantity spans must stay intact across Unicode normalization, HTTP and persistence."""
 
 import itertools
+import json
 from decimal import Decimal
 
 import pytest
+from conftest import import_dataset
 
 from glassflow.modules.intelligence.nlu.quantities import contextual_count, count_in_text
 
@@ -220,3 +222,81 @@ def test_hardware_name_bound_amount_is_checked_before_model_tools(client, import
     ).json()
     assert result["quote"] is None and result["card"]["missing_parameters"] == ["quantity"], result["answer"]
     assert result["origin"] == "deterministic" and result["model_call_count"] == 0 and not mock.requests
+
+
+@pytest.mark.parametrize(
+    ("rate", "count", "words"),
+    [
+        (8000, 1, "одна заготовка"),
+        (7103, 3, "три прямоугольные заготовки"),
+    ],
+)
+def test_counted_workpiece_before_material_prices_and_confirms_on_imported_terms(
+    client, uploads, rate, count, words
+):
+    files = []
+    for filename, content in uploads:
+        if filename == "ksm_knowledge_base.json":
+            kb = json.loads(content)
+            for product in kb["товары"]:
+                if product["название"] == "Стекло 6 мм прозрачное":
+                    product["цена_за_м2_тг"] = rate
+                    product["id"] = f"piece-material-{rate}"
+            content = json.dumps(kb, ensure_ascii=False).encode()
+        files.append((filename, content))
+    ds = import_dataset(client, files)
+    scope = {key: ds[key] for key in ("dataset_id", "kb_version")}
+    question = f"Во сколько выйдет {words} Стекло 6 мм прозрачное 56,8 на 32,5 сантиметра, без обработки?"
+    expected = (Decimal("0.568") * Decimal("0.325") * rate * count).quantize(Decimal("0.01"))
+    response = client.post(
+        "/api/v1/assistant/turns", json=scope | {"text": question, "allow_ai": False}
+    ).json()
+    rows = [
+        {"id": str(i), "client": question, "manager": f"Стоимость {money} тг."}
+        for i, money in enumerate([expected, rate])
+    ]
+    batch = client.post("/api/v1/quality/batch", json=scope | {"dialogs": rows}).json()["verdicts"]
+    actual = (response["status"], [v["verdict"] for v in batch])
+    assert actual == ("answered", ["OK", "ERROR"]), (response["answer"], actual)
+    assert Decimal(batch[1]["correct"]) == expected
+    for row, verdict in zip(rows, batch, strict=True):
+        assert client.post("/api/v1/quality/check", json=scope | row).json() == verdict
+    draft = response["quote"]
+    assert draft["quantity"] == count and Decimal(draft["total_tg"]) == expected
+    assert draft["catalog_product_id"] == f"piece-material-{rate}"
+    path = "/api/v1/quotes/" + draft["quote_id"]
+    assert (
+        Decimal(client.get(path, params={"dataset_id": scope["dataset_id"]}).json()["total_tg"]) == expected
+    )
+    assert (
+        client.post(
+            path + "/confirm",
+            json={
+                "dataset_id": scope["dataset_id"],
+                "expected_revision": 1,
+                "confirmed_by": "cut-piece-test",
+            },
+        ).status_code
+        == 200
+    )
+
+
+@pytest.mark.parametrize(
+    ("phrase", "quantity", "unresolved"),
+    [
+        ("одна заготовка Стекло 6 мм", 1, False),
+        ("две одинаковые заготовки из стекла", 2, False),
+        ("пять заготовок — материал стекло", 5, False),
+        ("одна панель стекла", 1, False),
+        ("три прямоугольные пластины из стекла", 3, False),
+        ("два полотна зеркала", 2, False),
+        ("три коробки заготовок стекла", None, True),
+        ("Количество: две упаковки заготовок", None, True),
+        ("2±1 заготовки Стекло 6 мм", None, True),
+        ("½ заготовки стекла", None, True),
+        ("пять или семь заготовок из стекла", None, True),
+    ],
+)
+def test_material_after_counted_workpiece_does_not_extend_quantity(phrase, quantity, unresolved):
+    value, _, invalid = count_in_text(phrase)
+    assert value == quantity and bool(invalid) == unresolved
