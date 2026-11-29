@@ -170,6 +170,22 @@ def test_open_only_release_keeps_closed_empty(prepared):
     assert passport["contest_run_id"] is None and "closed_run_id" not in passport
 
 
+def test_public_pdf_is_copied_byte_exact_and_still_scanned(tmp_path):
+    from reportlab.pdfgen.canvas import Canvas
+
+    source, target = tmp_path / "original.pdf", tmp_path / "public.pdf"
+    canvas = Canvas(str(source), pageCompression=1)
+    canvas.drawString(30, 30, "Public first-run checklist")
+    canvas.save()
+    before = source.read_bytes()
+    records = []
+    copy_public(source, target, records)
+    assert source.read_bytes() == target.read_bytes() == before
+    assert records[0]["status"] == "byte_exact_copy"
+    assert records[0]["raw_sha256"] == records[0]["public_sha256"] == hashlib.sha256(before).hexdigest()
+    assert scan(tmp_path) == []
+
+
 def test_shared_scanner_checks_compressed_pdf_and_nested_zip():
     import io
     import zipfile

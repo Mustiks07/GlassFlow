@@ -98,7 +98,9 @@ def public_json(value):
 def copy_public(source, target, records):
     """Publish an independently hashed copy while preserving original internal bytes."""
     raw = source.read_bytes()
-    if source.suffix.lower() == ".json":
+    if source.suffix.lower() == ".pdf":
+        raw_public = raw
+    elif source.suffix.lower() == ".json":
         original = json.loads(raw)
         value = public_json(original)
         if value != original:
