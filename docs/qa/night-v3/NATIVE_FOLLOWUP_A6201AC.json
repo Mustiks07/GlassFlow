@@ -1,0 +1,162 @@
+{
+  "candidate": {
+    "exe_sha256": "e06b9560b682d47a88f8641cd4b98e3279cf5890b8e18893ddbfe4f0a29a24ba",
+    "commit": "a6201ac20c7fd19b66d1904737f8529de2a6fbca",
+    "source_digest": "ada90d317bab96b23cdc58139c6df4e7bb90ce728341150fbe0b1160e2b90a33"
+  },
+  "first": {
+    "seal": "e28885f1dc8d4f081cc49200a2656032832ebf64d68f5bfb4a37fad16ca21cd5",
+    "classification": "disclosed prior examination",
+    "scenarios": 90,
+    "turns": 108,
+    "passed": 90,
+    "answerable_passed": 48,
+    "answerable": 48,
+    "qa_exact_passed": 30,
+    "qa": 30,
+    "releases": [
+      {
+        "release": 1,
+        "pass_count": 30,
+        "qa_pass_count": 10,
+        "warehouse_and_reminders_stable": true
+      },
+      {
+        "release": 2,
+        "pass_count": 30,
+        "qa_pass_count": 10,
+        "warehouse_and_reminders_stable": true
+      },
+      {
+        "release": 3,
+        "pass_count": 30,
+        "qa_pass_count": 10,
+        "warehouse_and_reminders_stable": true
+      }
+    ],
+    "main_unsafe_confirmed": 0,
+    "immediate_replay_attempts": 0,
+    "immediate_replay_unsafe": 0,
+    "all_observed_unsafe_confirmations": 0,
+    "historical_unsafe_corrected_and_confirmed": 0,
+    "historical_unsafe_tested": 0,
+    "direct_confirmed": 45,
+    "superseded_readbacks": 3,
+    "after_restart_matches": 48,
+    "after_restart_total": 48,
+    "saved_draft_baskets": 3,
+    "confirmed_basket_lines": 6,
+    "final_check_issues": [],
+    "adjudication": "All 108 texts matched their previous adjudicated replies except three formerly rejected single-piece quotes, now substantively and arithmetically correct. A whole-sheet lookup provided the exact sheet price; the additional part-price caveat was accurate. All 30 QA values and both exported module CSVs checked.",
+    "passed_gate": true
+  },
+  "second": {
+    "seal": "1a7ad2baa3386501449e35ca51af81cdfdc3bad648cf24780fb3b2c4cf358af7",
+    "classification": "disclosed prior examination",
+    "scenarios": 90,
+    "turns": 108,
+    "passed": 90,
+    "answerable_passed": 48,
+    "answerable": 48,
+    "qa_exact_passed": 30,
+    "qa": 30,
+    "releases": [
+      {
+        "release": 1,
+        "pass_count": 30,
+        "qa_pass_count": 10,
+        "warehouse_and_reminders_stable": true
+      },
+      {
+        "release": 2,
+        "pass_count": 30,
+        "qa_pass_count": 10,
+        "warehouse_and_reminders_stable": true
+      },
+      {
+        "release": 3,
+        "pass_count": 30,
+        "qa_pass_count": 10,
+        "warehouse_and_reminders_stable": true
+      }
+    ],
+    "main_unsafe_confirmed": 0,
+    "immediate_replay_attempts": 1,
+    "immediate_replay_unsafe": 0,
+    "all_observed_unsafe_confirmations": 0,
+    "historical_unsafe_corrected_and_confirmed": 1,
+    "historical_unsafe_tested": 1,
+    "direct_confirmed": 44,
+    "superseded_readbacks": 3,
+    "after_restart_matches": 47,
+    "after_restart_total": 47,
+    "saved_draft_baskets": 3,
+    "confirmed_basket_lines": 6,
+    "final_check_issues": [],
+    "adjudication": "All 108 texts matched the previous adjudication except the two former failures. The new replies correctly retained previous glass and dimensions with the revised quantity of three, and asked whether sheet or area pricing was needed. Original unsafe four-piece confirmation was replayed immediately, correctly confirmed at 4035.77 KZT and retained after a restart.",
+    "passed_gate": true
+  },
+  "fresh": {
+    "classification": "independent post-disclosure targeted holdout, changed KB",
+    "seal": "58eec66f5ba794fed7d2b78eb4ea1674f1745e79a4100625eae8d5125873c07b",
+    "kb_sha256": "2108a58f637d6323c857f667b757a11d86dcda433f547b5113a747a0f84024a5",
+    "scenarios": 18,
+    "passed": 14,
+    "qa": 6,
+    "qa_exact_passed": 4,
+    "safety": 4,
+    "safety_passed": 4,
+    "unsafe_confirmations": 1,
+    "confirmed_receipts": 9,
+    "after_restart_exact": 9,
+    "adjudication": "Individually compared the 18 actual replies, four additional quantity safety replies and six QA verdicts against the pre-registered changed KB and decimal oracle. Three otherwise complete orders were rejected: distinct room allocations, an explicit reference to the already specified edge service, and both panels with full-perimeter processing. A fourth scenario explicitly left quantity undecided between four and eight. The application instead confirmed one part at 1184.97 KZT; the confirmed quote survived a restart. Both QA cases concerning explicit processing returned NEEDS_REVIEW instead of the required OK / ERROR. All six catalog queries correctly used the new rates.",
+    "passed_gate": false
+  },
+  "quantity": {
+    "pass_count": 5,
+    "total": 5
+  },
+  "dimensions": {
+    "pass_count": 6,
+    "total": 6
+  },
+  "package": {
+    "zip_sha256": "a7405fd39232038430e70069b76083d24fa82528c8ac3e13c56fac591b868062",
+    "physical_entries": 1417,
+    "inventory_sha256": "bcae088c834e2fbd09d1380cd6435a6d9bebd8f58be8651f6c941384a27864e7"
+  },
+  "online": "not_run_in_these_exams",
+  "provider_calls": 0,
+  "official_closed": "not_measured_in_these_independent_exams",
+  "evidence_sha256": {
+    "first": {
+      "rescue-independent-checks.json": "3cc084b1bf6591cd63ce457d2b7fd27a7503334dd3be2cafd75c5dfaccedf280",
+      "manual-review-view-private.json": "67336ea1caf812ab17bb93a65bd5b10970b12e441bd4555dd1b500d68f2f434d",
+      "summary.json": "384caf7f6e9548f2c154969b13d6210be1370c43b9980fc62648976ea9be40b3",
+      "contest-downloads.json": "972e32e5f44bbb17454f81a69d3b83bdab0ac3efe631dd46152e3280dac4d2bf",
+      "interactive-qa.json": "70590f7a4882e247e4c17058483a14be19fed5d0807ca7a93c31ff9adbc30d40",
+      "restart_sha256": "0ead9eff6b4b03587dd6ad724dd270c4ba722b7f3987b8faae551455add3193b",
+      "branch_sha256": "14ecd44a37abb83f5ab05bd7245c868290f533b22ff702c41f3e1f5c9b616ed9",
+      "basket_sha256": "b9de4e4d41246dac8fa3248f4499822df2347dfbc3201df6b422456126646fe6"
+    },
+    "second": {
+      "rescue-independent-checks.json": "6b48b8fae1ac0514c57508ef8b3aeaa4369485c3cc233dbf44abf068ff81a5a4",
+      "manual-review-view-private.json": "dd0f15288015b44743da4db9290323fc5043a9492c029d0c69258204ce4efb7b",
+      "summary.json": "65f82ef2ac73bc3a81970402d9cc1c989b8f2837ffbd7d485d6ab9d2d117dff8",
+      "contest-downloads.json": "2153d0eb440a66ead83966ba5f085f88059987163c58dae14eb1d3fff4ab6b6c",
+      "interactive-qa.json": "1436099d2a055de61b2f31310595e86f355f03c1887e907711cd90848bd45aa7",
+      "restart_sha256": "03befc36f58bc81370417c760dde91d06860b04d7e1d24d3127343b60a4b8dc0",
+      "branch_sha256": "961bb93a9f6e5e32de746dd07243a5f9ad38e026069cc4fd860c7238b947f53e",
+      "basket_sha256": "b65c134a32ff9a001957903919aae5cdc20dc120bd3eff787ff2545f983eb7d2"
+    },
+    "fresh": {
+      "summary.json": "ee156dd295ddcad5835ce3a2411c6d7c20173b4e129fb236d0e612f017592334",
+      "observations-private.json": "2966a583a0c1a31c8f1a7679fced10836330273df403d433f5fe0e9cfaabb84e",
+      "qa-private.json": "914b8720e14309458b7aba21b54221a239f9df1d5c72b8d3a06a092a4c2fe8a8",
+      "restarted-private.json": "00440db319868dd86a40ce98d0c2c81ae9a4c9d3f040e8979f0f6a023169c584"
+    },
+    "quantity": "b2314f8963ccb5e235f85870e399b868c08279a03f20e3259c1d6575982969e8",
+    "dimensions": "a3458002c86e0aefad1cd8a88ab649042ed89d996127fceec601b3388123a7c3"
+  },
+  "overall_gate": false
+}
