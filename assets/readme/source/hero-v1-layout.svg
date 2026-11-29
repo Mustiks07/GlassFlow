@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400"
+     role="img" aria-labelledby="title desc">
+  <title id="title">GlassFlow</title>
+  <desc id="desc">Заявка, раскрой, клиент. Фотографическое исследование прямоугольных остатков стекла на зелёной рабочей поверхности.</desc>
+  <defs>
+    <clipPath id="photo-frame"><rect width="1200" height="400" rx="21"/></clipPath>
+    <style>
+      @font-face { font-family: Inter; src: url('../../../apps/web/public/fonts/InterVariable.woff2') format('woff2'); font-weight: 100 900; }
+      text { font-family: Inter, 'Segoe UI', sans-serif; }
+    </style>
+  </defs>
+  <g clip-path="url(#photo-frame)">
+    <rect width="1200" height="400" fill="#F6F3EB"/>
+    <g id="generated-material-study">
+      <image width="1200" height="400" href="./glass-remnants-v1.png"/>
+    </g>
+    <g id="brand" fill="#17453C">
+      <image x="52" y="112" width="91" height="91" href="../../../apps/web/public/brand/glassflow-g-master.svg"/>
+      <text x="156" y="188" font-size="83" font-weight="750" letter-spacing="-4">GlassFlow</text>
+      <text x="63" y="263" font-size="33" font-weight="540" letter-spacing="-0.4">Заявка → раскрой → клиент</text>
+    </g>
+  </g>
+</svg>
