@@ -112,7 +112,7 @@ def parse_line(raw, row):
         integer(raw, "pieces", row),
         height,
         width,
-        number(raw, "qty", row, positive=True),
+        number(raw, "qty", row, positive=unit != "м2"),
         number(raw, "price_tg", row),
         number(raw, "sum_tg", row),
         number(raw, "order_total_tg", row),

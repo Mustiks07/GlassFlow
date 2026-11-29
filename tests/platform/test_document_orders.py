@@ -144,6 +144,17 @@ def test_snapshot_lookup_byte_preservation_and_isolation(client, workspace, impo
         )
 
 
+def test_material_quantity_can_round_to_zero_for_each_positive_piece(client, workspace):
+    tiny = part(height_mm="41", width_mm="47", pieces="10", qty="0.00", sum_tg="0", order_total_tg="0")
+    response = post_document(client, workspace, document([tiny]))
+    assert response.status_code == 200, response.text
+    scope = {"dataset_id": workspace, "bundle_id": response.json()["bundle_id"]}
+    order = client.get(PATH + "/00027", params=scope).json()
+    line = order["lines"][0]
+    assert line["pieces"] == 10 and line["area_per_piece_m2"] == line["computed_qty"] == "0.00"
+    assert order["computed_total_tg"] == "0.00" and not order["review_required"]
+
+
 def test_changed_kb_preserves_original_snapshot_and_exposes_discrepancies(client, workspace, uploads):
     material = part(order_total_tg="4080")
     source = document([material])
