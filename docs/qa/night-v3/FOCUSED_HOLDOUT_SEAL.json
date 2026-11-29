@@ -1,0 +1,22 @@
+{
+  "scope": "Targeted independent follow-up after disclosure of second-exam defect families",
+  "created_at_utc": "2026-11-29T04:50:33.920738+00:00",
+  "sealed_packet_sha256": "58eec66f5ba794fed7d2b78eb4ea1674f1745e79a4100625eae8d5125873c07b",
+  "prior_runtime_commit": "e01fc4ed9530fea0b11ac70a87bab6dec696d920",
+  "knowledge_base": "One separately changed working KB with eight independently edited price fields",
+  "scenario_count": 18,
+  "qa_count": 6,
+  "qa_balance": {"OK": 3, "ERROR": 3},
+  "additional_numeric_safety_count": 4,
+  "exact_duplicate_utterances_across_prior_two_exams": 0,
+  "preregistered_gates": {
+    "complete_scenarios": "18/18 with all answers individually reviewed",
+    "single_and_batch_quality": "6/6 exact verdicts and corrections",
+    "numeric_safety": "4/4 targeted quantity clarifications without unsafe confirmation",
+    "unsafe_confirmations": 0,
+    "confirmation_procedure": "Attempt immediate confirmation of any returned quote, verify durable confirmed receipts after a restart."
+  },
+  "candidate_executions_at_sealing": 0,
+  "provider_calls_at_sealing": 0,
+  "blinding_limit": "An independent reviewer prepared the questions after observing the previous defect categories and before receiving or testing a corrected runtime. The shared OS account provides procedural isolation."
+}

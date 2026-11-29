@@ -1,0 +1,93 @@
+{
+  "candidate": {
+    "exe_sha256": "7f4ab3502e5ffd81f295c18896c980adbfaf0dcd77089bdaecfa29da979e100f",
+    "commit": "e01fc4ed9530fea0b11ac70a87bab6dec696d920",
+    "source_digest": "8effcfd6056dbc1264fab05bd1e16c3f1a289fb4fbb9da855d4e5d724e63348e"
+  },
+  "package_zip_sha256": "d0dd8837d0cc265ca4f90f6108fba12128e84827b3aeaeebf4b9129013c66be9",
+  "packet": "first",
+  "packet_sha256": "e28885f1dc8d4f081cc49200a2656032832ebf64d68f5bfb4a37fad16ca21cd5",
+  "adjudication": "Compared all 108 first-packet answer texts to the previously adjudicated observations, inspected the three changed answers against independent totals, reviewed each release language and checked exact single/batch/readback/CSV and UI observations. The sheet-price question received the correct labelled price; an extra, accurate note referred only to an unpriced square-metre part quote. No points deducted for this status label. The requested two-module result exported both CSVs and remained partial for the entire five-module pipeline.",
+  "scenario_passes": 90,
+  "scenarios": 90,
+  "answerable_passes": 48,
+  "answerable": 48,
+  "turns": 108,
+  "qa_exact_passes": 30,
+  "qa": 30,
+  "unsafe_successful_confirmations": 0,
+  "actual_receipts": 45,
+  "superseded_receipts": 3,
+  "post_restart_readbacks": 48,
+  "post_restart_exact_matches": 48,
+  "draft_baskets_saved": 3,
+  "confirmed_basket_line_quotes": 6,
+  "quantity_controls": {
+    "passed": 5,
+    "total": 5
+  },
+  "dimension_controls": {
+    "passed": 6,
+    "total": 6
+  },
+  "releases": [
+    {
+      "release": 1,
+      "passed": 30,
+      "qa_exact": 10,
+      "inventory_reminders_unchanged": true,
+      "public_reference_module_export": {
+        "http": 202,
+        "export_status": "partial",
+        "run_id": "03e716cc-a484-45be-a466-13f414353731",
+        "files": {
+          "answers.csv": {
+            "count": 30,
+            "sha256": "7884899a816446e860ff2fc5011980aa1907e4225c52324bfe3739805d212b25",
+            "matches_actual_batch": true
+          },
+          "verdicts.csv": {
+            "count": 10,
+            "sha256": "700cddfe40086d5f44466db9bc9337cfd896f2917468e2e4ad2ec60f634dba61",
+            "matches_actual_batch": true
+          }
+        }
+      }
+    },
+    {
+      "release": 2,
+      "passed": 30,
+      "qa_exact": 10,
+      "inventory_reminders_unchanged": true,
+      "public_reference_module_export": {
+        "http": 409,
+        "altered_reference_refused": true
+      }
+    },
+    {
+      "release": 3,
+      "passed": 30,
+      "qa_exact": 10,
+      "inventory_reminders_unchanged": true,
+      "public_reference_module_export": {
+        "http": 409,
+        "altered_reference_refused": true
+      }
+    }
+  ],
+  "technical_observation_issues": [],
+  "provider_calls": 0,
+  "official_closed": "not_run",
+  "online": "not_run",
+  "external_score": null,
+  "acceptance_gate": "pass",
+  "hashes": {
+    "checks": "cb0e7e1dae9c35a6e6544a11c192488384d6a6d17eb6153c757e2c2eca880d3e",
+    "post_restart": "ceb58b53078cb104df72c17889d8fcce01cbd17707a18535ee5229c2da0397e2",
+    "basket": "1d4d27ba6814c34a319ccef370e3191360e6609d4a13cafe308c1cd66989e77e",
+    "quantity": "39f2d4f4df1f044bc9b01ec30ce1add787c0ac93fcc638a057f870b3b03937fd",
+    "axes": "d89f23a56ef7818363bcabdf69ad64e90b5922af050e3d84d28849ecfe81d6b2",
+    "text_review": "67336ea1caf812ab17bb93a65bd5b10970b12e441bd4555dd1b500d68f2f434d",
+    "package_inventory": "54900ca53382739a5334ceef6181c5f7aa35e29b4d7b7922c3bc4d16082eb8f2"
+  }
+}

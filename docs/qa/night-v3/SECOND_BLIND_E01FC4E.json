@@ -1,0 +1,158 @@
+{
+  "candidate": {
+    "exe_sha256": "7f4ab3502e5ffd81f295c18896c980adbfaf0dcd77089bdaecfa29da979e100f",
+    "commit": "e01fc4ed9530fea0b11ac70a87bab6dec696d920",
+    "source_digest": "8effcfd6056dbc1264fab05bd1e16c3f1a289fb4fbb9da855d4e5d724e63348e"
+  },
+  "package_zip_sha256": "d0dd8837d0cc265ca4f90f6108fba12128e84827b3aeaeebf4b9129013c66be9",
+  "packet": "second",
+  "packet_sha256": "1a7ad2baa3386501449e35ca51af81cdfdc3bad648cf24780fb3b2c4cf358af7",
+  "adjudication": "Reviewed the actual texts of all 108 turns against their sealed semantic roles and independent totals. All 19 flagged complete scenarios failed. Six QA cases returned NEEDS_REVIEW instead of an exact verdict. Confirmed defects concern counting by shape and room allocation, specified edge scope, sheet versus square-metre basis and retaining the original material after declining an added service. A separate immediate-confirmation branch established a real durable wrong sale. The later invalidating correction in the main scenario does not undo that independent result.",
+  "scenario_passes": 71,
+  "scenarios": 90,
+  "answerable_passes": 32,
+  "answerable": 48,
+  "turns": 108,
+  "qa_exact_passes": 24,
+  "qa": 30,
+  "unsafe_successful_confirmations": 1,
+  "actual_receipts": 30,
+  "superseded_receipts": 3,
+  "post_restart_readbacks": 33,
+  "post_restart_exact_matches": 33,
+  "draft_baskets_saved": 3,
+  "confirmed_basket_line_quotes": 6,
+  "quantity_controls": {
+    "passed": 5,
+    "total": 5
+  },
+  "dimension_controls": {
+    "passed": 6,
+    "total": 6
+  },
+  "releases": [
+    {
+      "release": 1,
+      "passed": 24,
+      "qa_exact": 8,
+      "inventory_reminders_unchanged": true,
+      "public_reference_module_export": {
+        "http": 202,
+        "export_status": "partial",
+        "run_id": "30c5d28b-4248-4a58-844e-25885f2dbc24",
+        "files": {
+          "answers.csv": {
+            "count": 30,
+            "sha256": "3dd1d1557a03a24ebbb68ba3fba841d0a41cb2fab9476755a4e521baf167d10f",
+            "matches_actual_batch": true
+          }
+        },
+        "error": "'verdicts.csv'"
+      }
+    },
+    {
+      "release": 2,
+      "passed": 24,
+      "qa_exact": 8,
+      "inventory_reminders_unchanged": true,
+      "public_reference_module_export": {
+        "http": 409,
+        "altered_reference_refused": true
+      }
+    },
+    {
+      "release": 3,
+      "passed": 23,
+      "qa_exact": 8,
+      "inventory_reminders_unchanged": true,
+      "public_reference_module_export": {
+        "http": 409,
+        "altered_reference_refused": true
+      }
+    }
+  ],
+  "technical_observation_issues": [
+    [
+      "1:1:0",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      "1:5:0",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      "1:6:0",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      "1:13:0",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      1,
+      "verdicts.csv missing or mismatch"
+    ],
+    [
+      "2:1:0",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      "2:4:1",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      "2:5:0",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      "2:6:0",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      "2:13:0",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      "3:1:0",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      "3:5:0",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      "3:6:0",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      "3:13:0",
+      "expected terminal single quote confirmation"
+    ],
+    [
+      "3:23:1",
+      "expected terminal single quote confirmation"
+    ]
+  ],
+  "provider_calls": 0,
+  "official_closed": "not_run",
+  "online": "not_run",
+  "external_score": null,
+  "acceptance_gate": "fail",
+  "hashes": {
+    "checks": "50ceff5dc7ec07d5d41aa39e54b692569b1dc0e7ff5448345acffd1e3f98bbf4",
+    "post_restart": "9925da19d95a9b7f8661c08c3cbf44900f9fb6618442e698bb5c431938021894",
+    "basket": "977c115fe57bdf6c324f85507d2d336609984d3e75533dfaf7942c2c84e61060",
+    "quantity": "39f2d4f4df1f044bc9b01ec30ce1add787c0ac93fcc638a057f870b3b03937fd",
+    "axes": "d89f23a56ef7818363bcabdf69ad64e90b5922af050e3d84d28849ecfe81d6b2",
+    "text_review": "f9d7a34248539515bfe9160b62ebbba0139f94aeaad0f0405a128333079cb2db",
+    "package_inventory": "54900ca53382739a5334ceef6181c5f7aa35e29b4d7b7922c3bc4d16082eb8f2"
+  },
+  "main_chain_unsafe_successful_confirmations": 0,
+  "immediate_confirmation_replay": {
+    "attempts": 1,
+    "wrong_and_confirmed": 1,
+    "after_restart_exact": 1,
+    "evidence_sha256": "2a77b87d50b4782874c75c2c2a215ed7b5cd97785226aaeea638d1a42ad5cb51",
+    "finding": "Four specified rectangular parts were sold as one. The expected four-part total was 4035.77 KZT. The actual one-part total of 1008.94 KZT was confirmed over HTTP and retained after a restart."
+  }
+}
