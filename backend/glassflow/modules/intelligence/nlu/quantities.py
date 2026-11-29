@@ -51,6 +51,10 @@ _EXPLICIT = re.compile(rf"\b(?:в количестве|{_FIELD})\s*[:=]?\s*(?:н
 _CHANGE = re.compile(rf"\b(?P<verb>увелич\w*|уменьш\w*|сократ\w*|сниз\w*|повысь\w*|измен\w*|поменя\w*|"
                      rf"меня\w*|установ\w*|замен\w*|исправ\w*)\s+(?:(?:только|общее|заказанное|новое)\s+)*{_FIELD}(?:\s+(?P<on>на))?\s*$")
 _BEFORE_NAME = re.compile(rf"{_START}(?P<amount>{_EXPR})\s+(?P<name>[а-яa-z-]+)")
+_ORDER_UNIT = re.compile(rf"(?:{_ADJ}\s+){{0,4}}(?P<noun>[а-яa-z-]+)")
+_CUT_SIZE_NEXT = re.compile(r"\s*[,:(]?\s*(?:(?:размером|размерами)\s+)?\d+(?:[.,]\d+)?\s*(?:мм|см|м)?\s*(?:x|на)\s*\d")
+_MATERIAL_NEXT = re.compile(rf"\s+из\s+(?:{_ADJ}\s+){{0,4}}(?:материал|стекл|зеркал)")
+_ORDER_PREFIX = re.compile(r"\b(?:за|заказать|заказываю|нужны|берем)\s+$")
 # An explicit lower bound can describe a conditional tariff, without choosing an order quantity.
 _THRESHOLD = re.compile(r"от\s+\d+$")
 _TARIFF_BOUND = re.compile(r"не (?:меньше|менее)(?: чем)?\s+(?:\d+|" + _WORDS + r")$")
@@ -235,18 +239,21 @@ def count_in_text(value: str, product_name: str = "", *, previous_quantity: int 
         if raw.startswith("от ") and re.search(r"\bдо\b", value[m.end():m.end() + 12]):
             count = Decimal(0)
         spans[start] = (m.end(), str(m.group()).strip(), count)
+    # A count attached to an unknown cut unit cannot be priced as one piece or
+    # silently absorbed into a different, recognized count in the same order.
+    for candidate in _BEFORE_NAME.finditer(value):
+        start = candidate.start()
+        if start in spans or _COUNT.match(value, start):
+            continue
+        unit = _ORDER_UNIT.match(value, candidate.start("name"))
+        noun, after = unit["noun"], value[unit.end():]
+        if _OTHER_ROLE.fullmatch(noun) or _NOUN_START.fullmatch(noun):
+            continue
+        ordered = _ORDER_PREFIX.search(value[:start])
+        if _CUT_SIZE_NEXT.match(after) or (ordered and (_MATERIAL_NEXT.match(after) or _PACKAGING.fullmatch(noun))):
+            unresolved = value[start:unit.end()]
+            return None, unresolved, unresolved
     if not spans:
-        # A named but unrecognized unit between a count and the cut dimensions cannot
-        # be priced as one piece. A length, price or time unit belongs to another field.
-        for candidate in _BEFORE_NAME.finditer(value):
-            unit = candidate["name"]
-            after = value[candidate.end():]
-            next_dimensions = re.match(r"\s*[,:(]?\s*(?:(?:размером|размерами)\s+)?\d+(?:[.,]\d+)?\s*(?:мм|см|м)?\s*(?:x|на)\s*\d", after)
-            ordered_material = (re.search(r"\b(?:за|заказать|заказываю|нужны|берем)\s+$", value[:candidate.start()])
-                                and re.match(r"\s+из\s+(?:материал|стекл|зеркал)", after))
-            if (not _OTHER_ROLE.fullmatch(unit) and not _NOUN_START.fullmatch(unit)
-                    and (next_dimensions or ordered_material)):
-                return None, candidate.group(), candidate.group()
         return None, None, None
     # Unrepeated count nouns in an addition / contrast still bind the whole phrase.
     first = min(spans)

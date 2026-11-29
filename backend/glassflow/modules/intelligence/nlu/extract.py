@@ -48,7 +48,7 @@ def unit_price_basis(text: str) -> str | None:
 
 def _without_negated_basis(text: str) -> str:
     return re.sub(r"\b(?:а\s+)?не\s+(?:(?:ставк\w*|цен[ауые]|стоимость)\s+)?(?:(?:за|по)\s+)?"
-                  r"(?:(?:один\s+)?квадратн\w*\s+метр\w*|м2\b|кв\.?\s*м\b|(?:цел\w*\s+)?лист\w*)", " ", text)
+                  r"(?:(?:один\s+)?квадратн\w*\s+метр\w*|квадратур\w*|м2\b|кв\.?\s*м\b|(?:цел\w*\s+)?лист\w*)", " ", text)
 
 
 @dataclass(frozen=True)
