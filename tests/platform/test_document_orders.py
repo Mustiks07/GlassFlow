@@ -10,7 +10,6 @@ from sqlalchemy import func, select
 from glassflow.core.errors import AppError
 from glassflow.core.models import AuditRow
 from glassflow.modules.document_orders.reader import HEADERS, parse
-from glassflow.modules.document_orders.router import router
 
 PATH = "/api/v1/document-orders"
 
@@ -61,9 +60,6 @@ def post_document(client, dataset_id, data, key=None):
 
 @pytest.fixture
 def workspace(client, imported):
-    # This module can be exercised independently before the application composition is merged.
-    if not any(getattr(route, "path", None) == PATH + "/import" for route in client.app.routes):
-        client.app.include_router(router, prefix="/api/v1")
     response = client.post(
         f"/api/v1/datasets/{imported['dataset_id']}/working-copy",
         json={},
