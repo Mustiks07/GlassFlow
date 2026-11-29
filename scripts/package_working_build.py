@@ -20,6 +20,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=ROOT / "dist/GlassFlow")
     parser.add_argument("--destination", type=Path, required=True)
+    parser.add_argument("--order-documents-dir", type=Path,
+                        help="Optional original organizer educational order CSV and provenance README")
     args = parser.parse_args()
     source, target = args.source.resolve(), args.destination.resolve()
     archive = target.with_suffix(".zip")
@@ -50,6 +52,26 @@ def main():
     for source_name, shipped_name in (("buyers.independent-v4.csv", "Организации.csv"),
                                        ("evidence.independent-v4.json", "Источники.json")):
         shutil.copy2(ROOT / "data/buyers" / source_name, registry / shipped_name)
+    if args.order_documents_dir:
+        documents = args.order_documents_dir.resolve()
+        sample_dir = target / "Образцы заказов"
+        sample_dir.mkdir()
+        for filename in ("orders_examples_lines.csv", "README.txt"):
+            original = documents / filename
+            shutil.copy2(original, sample_dir / filename)
+            if sha(original) != sha(sample_dir / filename):
+                raise ValueError("Educational document bytes changed while packaging")
+        (sample_dir / "КАК ОТКРЫТЬ.txt").write_text(
+            "Образцы заказов организаторов: 50 заказов, 119 строк.\n\n"
+            "1. Загрузите учебные данные KSM и выберите рабочую копию.\n"
+            "2. Откройте «Заказы и склад» → «Документы заказов».\n"
+            "3. Выберите orders_examples_lines.csv из этой папки и нажмите импорт.\n"
+            "4. Найдите заказ по номеру, например 14705; откройте строки и сверку суммы.\n\n"
+            "Это отдельная сверка печатных документов. Сумма рассчитывается по правилам\n"
+            "округления печатного заказа; результат не создаёт резерв и не подтверждает продажу.\n"
+            "Исходный CSV и пояснения организаторов сохранены без изменений.\n",
+            encoding="utf-8-sig",
+        )
     (target / "Краткая справка.txt").write_text(
         "GlassFlow · команда Vtiposhniki\n\n"
         "1. Распакуйте всю папку и откройте GlassFlow.exe. Дождитесь открытия браузера.\n"
