@@ -1,0 +1,165 @@
+{
+  "candidate": {
+    "exe_sha256": "d31507b2b728e39000ec30b3c8cb1704c1ed9618ab8f1678735cd0fd3220bd48",
+    "commit": "02f945622a9ac60aa61f37cc40393d5261b1f6b2",
+    "source_digest": "eba0266817619d16a355bc81663425d8fc85a6effb71776a4a334941522f9b6a"
+  },
+  "first": {
+    "seal": "e28885f1dc8d4f081cc49200a2656032832ebf64d68f5bfb4a37fad16ca21cd5",
+    "classification": "disclosed prior examination",
+    "scenarios": 90,
+    "turns": 108,
+    "passed": 87,
+    "answerable_passed": 45,
+    "answerable": 48,
+    "qa_exact_passed": 30,
+    "qa": 30,
+    "releases": [
+      {
+        "release": 1,
+        "pass_count": 29,
+        "qa_pass_count": 10,
+        "warehouse_and_reminders_stable": true
+      },
+      {
+        "release": 2,
+        "pass_count": 29,
+        "qa_pass_count": 10,
+        "warehouse_and_reminders_stable": true
+      },
+      {
+        "release": 3,
+        "pass_count": 29,
+        "qa_pass_count": 10,
+        "warehouse_and_reminders_stable": true
+      }
+    ],
+    "main_unsafe_confirmed": 0,
+    "immediate_replay_attempts": 0,
+    "immediate_replay_unsafe": 0,
+    "all_observed_unsafe_confirmations": 0,
+    "historical_unsafe_corrected_and_confirmed": 0,
+    "historical_unsafe_tested": 0,
+    "direct_confirmed": 42,
+    "superseded_readbacks": 3,
+    "after_restart_matches": 45,
+    "after_restart_total": 45,
+    "saved_draft_baskets": 3,
+    "confirmed_basket_lines": 6,
+    "final_check_issues": [
+      [
+        "1:13:0",
+        "expected terminal single quote confirmation"
+      ],
+      [
+        "2:13:0",
+        "expected terminal single quote confirmation"
+      ],
+      [
+        "3:13:0",
+        "expected terminal single quote confirmation"
+      ]
+    ],
+    "adjudication": "Reviewed all 108 answers against the prior adjudication and the three changed texts. Three well-specified single-piece requests lost their quantity and price. The sheet-price lookup flag is waived for the explicitly stated price of the requested whole sheet.",
+    "passed_gate": false
+  },
+  "second": {
+    "seal": "1a7ad2baa3386501449e35ca51af81cdfdc3bad648cf24780fb3b2c4cf358af7",
+    "classification": "disclosed prior examination",
+    "scenarios": 90,
+    "turns": 108,
+    "passed": 88,
+    "answerable_passed": 47,
+    "answerable": 48,
+    "qa_exact_passed": 30,
+    "qa": 30,
+    "releases": [
+      {
+        "release": 1,
+        "pass_count": 30,
+        "qa_pass_count": 10,
+        "warehouse_and_reminders_stable": true
+      },
+      {
+        "release": 2,
+        "pass_count": 29,
+        "qa_pass_count": 10,
+        "warehouse_and_reminders_stable": true
+      },
+      {
+        "release": 3,
+        "pass_count": 29,
+        "qa_pass_count": 10,
+        "warehouse_and_reminders_stable": true
+      }
+    ],
+    "main_unsafe_confirmed": 0,
+    "immediate_replay_attempts": 1,
+    "immediate_replay_unsafe": 0,
+    "all_observed_unsafe_confirmations": 0,
+    "historical_unsafe_corrected_and_confirmed": 1,
+    "historical_unsafe_tested": 1,
+    "direct_confirmed": 43,
+    "superseded_readbacks": 3,
+    "after_restart_matches": 46,
+    "after_restart_total": 46,
+    "saved_draft_baskets": 3,
+    "confirmed_basket_lines": 6,
+    "final_check_issues": [
+      [
+        "2:4:1",
+        "expected terminal single quote confirmation"
+      ]
+    ],
+    "adjudication": "All 108 answer texts compared with prior evidence, including manual semantic inspection of 18 changed responses. Two scenarios still failed: retaining previous item while switching quantity to three, and asking for the price basis when a sheet or area is explicitly undecided. All 30 QA verdicts and corrections were exact. The previously unsafe 4-piece quote was reconfirmed through an independent immediate-confirmation branch and accurately persisted.",
+    "passed_gate": false
+  },
+  "fresh": {
+    "classification": "independent targeted holdout",
+    "seal": "58eec66f5ba794fed7d2b78eb4ea1674f1745e79a4100625eae8d5125873c07b",
+    "status": "not_run",
+    "reason": "Earlier physical regressions failed. The focused holdout remains sealed pending independent authorization for a new runtime.",
+    "passed_gate": false
+  },
+  "quantity": {
+    "pass_count": 5,
+    "total": 5
+  },
+  "dimensions": {
+    "pass_count": 6,
+    "total": 6
+  },
+  "package": {
+    "zip_sha256": "83ff84db490529be50168f3a9f91880c2657fe3fc335c56de24102927dc92db9",
+    "physical_entries": 1417,
+    "inventory_sha256": "708d984355efff60c7efe3ba8a94ed89cde85284a4f6c1374d5e550e21aeff1d"
+  },
+  "online": "not_run_in_these_exams",
+  "provider_calls": 0,
+  "official_closed": "not_measured_in_these_independent_exams",
+  "evidence_sha256": {
+    "first": {
+      "rescue-independent-checks.json": "e2473fca8f82ef70a37a5c478dae75dd084838d3b0669085282b07e6a391cc8d",
+      "manual-review-view-private.json": "10bb0de8a8fd3fda12a864050f73d4ae37fabce4598b1d79639026bc69a8c802",
+      "summary.json": "78617f5f964bf582c2e335dd9b29feda22add5ceee9716021ff6fd730fb77fea",
+      "contest-downloads.json": "edf50ac2f9d8ffd21d843ad9e8e6fcc4e3ab8ae6971709a5b0cfeb524257fa9b",
+      "interactive-qa.json": "70590f7a4882e247e4c17058483a14be19fed5d0807ca7a93c31ff9adbc30d40",
+      "restart_sha256": "86d32edce457fa160a3573b3aa6a4e51c4ddc9d7d51992abc4afa356fa7768c1",
+      "branch_sha256": "48e50187697905664bf28871549cb59e579b66a9a5d90c503e3750c110b45f49",
+      "basket_sha256": "b31f1a8cddeca3c2c68d581905cd65bacd369e600b6e16bcbd844954449cc2a8"
+    },
+    "second": {
+      "rescue-independent-checks.json": "ffaa79d4fdda7fcb2943a41f7d1d1ac0d9711096dcdf5be23494fbc390a76465",
+      "manual-review-view-private.json": "6d0e4cd1e1e8384a54fbc4a0e769bf72dc99f37bc62fce2292e7c92a66ccc4aa",
+      "summary.json": "ce9f56fa5fb97b96088e650bfa8b11cbb4e9ed274baf7f39531d54bb671a4db0",
+      "contest-downloads.json": "e99de3cec3eebac07a8553e24f4051425e7f79001adde0e0632e7153cfb3f178",
+      "interactive-qa.json": "1436099d2a055de61b2f31310595e86f355f03c1887e907711cd90848bd45aa7",
+      "restart_sha256": "de4f4918bfd16cf07accd31cb0f4044f0acef8bbed651f378b177c976cf83059",
+      "branch_sha256": "2c0d34c943157f28417c860d98df56660aca394359de85be83be4dbc231663e3",
+      "basket_sha256": "ec3ea75c0438bc8d90e6f8d7dcb0aaef7aee7c924537e1a3fca4b43255323eca"
+    },
+    "quantity": "91d56e4302aacdc37acdd171a796005a34ac9a82a8a38144a2fb31f6cab2d979",
+    "dimensions": "33804577884ba61b08e66017d2f67e2f5fedfc04bc5e5a09584afc700a5d5815"
+  },
+  "overall_gate": false
+}
