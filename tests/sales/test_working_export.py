@@ -69,11 +69,15 @@ def test_positive_exact_canonical_csv_is_read_only_and_not_an_accepted_export(wo
     engine = factory.kw['bind']
 
     def observe(connection, cursor, statement, parameters, context, many):
-        statements.append(statement.strip().upper())
+        statements.append((connection, statement.strip().upper(), parameters))
 
     event.listen(engine, 'before_cursor_execute', observe)
     try:
-        response = client.post('/api/v1/sale-cards/export', json=export_body(d, cards))
+        # The engine also observes coordinator polling on other connections.
+        # Force an unrelated SELECT ahead of the endpoint's own transaction.
+        with engine.connect() as unrelated:
+            unrelated.exec_driver_sql('SELECT 1')
+            response = client.post('/api/v1/sale-cards/export', json=export_body(d, cards))
     finally:
         event.remove(engine, 'before_cursor_execute', observe)
     assert response.status_code == 200, response.text
@@ -84,9 +88,20 @@ def test_positive_exact_canonical_csv_is_read_only_and_not_an_accepted_export(wo
     assert response.content == csv_bytes('sale_cards.csv', expected)
     assert len(list(csv.DictReader(io.StringIO(response.text)))) == 5
     assert not response.content.startswith(b'\xef\xbb\xbf')
-    first_read = next(index for index, statement in enumerate(statements) if statement.startswith('SELECT'))
-    assert 'BEGIN' in statements[:first_read]
-    assert not any(statement.startswith(('UPDATE', 'INSERT', 'DELETE', 'COMMIT')) for statement in statements)
+    card_ids = {card['card_id'] for card in cards}
+    card_reads = [(connection, card_id)
+                  for connection, statement, parameters in statements
+                  if statement.startswith('SELECT') and 'FROM PLATFORM_OBJECTS' in statement
+                  for card_id in card_ids.intersection(parameters)]
+    assert {card_id for _, card_id in card_reads} == card_ids
+    assert len({connection for connection, _ in card_reads}) == 1
+    export_connection = card_reads[0][0]
+    assert export_connection is not unrelated
+    assert any(connection is unrelated and statement == 'SELECT 1' for connection, statement, _ in statements)
+    own_sql = [statement for connection, statement, _ in statements if connection is export_connection]
+    first_read = next(index for index, statement in enumerate(own_sql) if statement.startswith('SELECT'))
+    assert 'BEGIN' in own_sql[:first_read]
+    assert not any(statement.startswith(('UPDATE', 'INSERT', 'DELETE', 'COMMIT')) for statement in own_sql)
     repeated = client.post('/api/v1/sale-cards/export', json=export_body(d, cards), headers={'Idempotency-Key': 'read-export'})
     assert repeated.content == response.content
 
