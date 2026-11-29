@@ -23,7 +23,7 @@ from ..catalog.matching import COLOR_LEXICON, MatchResult, match_products, query
 from ..catalog.text import format_decimal, format_money, normalize, stem, stems_match, words
 from ..nlu.extract import Extraction, extract, unpriced_services_for
 from ..nlu.lines import order_lines
-from ..nlu.quantities import contextual_count, count_in_text
+from ..nlu.quantities import contextual_count, count_in_text, without_quantity_field
 from ..ports_consumed import InventoryPort, ServiceUnavailable
 from ..pricing import PricingInput, PricingResult, calculate, pricing_input_for, resolve_sides
 from .facts import FactSet
@@ -285,7 +285,8 @@ class LocalEngine:
             basis_reply = context.pending_price_basis and ex.price_basis != "auto" and re.fullmatch(
                 r"(?:(?:тогда|нужно|нужна|выбираю|цену|цена|только|за|на|по|один|одного|1|целый)\s+)*"
                 r"(?:лист(?:а|ом|ам|ами)?|квадратур\w*|квадратн\w*\s+метр\w*|м2|кв\.?\s*м)\s*[.!?]?", ex.text)
-            match = MatchResult("not_found", []) if basis_reply or quantity_reply else match_products(self.kb, text)
+            search_text = without_quantity_field(text) if context.product_id else text
+            match = MatchResult("not_found", []) if basis_reply or quantity_reply else match_products(self.kb, search_text)
             text_for_pending = text
             strong = match.status == "exact" and match.candidates[0].score >= 4.0
             if context.pending_query and not strong:
@@ -307,8 +308,18 @@ class LocalEngine:
                 context.product_id = None
             if match.status == "exact":
                 ex.unknown_services = unpriced_services_for(match.product.name, ex.unknown_services)
+            previous_quantity = context.quantity if (
+                context.product_id and not context.quantity_assumed and not context.invalid_quantity
+                and ((match.status == "not_found" and not match.reason_code)
+                     or (match.status == "exact" and match.product.product_id == context.product_id))
+            ) else None
             if match.status == "exact" and match.product.is_hardware:
-                ex.quantity, ex.quantity_source, ex.invalid_quantity = count_in_text(text, match.product.name)
+                ex.quantity, ex.quantity_source, ex.invalid_quantity = count_in_text(
+                    text, match.product.name, previous_quantity=previous_quantity)
+            elif previous_quantity is not None and ex.invalid_quantity:
+                count, source, invalid = count_in_text(text, previous_quantity=previous_quantity)
+                if count is not None:
+                    ex.quantity, ex.quantity_source, ex.invalid_quantity = count, source, invalid
             out.tool_calls.append(
                 ToolTrace(
                     "search_catalog",

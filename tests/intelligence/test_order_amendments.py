@@ -178,3 +178,81 @@ def test_bare_count_alters_only_a_scoped_order_amendment(text, expected, unresol
 
     value, _, invalid = contextual_count(text, pending=False)
     assert value == expected and bool(invalid) == unresolved
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Измените только количество на 3 штуки. Пересчитайте стоимость, размеры и материал прежние.", 3),
+        ("Количество: 3 штуки.", 3),
+        ("Новое количество три.", 3),
+        ("Поменяйте количество на три.", 3),
+        ("Увеличьте количество на 3 штуки.", 5),
+        ("Уменьшите количество на один.", 1),
+        ("Увеличьте количество до трех штук.", 3),
+        ("Уменьшите количество на 3 штуки.", None),
+        ("Количество до трёх штук.", None),
+    ],
+)
+def test_quantity_field_assignment_is_distinct_from_relative_adjustment(client, imported, text, expected):
+    scope = {key: imported[key] for key in ("dataset_id", "kb_version")} | {"allow_ai": False}
+    original = client.post(
+        "/api/v1/assistant/turns",
+        json=scope | {"text": "Стекло прозрачное 6 мм 450×370 мм, две детали без обработки."},
+    ).json()
+    initial = original["quote"]
+    result = client.post(
+        "/api/v1/assistant/turns", json=scope | {"text": text, "conversation_id": original["conversation_id"]}
+    ).json()
+    path = "/api/v1/quotes/" + initial["quote_id"]
+    if expected is None:
+        assert result["quote"] is None and "quantity" in result["card"]["missing_parameters"]
+        assert (
+            client.post(
+                path + "/confirm",
+                json={
+                    "dataset_id": scope["dataset_id"],
+                    "expected_revision": 1,
+                    "confirmed_by": "quantity-test",
+                },
+            ).status_code
+            == 409
+        )
+    else:
+        quote = result["quote"]
+        assert quote and quote["quantity"] == expected and quote["dimensions"] == initial["dimensions"]
+        assert quote["catalog_product_id"] == initial["catalog_product_id"] and quote["revision"] == 2
+        assert quote["total_tg"] == f"{1332 * expected}.00"
+        assert (
+            client.get(path, params={"dataset_id": scope["dataset_id"]}).json()["total_tg"]
+            == quote["total_tg"]
+        )
+        assert (
+            client.post(
+                path + "/confirm",
+                json={
+                    "dataset_id": scope["dataset_id"],
+                    "expected_revision": 2,
+                    "confirmed_by": "quantity-test",
+                },
+            ).status_code
+            == 200
+        )
+
+
+def test_delta_has_no_implicit_baseline_from_new_product(client, imported):
+    scope = {key: imported[key] for key in ("dataset_id", "kb_version")} | {"allow_ai": False}
+    order = client.post(
+        "/api/v1/assistant/turns", json=scope | {"text": "Стекло прозрачное 6 мм, 450×370 мм, две детали."}
+    ).json()
+    question = "Стекло серое 8 мм 450×370 мм. Увеличьте количество на 3 штуки."
+    for extra in ({}, {"conversation_id": order["conversation_id"]}):
+        result = client.post("/api/v1/assistant/turns", json=scope | {"text": question} | extra).json()
+        assert result["quote"] is None and result["card"]["missing_parameters"] == ["quantity"]
+
+
+def test_negated_adjustment_never_replaces_order_quantity():
+    from glassflow.modules.intelligence.nlu.quantities import count_in_text
+
+    for text in ("Не меняйте количество на 3 штуки", "Не увеличивайте количество на три"):
+        assert count_in_text(text, previous_quantity=2) == (None, None, None)

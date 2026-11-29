@@ -38,7 +38,10 @@ _NOUN = r"(?:(?:(?:точно|совершенно|абсолютно)\s+)?та�
 _ADJ = r"(?:одинаков\w*|идентичн\w*|аналогичн\w*|прямоугольн\w*|квадратн\w*|обычн\w*|прозрачн\w*|сер\w*|бронзов\w*|кален\w*|закален\w*|рифлен\w*|зеркальн\w*|черн\w*|бел\w*|матов\w*|тонированн\w*)"
 _START = r"(?:(?<![\w.,/+\-−])|(?<=[a-zа-я][.,]))"
 _COUNT = re.compile(rf"{_START}(?P<amount>{_EXPR})\s*(?:{_ADJ}\s+){{0,4}}{_NOUN}")
-_EXPLICIT = re.compile(rf"\b(?:в количестве|количеств\w*|кол-?во)\s*[:=]?\s*(?P<amount>{_EXPR}|[^\s,;.?!]+)")
+_FIELD = r"(?:количеств\w*|кол-?во)"
+_EXPLICIT = re.compile(rf"\b(?:в количестве|{_FIELD})\s*[:=]?\s*(?:на\s+)?(?P<amount>{_EXPR}|[^\s,;.?!]+)")
+_CHANGE = re.compile(rf"\b(?P<verb>увелич\w*|уменьш\w*|сократ\w*|сниз\w*|повысь\w*|измен\w*|поменя\w*|"
+                     rf"меня\w*|установ\w*|замен\w*|исправ\w*)\s+(?:(?:только|общее|заказанное|новое)\s+)*{_FIELD}(?:\s+(?P<on>на))?\s*$")
 _BEFORE_NAME = re.compile(rf"{_START}(?P<amount>{_EXPR})\s+(?P<name>[а-яa-z-]+)")
 _INTEGER = re.compile(r"(?:[+\-−]\s*)?(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?")
 # An explicit lower bound can describe a conditional tariff, without choosing an order quantity.
@@ -109,7 +112,12 @@ def contextual_count(text: str, *, pending: bool) -> tuple[int | None, str | Non
     return int(count), value, None
 
 
-def count_in_text(value: str, product_name: str = "") -> tuple[int | None, str | None, str | None]:
+def without_quantity_field(text: str) -> str:
+    """A field assignment is not a product name (e.g. «количество на один» vs «одинарный»)."""
+    return _EXPLICIT.sub(" ", normalize(text))
+
+
+def count_in_text(value: str, product_name: str = "", *, previous_quantity: int | None = None) -> tuple[int | None, str | None, str | None]:
     """Return exact count, source text and unresolved expression. Overlapping markers describe one count."""
     value = normalize(re.sub(r"(?<=\s)[—–](?=\s)", " ", value))
     matches = list(_EXPLICIT.finditer(value)) + list(_COUNT.finditer(value))
@@ -127,6 +135,20 @@ def count_in_text(value: str, product_name: str = "") -> tuple[int | None, str |
             continue
         start = m.start("amount")
         count = quantity_value(raw)
+        change = _CHANGE.search(value[:start])
+        if change and re.search(r"\bне\s+$", value[:change.start()]):
+            continue
+        if change and raw.startswith("до "):
+            # «Увеличьте до N» specifies a target. «Количество до N» alone remains a bound.
+            count = quantity_value(raw[3:])
+        elif change and change["on"] and change["verb"].startswith(("увелич", "повысь", "уменьш", "сниз", "сократ")):
+            # «На N» names a delta for directional verbs, but names a target for «измените на N».
+            if previous_quantity is None or count <= 0 or count != count.to_integral():
+                count = Decimal(0)
+            elif change["verb"].startswith(("увелич", "повысь")):
+                count = previous_quantity + count
+            else:
+                count = previous_quantity - count
         if raw.startswith("от ") and re.search(r"\bдо\b", value[m.end():m.end() + 12]):
             count = Decimal(0)
         spans[start] = (m.end(), str(m.group()).strip(), count)
