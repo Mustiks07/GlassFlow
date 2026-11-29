@@ -6,6 +6,7 @@ import re
 from decimal import Decimal, InvalidOperation
 
 from ..catalog.text import normalize, stem, stems_match, words
+from .numeric_tokens import DECIMAL_TOKEN, unsafe_numeric_spans
 
 # Inflected forms of cardinal components. Composition happens in the grammar, never by suffix match.
 _FORMS = {
@@ -23,8 +24,10 @@ _FORMS = {
 }
 _VALUES = {word: value for value, forms in _FORMS.items() for word in forms.split()}
 _SCALE = {"тысяча", "тысячи", "тысяч", "тысячу"}
-_GROUP = {word: size for size, forms in ((2, "пара пару пары пар"), (12, "дюжина дюжину дюжины дюжин"))
+_GROUP = {word: size for size, forms in ((2, "пара пару пары пар"), (12, "дюжина дюжину дюжины дюжин дюжине"),
+                                         (100, "сотня сотню сотни сотен сотне"))
           for word in forms.split()}
+_VALUES.update({"полсотни": 50, "полусотни": 50, "полдюжины": 6})
 _BOTH = {"оба", "обе", "обоих", "обеих"}
 _INEXACT = "полтора полторы десятка десятков десяток половина половину треть четверть четверти несколько приблизительно примерно около минимум максимум".split()
 _PART = "|".join(sorted(_VALUES.keys() | _SCALE | _GROUP.keys() | _BOTH | set(_INEXACT), key=len, reverse=True))
@@ -35,7 +38,7 @@ _GROUP_WORD = "|".join(sorted(_GROUP, key=len, reverse=True))
 _ATOM = rf"(?:{_WORDS}|{_DIGITS}\s+(?:{_GROUP_WORD})\b|{_DIGITS})"
 _EXPR = rf"(?:(?:от|до|по|не менее|не более|не|минус|около|примерно|ориентировочно|возможно|то ли|либо|или)\s+)?{_ATOM}(?:\s*,?\s*(?:до|или|либо|то ли|с половиной|с четвертью|[-–])\s*(?:{_ATOM})?)?"
 _NOUN = r"(?:(?:(?:точно|совершенно|абсолютно)\s+)?таки[ех] же|шт\b\.?|штук\w*|штуч\w*|детал\w*|лист(?:а|ов)?\b|издели[йяе]|зеркал(?:а|о)?\b|стек(?:ол|ла|ло)\b|полок)"
-_ADJ = r"(?:одинаков\w*|идентичн\w*|аналогичн\w*|прямоугольн\w*|квадратн\w*|обычн\w*|прозрачн\w*|сер\w*|бронзов\w*|кален\w*|закален\w*|рифлен\w*|зеркальн\w*|черн\w*|бел\w*|матов\w*|тонированн\w*)"
+_ADJ = r"(?:[а-я]+(?:ая|яя|ую|юю|ое|ее|ые|ие|ый|ий|ой|ых|их|ого|его|ыми|ими))"
 _START = r"(?:(?<![\w.,/+\-−])|(?<=[a-zа-я][.,]))"
 _COUNT = re.compile(rf"{_START}(?P<amount>{_EXPR})\s*(?:{_ADJ}\s+){{0,4}}{_NOUN}")
 _FIELD = r"(?:количеств\w*|кол-?во)"
@@ -43,9 +46,47 @@ _EXPLICIT = re.compile(rf"\b(?:в количестве|{_FIELD})\s*[:=]?\s*(?:н
 _CHANGE = re.compile(rf"\b(?P<verb>увелич\w*|уменьш\w*|сократ\w*|сниз\w*|повысь\w*|измен\w*|поменя\w*|"
                      rf"меня\w*|установ\w*|замен\w*|исправ\w*)\s+(?:(?:только|общее|заказанное|новое)\s+)*{_FIELD}(?:\s+(?P<on>на))?\s*$")
 _BEFORE_NAME = re.compile(rf"{_START}(?P<amount>{_EXPR})\s+(?P<name>[а-яa-z-]+)")
-_INTEGER = re.compile(r"(?:[+\-−]\s*)?(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?")
 # An explicit lower bound can describe a conditional tariff, without choosing an order quantity.
 _THRESHOLD = re.compile(r"от\s+\d+$")
+_FIELD_END = re.compile(rf"\b(?:в количестве|{_FIELD})\s*[:=]?\s*(?:(?:на|до)\s+)?\(?\s*$")
+_NOUN_START = re.compile(rf"^\s*\)?\s*(?:{_ADJ}\s+){{0,4}}{_NOUN}")
+_PACKAGING = re.compile(r"\b(?:короб\w*|пач\w*|упаков\w*|набор\w*|комплект\w*|парт\w*|ящик\w*|стоп\w*)\b")
+_MIXED_OPERATORS = re.compile(rf"{_START}(?P<a>{_WORDS}|\d+)\s*(?P<op>[^\w\s,;.!?()]+)\s*(?P<b>{_WORDS}|\d+)(?!\w)")
+_OPAQUE_PHRASE = re.compile(rf"{_START}(?P<count>{_WORDS}|\d+)\s+(?P<opaque>(?:[а-яa-z-]+\s+){{1,3}}?)(?P<noun>{_NOUN})")
+_OTHER_ROLE = re.compile(r"^(?:мм|см|м|шт|тг|тенге|дн\w*|час\w*|минут\w*|сторон\w*|руб\w*|"
+                         r"за|по|не|из|на|в|для|от|до|с|и|или|либо|к|без|толщин\w*|цен\w*|ставк\w*|"
+                         r"длин\w*|ширин\w*|при|плюс|еще|размер\w*)$")
+_AMEND_PREFIX = re.compile(r"^(?:(?:нет|поправка|точнее|исправление|вернее|на самом деле|"
+                           r"(?:я )?имел[аи]? в виду|все-таки|нужно|нужны|беру|возьмем|пусть будет|точно)\b[\s,:;-]*)+")
+
+
+def _unparsed_bound_span(source: str, product_name: str) -> str | None:
+    product_words = {stem(word) for word in words(product_name) if len(word) > 3}
+    def anchored(before, after):
+        after = normalize(after).lstrip()
+        next_word = re.match(r"[а-яa-z]+", after)
+        return (_FIELD_END.search(normalize(before)) or _NOUN_START.match(after)
+                or (next_word and any(stems_match(stem(next_word[0]), part) for part in product_words)))
+    for start, end in unsafe_numeric_spans(source):
+        if anchored(source[:start], source[end:]):
+            return source[start:end]
+    value = normalize(source)
+    for expr in _MIXED_OPERATORS.finditer(value):
+        if any(c.isalpha() for c in expr["a"] + expr["b"]) and anchored(value[:expr.start()], value[expr.end():]):
+            return expr[0]
+    for expr in _OPAQUE_PHRASE.finditer(value):
+        qualifiers = expr["opaque"].split()
+        if any(_OTHER_ROLE.fullmatch(w) or _NOUN_START.fullmatch(w) for w in qualifiers):
+            continue
+        if not _COUNT.match(value, expr.start()) and not _FIELD_END.search(value[:expr.start()]):
+            return expr[0]
+    for field in _EXPLICIT.finditer(value):
+        tail = value[field.end():]
+        if (_PACKAGING.match(tail.lstrip()) or
+                (re.match(r"^\s+[а-я]+", tail) and not _NOUN_START.match(tail)
+                 and not re.match(r"\s*(?:для|без|в|и|по|из|с|на|при|размер\w*|материал\w*|стоимост\w*|пересчита\w*|пожалуйста|итого)\b", tail))):
+            return field[0] + " " + tail.strip().split()[0]
+    return None
 
 
 def _under_thousand(tokens: list[str]) -> int | None:
@@ -68,7 +109,7 @@ def quantity_value(raw: str) -> Decimal:
     token = raw.strip().rstrip(".,").strip()
     if token.startswith("(") and token.endswith(")"):
         token = token[1:-1].strip()
-    if _INTEGER.fullmatch(token):
+    if DECIMAL_TOKEN.fullmatch(token):
         try:
             return Decimal(token.replace(" ", "").replace(",", ".").replace("−", "-"))
         except InvalidOperation:
@@ -94,9 +135,14 @@ def quantity_value(raw: str) -> Decimal:
 def contextual_count(text: str, *, pending: bool) -> tuple[int | None, str | None, str | None]:
     """Interpret an elliptical order amendment only when the complete utterance has a quantity scope."""
     value = normalize(text).strip(" .!?")
-    prefix = re.match(r"^(?:(?:нет|поправка|точнее|исправление|вернее|на самом деле|"
-                      r"(?:я )?имел[аи]? в виду|все-таки|нужно|нужны|беру|возьмем|пусть будет|точно)\b[\s,:;-]*)+", value)
+    prefix = _AMEND_PREFIX.match(value)
+    for start, end in unsafe_numeric_spans(text):
+        head = normalize(text[:start])
+        if (not head or _AMEND_PREFIX.fullmatch(head)) and not text[end:].strip(" .!?"):
+            return None, text.strip(), text.strip()
     body = value[prefix.end():] if prefix else value
+    if _MIXED_OPERATORS.fullmatch(body):
+        return None, value, value
     matched = re.fullmatch(rf"(?P<amount>{_EXPR})(?:\s*[-,;:]\s*(?P<uncertain>"
                            r"(?:пока |еще )?не (?:свер\w*|реш\w*|зна\w*|увер\w*|определ\w*|выбр\w*)|"
                            r"(?:уточню|скажу|сверю|решу)(?: позже| потом)?))?", body)
@@ -119,6 +165,9 @@ def without_quantity_field(text: str) -> str:
 
 def count_in_text(value: str, product_name: str = "", *, previous_quantity: int | None = None) -> tuple[int | None, str | None, str | None]:
     """Return exact count, source text and unresolved expression. Overlapping markers describe one count."""
+    unparsed = _unparsed_bound_span(value, product_name)
+    if unparsed:
+        return None, unparsed, unparsed
     value = normalize(re.sub(r"(?<=\s)[—–](?=\s)", " ", value))
     matches = list(_EXPLICIT.finditer(value)) + list(_COUNT.finditer(value))
     if product_name:

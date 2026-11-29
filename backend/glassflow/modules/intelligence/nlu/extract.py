@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
 from ..catalog.text import normalize, stem, words
+from .numeric_tokens import unsafe_numeric_spans
 from .quantities import count_in_text
 
 UNIT_FACTORS = {"mm": Decimal(1), "cm": Decimal(10), "m": Decimal(1000)}
@@ -104,6 +105,14 @@ def extract_dimensions(text: str, exclude: set[str] | None = None) -> tuple[list
     are skipped. Explicit cm/m are converted to integer mm; numbers without a unit default to
     mm when they are integers, decimals without a unit are ambiguous.
     """
+    # Validate source code points before normalization can turn 2² into 22 or ½ into 1⁄2.
+    for start, end in unsafe_numeric_spans(text, separate_axes=True):
+        left, right = text[:start], text[end:]
+        next_axis = re.match(rf"^\s*(?:{_UNIT})?{_SEP}(?=[+−\-]?\s*[^\W_])", right, re.I)
+        previous_axis = re.search(rf"(?:\d|{_UNIT}){_SEP}$", left, re.I)
+        named_axis = re.search(r"\b(?:длин(?:а|ой)|ширин(?:а|ой)|(?:коротк|длинн)(?:ая|ую)(?: сторон[ау])?)\s*[:=]?\s*$", left, re.I)
+        if next_axis or previous_axis or named_axis:
+            return [], [], [text[start:end]]
     # A spaced typographic dash is punctuation; keep it distinct from a signed number.
     value = normalize(re.sub(r"(?<=\s)[—–](?=\s)", " ", text))
     value = re.sub(r"(?<=\d)\s*на\s*(?=\d)", "x", value)
@@ -279,7 +288,7 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
     dims, ambiguous, invalid = extract_dimensions(text, format_exclusions)
     result.dimensions, result.ambiguous_dimensions, result.invalid_dimensions = dims, ambiguous, invalid
     axes = list(_AXIS.finditer(value))
-    if not dims and len(axes) == 1:
+    if not dims and not invalid and len(axes) == 1:
         axis, size, unit = axes[0].groups()
         mm = _to_mm(size, _unit_code(unit) or "mm")
         if mm is None or mm <= 0 or mm != mm.to_integral() or mm > 20000:
