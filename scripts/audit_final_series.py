@@ -57,11 +57,11 @@ def read_csv(raw):
     return list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline='')))
 
 
-def run_profile(client, source, buyer, config, output, budget, config_version='audit-c6-original-open-v1'):
+def run_profile(client, source, buyer, config, output, *, budget, export_reserve, config_version):
     started = time.monotonic()
     task = post(client, '/runs', dict(dataset_id=source['dataset_id'], config_version=config_version,
         buyer_registry_version=buyer['version'], ai_profile='local_limited', solver_config=config,
-        total_budget_seconds=budget, export_reserve_seconds=15 if budget < 60 else 30))
+        total_budget_seconds=budget, export_reserve_seconds=export_reserve))
     first_ready = None
     report_at = 0
     while time.monotonic() - started < budget + 80:
@@ -86,7 +86,19 @@ def run_profile(client, source, buyer, config, output, budget, config_version='a
     manifest = json.loads((output / 'downloaded/manifest.json').read_text('utf-8'))
     if manifest['status'] != 'ready' or manifest['export_id'] != exported['export_id']:
         raise RuntimeError('Downloaded manifest is not the pinned ready result')
-    cut_job = client.get('/api/v1/jobs/' + manifest['result_refs']['cutting']['job_id']).json()
+    cut_response = client.get('/api/v1/jobs/' + manifest['result_refs']['cutting']['job_id'])
+    cut_response.raise_for_status()
+    cut_job = cut_response.json()
+    improvement_id = (view.get('budget') or {}).get('improvement_job_id')
+    improvement = None
+    if improvement_id:
+        improvement_response = client.get('/api/v1/jobs/' + improvement_id)
+        improvement_response.raise_for_status()
+        improvement_job = improvement_response.json()
+        write_json(output / 'improvement-job.json', improvement_job)
+        improvement = {field: improvement_job.get(field) for field in ('job_id', 'state', 'error_code')}
+        incumbent = improvement_job.get('last_valid_result') or {}
+        improvement['incumbent_coverage_percent'] = (incumbent.get('metrics') or {}).get('coverage_percent')
     official = PACK / '1_ostatki/validate.py'
     validated = subprocess.run([sys.executable, '-X', 'utf8', str(official), str(PACK / '1_ostatki/stock_open.csv'),
         str(PACK / '1_ostatki/orders_open.csv'), str(output / 'downloaded/solution.csv'), str(PACK / '1_ostatki/materials.csv')],
@@ -95,10 +107,23 @@ def run_profile(client, source, buyer, config, output, budget, config_version='a
         raise RuntimeError(validated.stdout + validated.stderr)
     result = dict(run_id=task['run_id'], dataset_id=manifest['dataset_id'], config=config, total_budget_seconds=budget,
         first_ready_seconds=round(first_ready, 3) if first_ready else None, elapsed_seconds=round(time.monotonic() - started, 3),
-        view=view, manifest=manifest, files=files, accepted_cutting=cut_job,
+        view=view, manifest=manifest, files=files, accepted_cutting=cut_job, improvement=improvement,
+        accepted_solver=(cut_job.get('result') or {}).get('config'), export_reserve_seconds=export_reserve,
         validator=dict(exit_code=validated.returncode, stdout=validated.stdout, stderr=validated.stderr, sha256=digest(official.read_bytes())))
     write_json(output / 'report.json', result)
     return result
+
+
+def require_selected_solver(selected):
+    expected = selected['config']
+    actual = selected.get('accepted_solver') or (selected['accepted_cutting'].get('result') or {}).get('config') or {}
+    fields = ('profile', 'seed', 'time_limit_seconds', 'workers', 'minimum_free_remnants')
+    if any(actual.get(field) != expected[field] for field in fields):
+        raise RuntimeError(
+            f"Requested extended solver {expected} did not supply the accepted cutting result. "
+            f"Accepted solver: {actual}. Improvement job: {selected.get('improvement')}. "
+            "The accepted package is preserved as evidence."
+        )
 
 
 def examples(client, selected, source, input_bytes, destination):
@@ -157,10 +182,18 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--port', type=int, default=19884)
     parser.add_argument('--selected-seconds', type=int, default=600)
+    parser.add_argument('--selected-budget', type=int, default=900)
+    parser.add_argument('--selected-export-reserve', type=int, default=60)
     parser.add_argument('--workers', type=int, default=7)
     parser.add_argument('--buyer-registry', choices=['independent-v2', 'independent-v3', 'independent-v4'], default='independent-v4')
     parser.add_argument('--config-version', default='next-stage-original-open-v1')
     args = parser.parse_args()
+    if not 5 < args.selected_seconds <= 3600:
+        parser.error('--selected-seconds must be above the five-second baseline and at most 3600')
+    if not 10 <= args.selected_export_reserve < args.selected_budget <= 7200:
+        parser.error('Use an export reserve of at least 10s and a larger total budget of at most 7200s')
+    if args.selected_budget - args.selected_export_reserve <= args.selected_seconds:
+        parser.error('The selected work budget must leave room beyond the selected solver time')
     args.exe, args.data, args.output = args.exe.resolve(), args.data.resolve(), args.output.resolve()
     if args.output.exists():
         raise ValueError('Choose a new output version; prior evidence is protected')
@@ -178,12 +211,18 @@ def main():
             source, buyer = import_source(client, inputs, 'Неизменённый открытый набор: согласованная финальная серия',
                                           buyer_registry=args.buyer_registry)
             report['source'], report['registry'] = source, buyer
-            baseline = run_profile(client, source, buyer, dict(profile='quick', seed=42, time_limit_seconds=5, workers=1, minimum_free_remnants=5), args.output / 'baseline', 45, args.config_version)
+            baseline = run_profile(client, source, buyer,
+                dict(profile='quick', seed=42, time_limit_seconds=5, workers=1, minimum_free_remnants=5),
+                args.output / 'baseline', budget=45, export_reserve=15, config_version=args.config_version)
             report['baseline'] = baseline
             write_json(args.output / 'series.json', report)
-            selected = run_profile(client, source, buyer, dict(profile='extended', seed=42, time_limit_seconds=args.selected_seconds, workers=args.workers, minimum_free_remnants=5), args.output / 'selected', args.selected_seconds + 60, args.config_version)
+            selected = run_profile(client, source, buyer,
+                dict(profile='extended', seed=42, time_limit_seconds=args.selected_seconds,
+                     workers=args.workers, minimum_free_remnants=5), args.output / 'selected',
+                budget=args.selected_budget, export_reserve=args.selected_export_reserve, config_version=args.config_version)
             report['selected'] = selected
             assert baseline['manifest']['source_hashes'] == selected['manifest']['source_hashes']
+            require_selected_solver(selected)
             report['examples'] = examples(client, selected, source, inputs, args.output)
             report['status'] = 'passed'
     except Exception as exc:
