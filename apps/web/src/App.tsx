@@ -11,6 +11,7 @@ import { SettingsPage } from './features/settings/SettingsPage';
 import { Shell } from './features/shell/Shell';
 import { WorkplacePage } from './features/workplace/WorkplacePage';
 import { OrdersPage, EconomicsPage } from './features/workplace/WorkspacePages';
+import { DocumentOrdersPage } from './features/workplace/DocumentOrdersPage';
 import { SECTIONS, useRoute } from './state/router';
 
 export function createQueryClient() {
@@ -32,16 +33,17 @@ export function createQueryClient() {
 
 function Page() {
   const route = useRoute();
+  const documentOrders = route.section === 'orders' && route.sub === 'documents';
   const firstRender = useRef(true);
   useEffect(() => {
-    const label = SECTIONS.find(section => section.id === route.section)?.label ?? 'GlassFlow';
+    const label = documentOrders ? 'Документы заказов' : SECTIONS.find(section => section.id === route.section)?.label ?? 'GlassFlow';
     document.title = `${label} · GlassFlow`;
     // Move focus to the content on navigation (not on first load, so the skip link stays the first Tab stop).
     if (firstRender.current) firstRender.current = false;
     else document.getElementById('main-content')?.focus({ preventScroll: true });
-  }, [route.section]);
+  }, [route.section, documentOrders]);
   switch (route.section) {
-    case 'orders': return <OrdersPage />;
+    case 'orders': return documentOrders ? <DocumentOrdersPage /> : <OrdersPage />;
     case 'economics': return <EconomicsPage />;
     case 'cutting':
       return <CuttingPage />;

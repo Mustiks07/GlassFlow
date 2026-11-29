@@ -572,3 +572,9 @@ export interface CardUpdate {
   factor?: string | null;
   top3_buyer_ids?: string[] | null;
 }
+
+
+export type DocumentOrderBundle = S['DocumentBundle'];
+export type DocumentOrderSummary = S['DocumentOrderSummary'];
+export type DocumentOrderLine = S['DocumentOrderLine'];
+export type DocumentOrderDetail = S['DocumentOrder'];

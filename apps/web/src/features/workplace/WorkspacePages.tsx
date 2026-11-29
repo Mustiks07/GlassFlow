@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { FileText } from 'lucide-react';
 import { useApi } from '../../api/context';
 import type { Dataset } from '../../api/types';
 import { useQuoteDraft } from '../../state/store';
@@ -19,7 +20,9 @@ function Orders({ dataset }: { dataset: Dataset }) {
   const draft = useQuoteDraft(dataset.dataset_id);
   const quote = useQuery({queryKey:['quote',dataset.dataset_id,draft.quoteId],enabled:Boolean(draft.quoteId),
     queryFn:({signal})=>api.getQuote(draft.quoteId!,dataset.dataset_id,signal)});
-  return <div className="page"><header className="page-head"><div><h1>Заказы и склад</h1><p className="lead">Подтверждение, резерв, передача и фактический расход — отдельные действия.</p></div></header>
+  return <div className="page"><header className="page-head"><div><h1>Заказы и склад</h1><p className="lead">Подтверждение, резерв, передача и фактический расход — отдельные действия.</p></div>
+    <a className="btn" href={href('orders', 'documents')}><FileText size={16} aria-hidden="true" />Документы заказов</a>
+  </header>
     <BasketPanel dataset={dataset} />
     {quote.isLoading && draft.quoteId && <LoadingState label="Загружаем текущий расчёт…" />}
     {quote.error && <ErrorState error={quote.error} onRetry={()=>quote.refetch()} />}

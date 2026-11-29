@@ -25,6 +25,21 @@ export function createEndpoints(api: ApiClient) {
     commitImport: (importId: string, body: T.ImportCommit, idempotencyKey: string) =>
       api.post<T.Dataset>(`/imports/${enc(importId)}/commit`, body, { idempotencyKey }),
 
+    importDocumentOrders: async (datasetId: string, file: File, idempotencyKey: string) => {
+      const form = new FormData();
+      form.append('dataset_id', datasetId);
+      form.append('file', file, file.name);
+      return (await api.request<T.DocumentOrderBundle>('POST', '/document-orders/import', {
+        form, idempotencyKey, timeoutMs: 60_000,
+      })).data;
+    },
+    listDocumentOrderBundles: (datasetId: string, signal?: AbortSignal) =>
+      api.get<T.DocumentOrderBundle[]>('/document-orders/bundles', { signal, query: { dataset_id: datasetId } }),
+    listDocumentOrders: (datasetId: string, bundleId: string, search: string, signal?: AbortSignal) =>
+      api.get<T.DocumentOrderSummary[]>('/document-orders', { signal, query: { dataset_id: datasetId, bundle_id: bundleId, search } }),
+    getDocumentOrder: (datasetId: string, bundleId: string, orderNo: string, signal?: AbortSignal) =>
+      api.get<T.DocumentOrderDetail>(`/document-orders/bundles/${enc(bundleId)}/orders/${enc(orderNo)}`, { signal, query: { dataset_id: datasetId } }),
+
     getJob: (jobId: string, signal?: AbortSignal) => api.get<T.Job>(`/jobs/${enc(jobId)}`, { signal }),
     cancelJob: (jobId: string, datasetId: string) =>
       api.post<T.Job>(`/jobs/${enc(jobId)}/cancel`, undefined, { query: { dataset_id: datasetId } }),
