@@ -18,7 +18,7 @@
 
 На первое знакомство с приложением отведите около пяти минут. Начните с трёх шагов и учебной заявки. Дополнительные действия собраны в файле **НАЧАТЬ ЗДЕСЬ.txt**.
 
-1. В [папке поставки](https://drive.google.com/drive/folders/1mKvg8Zs1r753OyVUDiOWqfLeqloy4_z6) скачайте Windows ZIP и извлеките всю папку.
+1. В [папке поставки](https://drive.google.com/drive/folders/1mKvg8Zs1r753OyVUDiOWqfLeqloy4_z6) откройте [code](https://drive.google.com/drive/folders/1gfoniKpcUer58Zbk6QQB7HLkBPTnEda_), скачайте Windows ZIP и извлеките всю папку.
 2. Откройте `GlassFlow.exe` рядом с папкой `_internal`. Приложение откроется в браузере. Для этой поставки Python и Node не нужны.
 3. Откройте **НАЧАТЬ ЗДЕСЬ.txt**, загрузите **Учебные данные KSM.zip** и создайте рабочую копию. На экране **Заявка** начните с примера ниже.
 
