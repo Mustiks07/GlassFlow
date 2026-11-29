@@ -151,7 +151,7 @@ test.describe('real backend', () => {
     for (const name of ['Раскрой', 'Ассистент', 'Контроль диалогов', 'Карточки остатков']) await page.getByLabel(new RegExp(name)).uncheck();
     await page.getByRole('button', { name: 'Запустить прогон' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Запустить' }).click();
-    await expect(page.getByText('Все запрошенные модули завершены')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText('Все запрошенные модули завершены', { exact: true })).toBeVisible({ timeout: 60_000 });
     await expect(page.getByRole('region', { name: 'Модули прогона' }).getByRole('row', { name: /Отбор CRM/ })).toContainText('Готово');
     await expect(page.getByText('Остановка подтверждена')).toHaveCount(0);
     await page.getByRole('button', { name: 'Проверить и подготовить файлы' }).click();
