@@ -218,6 +218,7 @@ _KNOWN_MODIFIER = re.compile(
     r"размер|толщин|количеств|учетом|расчет|цен|эти[мх]|таки[мх]|половин|четверт|"
     r"каталог|прайс|подтвержден|менеджер|оплат|самовывоз|налич|розниц|скидк|сайт|порога|периметр|склада\b)"
 )
+SAME_PROCESSING = re.compile(r"(?:этой|такой(?: же)?|той же|указанной)\s+обработк(?:ой|ою)")
 
 
 def unpriced_services_for(product_name: str, labels: list[str]) -> list[str]:
@@ -250,7 +251,7 @@ def _service_scope(value: str, result: Extraction) -> None:
         label = match["label"].strip(" :-")
         if not label:
             continue
-        if result.processing == "euro_edge" and re.fullmatch(r"обработк(?:ой|ою)", label):
+        if result.processing == "euro_edge" and (re.fullmatch(r"обработк(?:ой|ою)", label) or SAME_PROCESSING.fullmatch(label)):
             continue
         if "business_hours" in result.intents and match["op"] == "с" and re.fullmatch(r"[^,;.?!]+\s+до\s+[^,;.?!]+", label):
             continue
@@ -335,7 +336,7 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
         result.processing = "facet"
     elif re.search(r"пескостру", value):
         result.processing = "sandblast"
-    if re.search(r"(?:по |со )?(?:всем|всех|четыр\w*|4-?м?)\s*сторон|по (?:всему )?периметру|по кругу|кругом|вкруговую", value):
+    if re.search(r"(?:по |со )?(?:всем|всех|четыр\w*|4-?м?)\s*сторон|по (?:всему )?периметру|вдоль (?:всего )?периметра|по кругу|кругом|вкруговую", value):
         result.edge_sides = "all"
     else:
         sides = _stated_sides(value)

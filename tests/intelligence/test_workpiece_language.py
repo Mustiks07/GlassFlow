@@ -207,3 +207,24 @@ def test_indeterminate_sheet_or_area_routing(engine):
     assert first.status == "clarification" and "price_basis" in first.missing_parameters
     answer = engine.respond("По площади.", first.context)
     assert answer.status == "answered" and "40 000 ₸" in answer.answer
+
+
+def test_two_rooms_sum_and_scope_of_edge_processing(engine):
+    grouped = engine.respond("Стекло 6 мм прозрачное 510×302 мм, без обработки. Для одного кабинета 2 шт., "
+                             "для другого ещё 7 шт. Какая сумма за обе группы?")
+    assert grouped.context.quantity == 9 and grouped.pricing.total == Decimal("11089.44")
+    selective = engine.respond("Стекло 4 мм прозрачное: 2 шт. 640×255 мм. Еврокромка по двум коротким "
+                               "сторонам у каждой. Нужна единая цена с этой обработкой.")
+    assert selective.context.quantity == 2 and selective.context.selected_sides == ("short",)
+    assert selective.pricing.total == Decimal("1774.80")
+    repeated = engine.respond("Нужна единая цена с этой обработкой.", selective.context)
+    assert repeated.pricing.total == selective.pricing.total
+    unpriced = engine.respond("Стекло 4 мм прозрачное 640×255 мм с этой обработкой.")
+    assert unpriced.context.unpriced_services
+    for expected_count, phrase in [(2, "обеих деталей"), (3, "каждой детали")]:
+        complete = engine.respond(f"Стекло 6 мм прозрачное 690×245 мм, {expected_count} шт. Еврокромка нужна "
+                                  f"вдоль всего периметра {phrase}. Назовите общую стоимость.")
+        assert complete.context.quantity == expected_count and complete.context.edge_sides == "all"
+        assert complete.pricing.total == expected_count * Decimal("2100.40")
+    disagreement = engine.respond("Стекло 6 мм прозрачное 690×245 мм, 3 шт. Еврокромка вдоль периметра обеих деталей.")
+    assert "quantity" in disagreement.missing_parameters

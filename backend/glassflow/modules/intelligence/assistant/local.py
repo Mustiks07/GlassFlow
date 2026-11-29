@@ -21,7 +21,7 @@ from ..catalog.kb import KnowledgeBase, Product
 from ..catalog.mapping import MappingDecision
 from ..catalog.matching import COLOR_LEXICON, MatchResult, match_products, query_features
 from ..catalog.text import format_decimal, format_money, normalize, stem, stems_match, words
-from ..nlu.extract import Extraction, extract, unpriced_services_for
+from ..nlu.extract import SAME_PROCESSING, Extraction, extract, unpriced_services_for
 from ..nlu.lines import order_lines
 from ..nlu.quantities import contextual_count, count_in_text, without_quantity_field
 from ..ports_consumed import InventoryPort, ServiceUnavailable
@@ -308,6 +308,12 @@ class LocalEngine:
                 context.product_id = None
             if match.status == "exact":
                 ex.unknown_services = unpriced_services_for(match.product.name, ex.unknown_services)
+            if (context.processing == "euro_edge" and context.product_id and ex.processing == "none" and not ex.processing_negated
+                    and any(SAME_PROCESSING.fullmatch(label) for label in ex.unknown_services)
+                    and (match.status == "not_found" and not match.reason_code
+                         or match.status == "exact" and match.product.product_id == context.product_id)):
+                ex.unknown_services = [label for label in ex.unknown_services if not SAME_PROCESSING.fullmatch(label)]
+                ex.processing = context.processing
             previous_quantity = context.quantity if (
                 context.product_id and not context.quantity_assumed and not context.invalid_quantity
                 and ((match.status == "not_found" and not match.reason_code)

@@ -229,6 +229,7 @@ def count_in_text(value: str, product_name: str = "", *, previous_quantity: int 
                        if m["name"] not in {"мм", "см", "м", "шт", "м2", "тг", "тенге", "вт"}
                        and any(stems_match(stem(m["name"]), candidate) for candidate in names))
     spans = {}
+    edge_scope = {}
     for m in matches:
         raw = m["amount"].strip()
         if (re.search(r"\b(?:из|среди|между)\s+$", value[:m.start()])
@@ -243,6 +244,10 @@ def count_in_text(value: str, product_name: str = "", *, previous_quantity: int 
             continue
         start = m.start("amount")
         count = quantity_value(raw)
+        if (raw in _BOTH and re.search(r"\b(?:периметр[ау]|сторонам)\s+(?:у\s+)?$", value[:start])
+                and re.search(r"\bдетал\w*", m.group())):
+            edge_scope[start] = (m.end(), m.group().strip(), count)
+            continue
         change = _CHANGE.search(value[:start])
         if change and re.search(r"\bне\s+$", value[:change.start()]):
             continue
@@ -281,6 +286,8 @@ def count_in_text(value: str, product_name: str = "", *, previous_quantity: int 
         if _CUT_SIZE_NEXT.match(after) or (ordered and (_MATERIAL_NEXT.match(after) or _PACKAGING.fullmatch(noun))):
             unresolved = value[start:unit.end()]
             return None, unresolved, unresolved
+    if edge_scope and not (len(spans) == 1 and next(iter(spans.values()))[2] == 2):
+        spans.update(edge_scope)
     if not spans:
         return None, None, None
     # Unrepeated count nouns in an addition / contrast still bind the whole phrase.
@@ -297,7 +304,7 @@ def count_in_text(value: str, product_name: str = "", *, previous_quantity: int 
     else:
         connectors = [value[previous[1][0]:following[0]].strip(" ,") for previous, following in zip(ordered, ordered[1:])]
         counts = [item[2] for _, item in ordered]
-        if all(re.fullmatch(r"(?:и\s+)?(?:(?:в|во|на|для)\s+(?:перв|втор|трет)\w+(?:\s+(?:комнат|помещени|кабинет|офис)\w*)?\s+)?"
+        if all(re.fullmatch(r"(?:и\s+)?(?:(?:в|во|на|для)\s+(?:перв|втор|трет|друг)\w+(?:\s+(?:комнат|помещени|кабинет|офис|шкаф)\w*)?\s+)?"
                             r"(?:еще|плюс|добав(?:ьте|ь|им|ить)|прибав(?:ьте|ь|им|ить))(?:\s+еще)?", c)
                for c in connectors):
             if all(n > 0 and n == n.to_integral() for n in counts) and sum(counts) <= 2_147_483_647:
