@@ -342,7 +342,9 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
         sides = _stated_sides(value)
         if sides:
             result.edge_sides, result.selected_sides = "selected", sides
-        elif result.processing == "euro_edge" and re.search(r"сторон", value):
+        elif result.processing == "euro_edge" and re.search(
+            r"сторон|\b(?:одн\w*|один|двум|двух|две|два|трем|три|[1-3])\s+(?:кра[йяюе]\w*|ребр\w*|кромк\w*)\b", value
+        ):
             result.edge_sides = "selected"  # sides mentioned but not identifiable
 
     basis_text = _without_negated_basis(value)

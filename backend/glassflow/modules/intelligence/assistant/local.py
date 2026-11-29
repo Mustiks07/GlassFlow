@@ -937,9 +937,7 @@ class LocalEngine:
             selected_sides=context.selected_sides,
             price_basis="per_m2",
         )
-        sides_unknown = edge_unknown and context.edge_sides is None
-        selected_unknown = edge_unknown and not sides_unknown
-        if edge_unknown:  # glass now; the all-sides variant is shown as a conditional, not assumed
+        if edge_unknown:  # The material component can be priced independently.
             request = replace(request, processing_kind="none", sides="all", selected_sides=())
         result = self._price(request, out)
         out.pricing = result
@@ -977,7 +975,7 @@ class LocalEngine:
                 f"{product.name}, {dims_text}{qty_text}: {area} м² × {_m(glass.unit_price)} ₸ × {context.quantity} = "
                 f"{_m(glass.amount)} ₸"
             )
-        if edge is None and not result.unknowns and not sides_unknown and not selected_unknown:
+        if edge is None and not result.unknowns and not edge_unknown:
             out.sentences.append(glass_text + ".")
             out.sentences.append(PRELIMINARY_RU)
         else:
@@ -992,7 +990,7 @@ class LocalEngine:
             for unknown in result.unknowns:
                 out.sentences.append(unknown.message_ru)
                 out.needs_manager = True
-            if sides_unknown or selected_unknown:
+            if edge_unknown:
                 self._conditional_edge(out, product, context)
             elif result.total is not None:
                 out.sentences.append(f"Итого предварительно {_m(result.total)} ₸; окончательную стоимость подтверждает менеджер.")
@@ -1001,19 +999,25 @@ class LocalEngine:
         self._inventory(out, product, inventory_mode)
 
     def _conditional_edge(self, out: LocalOutcome, product: Product, context: TurnContext) -> None:
-        variant = calculate(
-            self.kb,
-            PricingInput(product, context.length_mm, context.width_mm, context.quantity, "euro_edge", "all"),
-        )
-        edge = next((line for line in variant.lines if line.component == "edge"), None)
         question = "Уточните, по каким сторонам нужна кромка."
-        if edge is not None and variant.total is not None:
-            out.facts.add("line", edge.amount, "₸", "pricing:edge_all_sides_variant")
-            out.facts.add("total", variant.total, "₸", "pricing:total_all_sides_variant")
+        if context.edge_sides == "selected":
             question = (
-                f"Если кромка нужна по всем 4 сторонам — {_m(edge.amount)} ₸, итого {_m(variant.total)} ₸; "
-                "уточните, по каким сторонам обрабатывать."
+                f"Какие стороны детали {context.length_mm}×{context.width_mm} мм обработать? "
+                "Укажите их расположение, например «по одной короткой стороне»."
             )
+        else:
+            variant = calculate(
+                self.kb,
+                PricingInput(product, context.length_mm, context.width_mm, context.quantity, "euro_edge", "all"),
+            )
+            edge = next((line for line in variant.lines if line.component == "edge"), None)
+            if edge is not None and variant.total is not None:
+                out.facts.add("line", edge.amount, "₸", "pricing:edge_all_sides_variant")
+                out.facts.add("total", variant.total, "₸", "pricing:total_all_sides_variant")
+                question = (
+                    f"Если кромка нужна по всем 4 сторонам — {_m(edge.amount)} ₸, итого {_m(variant.total)} ₸; "
+                    "уточните, по каким сторонам обрабатывать."
+                )
         out.sentences.append(question)
         out.clarification = question
         out.status = "clarification"

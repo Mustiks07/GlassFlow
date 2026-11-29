@@ -129,6 +129,18 @@ def test_edge_sides_must_be_explicit(engine):
     assert f"{edge.measure_per_unit}" == "3.6"
 
 
+@pytest.mark.parametrize("scope", ["по одной стороне", "по двум сторонам", "по одному краю"])
+def test_unresolved_selected_edges_keep_material_and_ask_for_the_selected_sides(engine, scope):
+    out = ask(engine, f"Стекло 4 мм прозрачное 620×260 мм, еврокромка {scope}. Ориентацию уточню.")
+    assert out.status == "clarification" and out.context.edge_sides == "selected"
+    assert "620×260" in out.clarification and "сторон" in out.clarification
+    assert "итого" not in out.answer.lower() and "всем 4" not in out.answer.lower()
+    assert not any(f.source_ref.endswith("all_sides_variant") for f in out.facts.facts)
+    final = ask(engine, "Уточняю: по одной короткой стороне.", out.context)
+    assert final.context.selected_sides == ("short1",)
+    assert f"{final.pricing.total:f}" == "803.40"
+
+
 def test_answers_are_short(engine):
     for text in [
         "Стекло прозрачное 6 мм 450×370 с евро-кромкой по четырем сторонам",
