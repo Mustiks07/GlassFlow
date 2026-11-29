@@ -115,6 +115,10 @@ function Runs({ dataset }: { dataset: Dataset }) {
   });
   const downloadRunId = typeof run.data?.manifest.accepted_export_id === 'string' ? runId : lastAccepted?.run_id;
   const downloadExportId = typeof run.data?.manifest.accepted_export_id === 'string' ? run.data.manifest.accepted_export_id : lastAccepted?.accepted_export_id;
+  const improvementState = run.data?.budget?.improvement_job_state;
+  const baselineKept = run.data?.status === 'completed' && typeof run.data.manifest.accepted_export_id === 'string'
+    && run.data.budget?.improvement_selected === false
+    && (improvementState === 'completed' || improvementState === 'failed' || improvementState === 'cancelled' || improvementState === 'interrupted');
 
   return (
     <div className="page">
@@ -231,6 +235,12 @@ function Runs({ dataset }: { dataset: Dataset }) {
         {runId && run.isLoading && <LoadingState label="Получаем состояние прогона…" />}
         {run.isError && <ErrorState error={run.error} onRetry={() => run.refetch()} context="Прогон" />}
         {run.data && <RunStatus run={run.data} />}
+        {baselineKept && <p className="small text-warn" role="status">
+          {run.data?.budget?.improvement_error_code === 'RUN_WORK_BUDGET_EXCEEDED'
+            ? 'Расширенный поиск остановлен по лимиту времени.'
+            : improvementState === 'failed' ? 'Расширенный поиск завершился с ошибкой.' : improvementState === 'completed' ? 'Расширенный поиск завершён.' : 'Расширенный поиск прерван.'}
+          {' '}Для скачивания сохранён ранее принятый результат.
+        </p>}
         {run.data?.budget && <p className="small">Осталось на весь прогон: {typeof run.data.budget.remaining_seconds === 'number' ? `${Math.ceil(run.data.budget.remaining_seconds)} с` : 'уточняется'}. Резерв на проверку и экспорт: {String(run.data.budget.export_reserve_seconds ?? 'уточняется')} с.</p>}
         {runId && <PassportPanel datasetId={dataset.dataset_id} runId={runId} />}
         {runId && <ReleaseCheckPanel runId={runId} />}

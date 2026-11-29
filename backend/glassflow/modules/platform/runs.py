@@ -253,7 +253,8 @@ def run_view(session, run_id):
     jobs = list(latest.values())
     complete = {j.kind for j in jobs if j.state == "completed"}
     requested = set(row.data["modules"])
-    waiting = any(j.state in {"queued", "running"} for j in session.scalars(select(JobRow).where(JobRow.run_id == run_id)))
+    all_jobs = list(session.scalars(select(JobRow).where(JobRow.run_id == run_id)))
+    waiting = any(j.state in {"queued", "running"} for j in all_jobs)
     budget = row.data.get("budget")
     cutting = latest.get("cutting")
     if (cutting and cutting.state == "completed" and cards_dispatch_due(row.data, cutting, latest.get("cards"))
@@ -273,13 +274,22 @@ def run_view(session, run_id):
         if complete
         else "blocked"
     )
+    visible_budget = budget_view(budget)
+    if visible_budget and (improvement_id := visible_budget.get("improvement_job_id")):
+        improvement = next((job for job in all_jobs if job.id == improvement_id), None)
+        if improvement is not None:
+            accepted = (row.data.get("accepted_result_refs") or {}).get("cutting") or {}
+            visible_budget.update(improvement_job_state=improvement.state, improvement_error_code=improvement.error_code,
+                                  improvement_selected=accepted.get("job_id") == improvement.id)
+            if improvement.state not in {"queued", "running"}:
+                visible_budget["phase"] = f"improvement_{improvement.state}"
     return {
         "manifest": row.data,
         "status": status,
         "jobs": [job_dto(j).model_dump() for j in jobs],
         "missing_modules": sorted(requested - complete),
         "version": row.version,
-        "budget": budget_view(budget),
+        "budget": visible_budget,
     }
 
 

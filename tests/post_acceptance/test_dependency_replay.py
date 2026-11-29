@@ -121,7 +121,12 @@ def test_only_expected_improvement_dispatch_keeps_accepted_run_polling(client, i
         run = session.get(ObjectRow, (imported["dataset_id"], "run", run_id))
         budget = run.data["budget"]
         if phase in {"done", "failed", "cancelled"}:
-            budget = {**budget, "improvement_job_id": "recorded-attempt"}
+            job = enqueue(session, imported["dataset_id"], "cutting", {"phase": "improvement"}, run_id)
+            job.state = "completed" if phase == "done" else phase
+            job.stopped = True
+            if phase == "failed":
+                job.error_code = "RUN_WORK_BUDGET_EXCEEDED"
+            budget = {**budget, "phase": "improving", "improvement_job_id": job.id}
         if phase == "quick":
             budget = {**budget, "requested_solver": {"profile": "quick", "time_limit_seconds": 30}}
         if phase == "too_short":
@@ -135,3 +140,12 @@ def test_only_expected_improvement_dispatch_keeps_accepted_run_polling(client, i
     assert view["status"] == ("running" if phase == "pending" else "completed")
     assert view["manifest"]["accepted_export_id"] == "preserved-accepted"
     assert view["manifest"]["accepted_files"] == {"solution.csv": "preserved-hash"}
+    assert {job["job_id"] for job in view["jobs"]} == {ref["job_id"] for ref in refs.values()}
+    if phase in {"done", "failed", "cancelled"}:
+        state = "completed" if phase == "done" else phase
+        assert view["budget"]["phase"] == f"improvement_{state}"
+        assert view["budget"]["improvement_job_state"] == state
+        assert view["budget"]["improvement_selected"] is False
+        assert view["budget"]["improvement_error_code"] == ("RUN_WORK_BUDGET_EXCEEDED" if phase == "failed" else None)
+    else:
+        assert "improvement_job_state" not in view["budget"]
