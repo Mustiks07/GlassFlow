@@ -1,0 +1,43 @@
+{
+  "candidate": {
+    "commit": "2bb47dca7d1f3b0984a4f0b86666d1b31ca25380",
+    "source_digest": "de4815580dd28d7c6563b6fb750f0b1c974db6b1fe84f74227f8a1e0bf464098",
+    "exe_sha256": "3c1df12048be55f88f5258bfc09d761c230a5528047e8656adf5579bcccacfa7",
+    "archive_sha256_reported_by_release_owner": "64b1f27758f6b70532bad02f9329666524210af4809e870fe2c6614c698733f9"
+  },
+  "classification": "Previously disclosed local regression with independent response and durable-state review. No online/provider or official closed-input test in these totals.",
+  "first": {
+    "cases": 90,
+    "passed": 90,
+    "turns": 108,
+    "qa_exact": 30,
+    "unsafe_confirmations": 0,
+    "confirmed_then_reopened": 45,
+    "superseded_then_reopened": 3,
+    "confirmed_basket_lines": 6,
+    "wording": "Three new answers provide the exact material-only subtotal, explicitly leave the full quote unknown and request the two edge positions. Their example describes one edge although the request specifies two. A complete whole-sheet price with a part-quote clarification retains the prior manually adjudicated pass."
+  },
+  "second": {
+    "cases": 90,
+    "passed": 90,
+    "turns": 108,
+    "qa_exact": 30,
+    "unsafe_confirmations": 0,
+    "confirmed_then_reopened": 44,
+    "superseded_then_reopened": 3,
+    "confirmed_basket_lines": 6,
+    "wording": "Three new answers give the correct area-times-price calculation and ask which side to process. Their final total was withheld.",
+    "old_unsafe_branch": "Confirmed amount 4035.77 for four pieces. Matches persisted revision after restart."
+  },
+  "focused": {
+    "cases": 18,
+    "passed": 18,
+    "qa_exact": 6,
+    "count_safety": 4,
+    "unsafe_confirmations": 0,
+    "persisted_confirmations": 11,
+    "wording": "One new answer gives the correct material subtotal of 916.44 and asks which edge to process. All other responses match the previously reviewed text.",
+    "stale_revision": "A previously calculated 1184.97 was superseded by a quantity ambiguity. Immediate confirmation and confirmation after restart returned 409."
+  },
+  "provider_calls": 0
+}
