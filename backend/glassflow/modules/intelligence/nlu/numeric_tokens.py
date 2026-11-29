@@ -9,6 +9,10 @@ from ..catalog.text import normalize
 DECIMAL_TOKEN = re.compile(r"(?:[+\-−]\s*)?(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?")
 
 
+def _operator(char: str) -> bool:
+    return unicodedata.category(char) == "Sm" or char in "%‰@^⁄∕/"
+
+
 def unsafe_numeric_spans(source: str, *, separate_axes: bool = False) -> Iterator[tuple[int, int]]:
     """Read whole numeric runs on original code points. Superscripts are not decimal digits."""
     index = 0
@@ -18,7 +22,12 @@ def unsafe_numeric_spans(source: str, *, separate_axes: bool = False) -> Iterato
             and source[index - 1].isalpha()
             and not (separate_axes and source[index - 1].casefold() in {"x", "х"})
         ):
-            index += 1
+            if source[index].isnumeric():
+                # Digits inside an alphanumeric SKU cannot start another amount on its next digit.
+                while index < len(source) and (source[index].isalnum() or source[index] in "-_"):
+                    index += 1
+            else:
+                index += 1
             continue
         start = index
         while index < len(source) and source[index].isnumeric():
@@ -45,17 +54,20 @@ def unsafe_numeric_spans(source: str, *, separate_axes: bool = False) -> Iterato
             end = cursor + 1
             while end < len(source) and source[end].isnumeric():
                 end += 1
+        cursor = end
+        while cursor < len(source) and source[cursor].isspace():
+            cursor += 1
         if (
-            end < len(source)
-            and unicodedata.category(source[end]) == "Sm"
-            and source[end] != "="
-            and not (separate_axes and source[end] in "×*")
+            cursor < len(source)
+            and _operator(source[cursor])
+            and source[cursor] != "="
+            and not (separate_axes and source[cursor] in "×*")
         ):
-            end += 1
+            end = cursor + 1
         index = end
         # An unsupported unary operator must not disappear when a later matcher begins at a digit.
         prefix = source[:start].rstrip()
-        if prefix and unicodedata.category(prefix[-1]) == "Sm" and prefix[-1] not in "+-=×":
+        if prefix and _operator(prefix[-1]) and prefix[-1] not in "+-=×":
             start = len(prefix) - 1
         raw = source[start:end]
         if any(c.isnumeric() and not c.isdecimal() for c in raw) or not DECIMAL_TOKEN.fullmatch(

@@ -36,6 +36,19 @@ def test_quantifier_anchors_reject_whole_unsupported_operands():
         ("три неизвестных детали", 3, False),
         ("две пары одинаковых деталей", 4, False),
         ("Количество: три флакона.", None, True),
+        ("Количество: 2abc.", None, True),
+        ("Количество: 6%.", None, True),
+        ("4 @ шт.", None, True),
+        ("2abc штуки", None, True),
+        ("%3 штуки", None, True),
+        ("AB22-15 шт", None, False),
+        ("Количество:3шт.", 3, False),
+        ("Четыре экземпляра.", 4, False),
+        ("Нужно 2 ед.", 2, False),
+        ("Шесть единиц.", 6, False),
+        ("Количество: две с третью.", None, True),
+        ("Не меньше пяти штук.", None, True),
+        ("Больше чем 4 изделия.", None, True),
         ("пара коробок деталей", None, True),
         ("нужно три гросса деталей", None, True),
         ("Количество: 2 000 шт.", 2000, False),
@@ -54,7 +67,18 @@ def test_count_lexemes_distinguish_quantities_from_other_roles(text, expected, i
     assert count == expected and bool(unresolved) == invalid
 
 
-@pytest.mark.parametrize("expression", ["2±1 шт.", "½ штуки.", "1⁄2 штуки.", "2~3 штуки.", "Количество: 2²."])
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "2±1 шт.",
+        "½ штуки.",
+        "1⁄2 штуки.",
+        "2~3 штуки.",
+        "Количество: 2².",
+        "Количество: 2%.",
+        "Не меньше пяти штук.",
+    ],
+)
 def test_ambiguous_numeric_forms_withdraw_only_draft_and_can_be_resolved(client, imported, expression):
     scope = {k: imported[k] for k in ("dataset_id", "kb_version")} | {"allow_ai": False}
 

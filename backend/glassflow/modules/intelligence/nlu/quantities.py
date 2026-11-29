@@ -27,7 +27,7 @@ _SCALE = {"тысяча", "тысячи", "тысяч", "тысячу"}
 _GROUP = {word: size for size, forms in ((2, "пара пару пары пар"), (12, "дюжина дюжину дюжины дюжин дюжине"),
                                          (100, "сотня сотню сотни сотен сотне"))
           for word in forms.split()}
-_VALUES.update({"полсотни": 50, "полусотни": 50, "полдюжины": 6})
+_VALUES.update({"единица": 1, "единицу": 1, "полсотни": 50, "полусотни": 50, "полдюжины": 6})
 _BOTH = {"оба", "обе", "обоих", "обеих"}
 _INEXACT = "полтора полторы десятка десятков десяток половина половину треть четверть четверти несколько приблизительно примерно около минимум максимум".split()
 _PART = "|".join(sorted(_VALUES.keys() | _SCALE | _GROUP.keys() | _BOTH | set(_INEXACT), key=len, reverse=True))
@@ -36,8 +36,8 @@ _WORDS = rf"{_WORD}(?:\s+{_WORD})*"
 _DIGITS = r"(?:\(\s*)?(?:[+\-−]\s*)?\d[\d.,/e+\-− ()]*"
 _GROUP_WORD = "|".join(sorted(_GROUP, key=len, reverse=True))
 _ATOM = rf"(?:{_WORDS}|{_DIGITS}\s+(?:{_GROUP_WORD})\b|{_DIGITS})"
-_EXPR = rf"(?:(?:от|до|по|не менее|не более|не|минус|около|примерно|ориентировочно|возможно|то ли|либо|или)\s+)?{_ATOM}(?:\s*,?\s*(?:до|или|либо|то ли|с половиной|с четвертью|[-–])\s*(?:{_ATOM})?)?"
-_NOUN = r"(?:(?:(?:точно|совершенно|абсолютно)\s+)?таки[ех] же|шт\b\.?|штук\w*|штуч\w*|детал\w*|лист(?:а|ов)?\b|издели[йяе]|зеркал(?:а|о)?\b|стек(?:ол|ла|ло)\b|полок)"
+_EXPR = rf"(?:(?:от|до|по|(?:не )?(?:меньше|больше|менее|более)(?: чем)?|не|минус|около|примерно|ориентировочно|возможно|то ли|либо|или)\s+)?{_ATOM}(?:\s*,?\s*(?:до|или|либо|то ли|с (?:половиной|четвертью|третью)|[-–])\s*(?:{_ATOM})?)?"
+_NOUN = r"(?:(?:(?:точно|совершенно|абсолютно)\s+)?таки[ех] же|шт\b\.?|штук\w*|штуч\w*|единиц\w*|ед\b\.?|экземпляр\w*|детал\w*|лист(?:а|ов)?\b|издели[йяе]|зеркал(?:а|о)?\b|стек(?:ол|ла|ло)\b|полок)"
 _ADJ = r"(?:[а-я]+(?:ая|яя|ую|юю|ое|ее|ые|ие|ый|ий|ой|ых|их|ого|его|ыми|ими))"
 _START = r"(?:(?<![\w.,/+\-−])|(?<=[a-zа-я][.,]))"
 _COUNT = re.compile(rf"{_START}(?P<amount>{_EXPR})\s*(?:{_ADJ}\s+){{0,4}}{_NOUN}")
@@ -52,7 +52,7 @@ _FIELD_END = re.compile(rf"\b(?:в количестве|{_FIELD})\s*[:=]?\s*(?:(
 _NOUN_START = re.compile(rf"^\s*\)?\s*(?:{_ADJ}\s+){{0,4}}{_NOUN}")
 _PACKAGING = re.compile(r"\b(?:короб\w*|пач\w*|упаков\w*|набор\w*|комплект\w*|парт\w*|ящик\w*|стоп\w*)\b")
 _MIXED_OPERATORS = re.compile(rf"{_START}(?P<a>{_WORDS}|\d+)\s*(?P<op>[^\w\s,;.!?()]+)\s*(?P<b>{_WORDS}|\d+)(?!\w)")
-_OPAQUE_PHRASE = re.compile(rf"{_START}(?P<count>{_WORDS}|\d+)\s+(?P<opaque>(?:[а-яa-z-]+\s+){{1,3}}?)(?P<noun>{_NOUN})")
+_OPAQUE_PHRASE = re.compile(rf"{_START}(?P<count>{_WORDS}|\d+)(?:\s+|(?<=\d))(?P<opaque>(?:[а-яa-z-]+\s+){{1,3}}?)(?P<noun>{_NOUN})")
 _OTHER_ROLE = re.compile(r"^(?:мм|см|м|шт|тг|тенге|дн\w*|час\w*|минут\w*|сторон\w*|руб\w*|"
                          r"за|по|не|из|на|в|для|от|до|с|и|или|либо|к|без|толщин\w*|цен\w*|ставк\w*|"
                          r"длин\w*|ширин\w*|при|плюс|еще|размер\w*)$")
@@ -90,10 +90,16 @@ def _unparsed_bound_span(source: str, product_name: str) -> str | None:
             return expr[0]
     for field in _EXPLICIT.finditer(value):
         tail = value[field.end():]
-        if (_PACKAGING.match(tail.lstrip()) or
+        # Glued letters, percentages and unfinished operators extend the field value.
+        # Punctuation that opens the next sentence and an actual piece unit are legal boundaries.
+        remainder = tail.lstrip()
+        glued = tail and not tail[0].isspace() and not _NOUN_START.match(tail)
+        if ((glued and (tail[0].isalnum() or tail[0] not in ".,;:!?)]}"))
+                or (remainder and remainder[0] in "%‰~±≈÷⁄∕/∼≤≥@=^")
+                or _PACKAGING.match(remainder) or
                 (re.match(r"^\s+[а-я]+", tail) and not _NOUN_START.match(tail)
                  and not re.match(r"\s*(?:для|без|в|и|по|из|с|на|при|размер\w*|материал\w*|стоимост\w*|пересчита\w*|пожалуйста|итого)\b", tail))):
-            return field[0] + " " + tail.strip().split()[0]
+            return field[0] + re.match(r"\s*\S+", tail)[0]
     return None
 
 
