@@ -34,6 +34,8 @@ def test_shape_counts_and_explicit_additions(words, quantity):
     "за 4 комплекта по чертежу 452x275 мм", "3 шт. и 4 одинаковых трафарета 452 на 275 мм",
     "обе группы", "обе группы 510×320 мм", "обе группы 510×320 мм: 3 шт. или 7 шт.",
     "2±1 кусочка", "половина обрезка", "три коробки кусков стекла",
+    "Число прямоугольников пока то ли четыре, то ли восемь",
+    "Нужно между четырьмя и восемью деталями", "между 3 и 9 прямоугольниками",
     "три штуки или во вторую еще шесть штук", "не меньше пяти прямоугольников",
 ])
 def test_unresolved_count_cannot_be_used_as_one_piece(words):
@@ -180,6 +182,23 @@ def test_anaphoric_piece_count_revises_original_sku_dimensions_and_edge(client, 
     invalid = correct("Таких же нужно 2±1, обработка прежняя.")
     assert invalid["quote"] is None and "quantity" in invalid["card"]["missing_parameters"]
     assert client.post(path + "/confirm", json=confirm | {"expected_revision": revised["revision"]}).status_code == 409
+
+
+def test_named_number_of_pieces_alternative_revokes_confirm(client, imported):
+    scope = {"dataset_id": imported["dataset_id"], "kb_version": imported["kb_version"],
+             "allow_ai": False, "inventory_mode": "none"}
+    text = "Стекло 6 мм прозрачное 566×251 мм, без обработки."
+    def say(question, **context):
+        return client.post("/api/v1/assistant/turns", json=scope | {"text": question} | context).json()
+    first = say(text + " Число прямоугольников 3.")
+    assert first["quote"]["quantity"] == 3
+    unclear = "Число прямоугольников пока то ли четыре, то ли восемь. Какой итог?"
+    assert say(text + " " + unclear)["quote"] is None
+    later = say(unclear, conversation_id=first["conversation_id"])
+    assert later["quote"] is None and "quantity" in later["card"]["missing_parameters"]
+    assert client.post("/api/v1/quotes/" + first["quote"]["quote_id"] + "/confirm", json={
+        "dataset_id": scope["dataset_id"], "expected_revision": 1, "confirmed_by": "test",
+    }).status_code == 409
 
 
 def test_indeterminate_sheet_or_area_routing(engine):

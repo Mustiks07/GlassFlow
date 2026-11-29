@@ -49,7 +49,9 @@ _NOUN = rf"(?:(?:(?:точно|совершенно|абсолютно)\s+)?та
 _ADJ = r"(?:[а-я]+(?:ая|яя|ую|юю|ое|ее|ые|ие|ый|ий|ой|ых|их|ого|его|ыми|ими))"
 _START = r"(?:(?<![\w.,/+\-−])|(?<=[a-zа-я][.,]))"
 _COUNT = re.compile(rf"{_START}(?P<amount>{_EXPR})\s*(?:{_ADJ}\s+){{0,4}}{_NOUN}")
-_FIELD = r"(?:количеств\w*|кол-?во)"
+_FIELD = rf"(?:количеств\w*|кол-?во|число\s+{_NOUN})"
+_INTERVAL_BOUND = rf"(?:\d+|{_WORDS}|(?:двумя|тремя|четырьмя|пятью|шестью|семью|восемью|восьмью|девятью|десятью))"
+_BETWEEN_COUNTS = re.compile(rf"\bмежду\s+{_INTERVAL_BOUND}\s+и\s+{_INTERVAL_BOUND}\s+(?:{_ADJ}\s+){{0,4}}{_NOUN}")
 _EXPLICIT = re.compile(rf"\b(?:в количестве|{_FIELD})\s*[:=]?\s*(?:на\s+)?(?P<amount>{_EXPR}|[^\s,;.?!]+)")
 _CHANGE = re.compile(rf"\b(?P<verb>увелич\w*|уменьш\w*|сократ\w*|сниз\w*|повысь\w*|измен\w*|поменя\w*|"
                      rf"меня\w*|установ\w*|замен\w*|исправ\w*)\s+(?:(?:только|общее|заказанное|новое)\s+)*{_FIELD}(?:\s+(?P<on>на))?\s*$")
@@ -98,6 +100,9 @@ def _unparsed_bound_span(source: str, product_name: str) -> str | None:
         if anchored(source[:start], source[end:]):
             return source[start:end]
     value = normalize(source)
+    between = _BETWEEN_COUNTS.search(value)
+    if between:
+        return between.group()
     for expr in _MIXED_OPERATORS.finditer(value):
         if any(c.isalpha() for c in expr["a"] + expr["b"]) and anchored(value[:expr.start()], value[expr.end():]):
             return expr[0]
