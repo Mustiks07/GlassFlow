@@ -21,3 +21,11 @@ uv run python scripts/night_native_sales_cards.py --exe FINAL_EXE --output .qa/n
 ```
 
 Separate fresh private output and graceful shutdown are mandatory; no performance isolation or human acceptance is claimed.
+
+## Prepared extension after adapter implementation (still not run)
+
+The independently committed production adapter is `3fade9e` on `codex/night-working-cards-export`, based on root19. This controller now actually targets `POST /sale-cards/export`: initial five current card IDs/versions must return exact six-column UTF-8/CRLF attachment bytes, then public factor edits exactly 0.30/0.70 must each export the newly observed versions and values. A real reservation followed by GET/recheck must cause an explicit JSON409 STALE_CARD with no Content-Disposition and no partial CSV, even using the same read-export key. Request/response fingerprints and separate initial/boundary CSVs are preserved. Historical accepted ZIP is still independently downloaded and compared byte-for-byte. Live OpenAPI must expose the new route; a missing route is no longer accepted as completing the protocol.
+
+Also corrected the controller's stale-card PATCH factor to valid decimal-string syntax `0.50`, ensuring that this check reaches STALE_CARD instead of failing request validation on `.50`. This changes no business source.
+
+Preparation validation after extension: CLI help/Ruff/diff-check PASS. All native statuses remain **not_run pending new final EXE/fingerprints + parent GO**; neither old59 nor any source host was launched by this controller.

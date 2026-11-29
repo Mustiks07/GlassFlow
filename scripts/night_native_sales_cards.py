@@ -46,6 +46,47 @@ def independent_price(card, original, materials):
     }
 
 
+def working_csv(http, dataset_id, cards, destination, *, expected=200):
+    body = {
+        "dataset_id": dataset_id,
+        "cards": [{"card_id": card["card_id"], "expected_version": card["version"]} for card in cards],
+    }
+    response = http.client.post(
+        "/api/v1/sale-cards/export",
+        json=body,
+        headers={"Idempotency-Key": "same-read-export-key-must-not-replay-stale-bytes"},
+    )
+    http.trace.append(
+        {
+            "method": "POST",
+            "path": "/sale-cards/export",
+            "status": response.status_code,
+            "request_sha256": sha(response.request.content),
+            "response_sha256": sha(response.content),
+        }
+    )
+    save(http.directory / "http-fingerprints.json", http.trace)
+    save(destination.with_suffix(".request.json"), body)
+    assert response.status_code == expected, (response.status_code, response.text[:2000])
+    if expected != 200:
+        assert response.headers["content-type"].startswith("application/json")
+        assert "content-disposition" not in response.headers
+        assert not response.content.startswith(b"remnant_id,")
+        save(destination.with_suffix(".error.json"), response.json())
+        return response.json()
+    assert response.headers["content-type"].startswith("text/csv")
+    assert "GlassFlow-working-sale-cards.csv" in response.headers["content-disposition"]
+    assert not response.content.startswith(b"\xef\xbb\xbf")
+    assert b"\r\n" in response.content
+    rows = list(csv.DictReader(io.StringIO(response.text, newline="")))
+    fields = ["remnant_id", "title", "price_tg", "description", "target_buyer", "top3_buyers"]
+    assert rows == [
+        {key: ";".join(card[key]) if key == "top3_buyers" else card[key] for key in fields} for card in cards
+    ]
+    destination.write_bytes(response.content)
+    return sha(response.content)
+
+
 def application_fits(match, proof, material, dims):
     for application in proof.get("applications", []):
         if match["material_id"] not in application["material_ids"]:
@@ -225,6 +266,7 @@ def execute(args, result):
             )
         save(directory / "five-working-cards.json", cards)
         save(directory / "independent-price-checks.json", price_checks)
+        initial_csv_sha = working_csv(http, d, cards, directory / "working-initial.csv")
         sample = next(
             card
             for card in cards
@@ -238,6 +280,8 @@ def execute(args, result):
                 {"dataset_id": d, "expected_version": sample["version"], "factor": factor},
             )
             assert sample["factor"] == factor
+            cards = [sample if card["card_id"] == sample["card_id"] else card for card in cards]
+            working_csv(http, d, cards, directory / f"working-factor-{factor}.csv")
             boundaries.append(independent_price(sample, originals[sample["remnant_id"]], materials))
         for factor in ("0.299999", "0.700001"):
             refused = http.call(
@@ -271,14 +315,22 @@ def execute(args, result):
         refused = http.call(
             "PATCH",
             "/sale-cards/" + sample["card_id"],
-            {"dataset_id": d, "expected_version": stale_card["version"], "factor": ".50"},
+            {"dataset_id": d, "expected_version": stale_card["version"], "factor": "0.50"},
             expected=(409,),
         )
         assert refused["code"] == "STALE_CARD"
+        export_refusal = working_csv(http, d, stale, directory / "working-stale.csv", expected=409)
+        assert export_refusal["code"] == "STALE_CARD"
         assert len({card["remnant_id"] for card in stale if card["status"] == "ready"}) == 4
         save(
             directory / "stale-working-cards.json",
-            {"reserve": reserved, "cards": stale, "recheck": rechecked, "edit_rejected": refused},
+            {
+                "reserve": reserved,
+                "cards": stale,
+                "recheck": rechecked,
+                "edit_rejected": refused,
+                "export_rejected_without_partial_csv": export_refusal,
+            },
         )
         schema = http.client.get("/openapi.json")
         schema.raise_for_status()
@@ -286,13 +338,13 @@ def execute(args, result):
         save(
             directory / "working-export-adapter.json",
             {
-                "status": "not_connected",
+                "status": "connected_real_positive_and_stale_negative",
                 "public_card_paths": paths,
-                "explanation": "Working cards have no positive CSV/export route. "
-                "The UI readiness badge is not a download adapter. Run exports refer to run-owned card jobs.",
+                "explanation": "POST /sale-cards/export returned the five exact working rows; "
+                "after a real reserve it returned JSON409 with no CSV. Historical accepted ZIP checked separately.",
             },
         )
-        assert not any("export" in path or ".csv" in path for path in paths)
+        assert "/api/v1/sale-cards/export" in paths
         historical_after = http.get("/runs/" + historical["run_id"] + "/accepted-result")
         assert historical_after == historical["delivery"]
         replay_zip = http.client.get(archive_url)
@@ -301,15 +353,16 @@ def execute(args, result):
         for filename, original in files.items():
             assert (directory / "inputs" / filename).read_bytes() == original
         result.update(
-            status="checks_passed_with_missing_working_export_adapter",
-            acceptance_status="partial_not_full_T48_T49_U03_N01",
+            status="PASS",
+            acceptance_status="native_HTTP_targeted_T48_T49_U03_N01_not_human_or_full_release",
             positive_cards_adapter="connected",
             card_count=5,
             exact_distinct_buyers_per_card=3,
             decimal_price_boundaries="PASS",
             stale_on_real_reserve="PASS",
             stale_edit_blocked="PASS",
-            working_CSV_export="not_connected",
+            working_CSV_export="PASS_current_snapshot_positive_and_stale409",
+            working_initial_csv_sha256=initial_csv_sha,
             historical_accepted_zip="PASS_unchanged",
             historical_zip_sha256=historical_zip_sha,
             dataset_id=d,
