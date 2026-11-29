@@ -145,3 +145,19 @@ T41 reviewed real CRM evaluation.py/competition.py/service.py and scripts/evalua
 T41 protocol SHA256678c37023f2166b6008e9e8e5f5a8f181fbec143a434436bd6e19e98c83691e8. Input/protocol/CRMimplementation SHA pins recorded before replay. Actual label name differs from legacy forbidden-feature alias in JSON protocol, but positive allowed-feature whitelist omits both; no feature leak inferred from alias alone.
 
 Validation now: file-only prepare assertions18/IDs/shuffle/KEYremap/700distinctappIDs, preparedhash verification, Ruff PASS. Independent checker tested ONLY against historical18-split report to validate checker, not to claim a fresh T41 result. No production/runtime/sharedscript/README changes. Next: wait root exactfreeze/GO, then run T31 and T41 sequentially with NEW outputs and attach actual results; preparation alone closes neither acceptance row.
+
+## V4 URL availability — canonical checkout diagnostic
+
+Executed anonymous automatic availability only: all100 URL cells across50v4 organizations, deduplicated to63 HTTPS GETs; TLSverify=True/trust_env=False, no verify=False/auth/registration/messages. Elapsed6.625s.61HTTP200 and2HTTP403 access restrictions. url-column48HTTP200+2restricted; source_url-column50HTTP200. No actual404/410, TLS/connection/timeout, cross-host final redirect or soft404-title candidate occurred. HTTP200 is not semantic acceptance of identity/city/operation/procurement. Existing independent semantic10sample was NOT repeated.
+
+403URLs: https://www.rixos.com/hotel-resort/rixos-president-astana (Cloudflare challenge), https://www.starbucks.com.kz/ (Vercel security checkpoint). Their source_url pages on all.accor.com and sxodim.com returned200. These are automatic-access limitations, not proof of closure/nonexistence. No confirmed new source defect requiring registry changes was established in this availability scope; v4/source/runtime/final artifacts unchanged.
+
+Input authority rechecked: CSV3d66b7e93e095bb7ec2c413e18a0981410664d2dc039b910d62d4dba79217717; canonical Git-checkout evidencecdb1a61138ffb846cd8153c577a8b2af2376c70ab06ba8d6e5c9fab65fad5be9. Previous89a251... referred to pre-commit CRLF raw bytes and is not substituted for the current canonical file. Current content-derived registry version is4b95030f960a6d9c8cd078ad9a6e1acb445e11f92356941d4078ca2b0b6ece2e, superseding the earlier pre-commit-byte calculation75bc3... for current imports.
+
+New ignored QA output .qa/buyers-v4-url-availability-v1/. Public-safe separately hashed copies:
+
+- availability-public.json SHA256327e53503b114d335a6e03c36d2be9a26e0e4c1d39f9c45d8002934cd08b8393.
+- AVAILABILITY_PUBLIC.md SHA256f2b3f7bab668ef3ed650475632fd0cfe7995f6ee211c4c1daceefa3890f85fa7.
+- public-report-manifest.json records actual safe copy and internal raw report hashes. Original internal availability.json preserved; public copy omits page titles/person/contact text and contains no cookies, response headers, HTML, tokens, contacts or local paths. Strict artifact safety guard PASS on both public files. All captured bodies were below2MB; body hashes describe actual received content.
+
+Helper .qa/helpers/check_v4_url_availability.py RuffPASS. No native/HTTP-localhost/model/training/solver operation was run; only public internetGETs. T31/T41 prepared questions/protocols were not changed or adapted to new runtime behavior. Current T31 question/freeze hashes remain the frozen331449c.../014bf129... values. Next: retain two availability restrictions distinctly; await exact EXE/GO for prepared T31/T41 and final candidate evidence.
