@@ -39,7 +39,7 @@ def unit_price_basis(text: str) -> str | None:
     """A named denominator is a unit rate even when the reply gives a bare amount."""
     text = _without_negated_basis(text)
     one = r"(?:(?:1|один|одного)\s+)?"
-    if re.search(rf"\b(?:за|на|по)\s+{one}(?:м2\b|кв\.?\s*м\b|квадратур\w*|квадрат(?:н\w*\s+метр\w*)?\b|метр\w* квадратн\w*)", text):
+    if re.search(rf"\b(?:за|на|по)\s+{one}(?:м2\b|кв\.?\s*м\b|площади\b|квадратур\w*|квадрат(?:н\w*\s+метр\w*)?\b|метр\w* квадратн\w*)", text):
         return "per_m2"
     if re.search(rf"\b(?:за|на)\s+{one}(?:цел\w*\s+)?лист\b|\bпо листам\b|\b(?:цен\w*|стоимость|ставк\w*)\s+(?:одного |целого )?листа\b", text):
         return "per_sheet"
@@ -48,7 +48,7 @@ def unit_price_basis(text: str) -> str | None:
 
 def _without_negated_basis(text: str) -> str:
     return re.sub(r"\b(?:а\s+)?не\s+(?:(?:ставк\w*|цен[ауые]|стоимость)\s+)?(?:(?:за|по)\s+)?"
-                  r"(?:(?:один\s+)?квадратн\w*\s+метр\w*|квадратур\w*|м2\b|кв\.?\s*м\b|(?:цел\w*\s+)?лист\w*)", " ", text)
+                  r"(?:(?:один\s+)?квадратн\w*\s+метр\w*|квадратур\w*|площади\b|м2\b|кв\.?\s*м\b|(?:цел\w*\s+)?лист\w*)", " ", text)
 
 
 @dataclass(frozen=True)
@@ -357,10 +357,10 @@ def extract(text: str, *, format_exclusions: set[str] | None = None) -> Extracti
         result.price_basis = "per_m2"
     result.price_basis = unit_price_basis(value) or result.price_basis
     choosing_between = re.search(r"\b(?:выбир\w*|выбор|выбрать|реша\w*)\s+между\b", value)
-    if (re.search(r"\bлист\w*", value) and re.search(r"квадратн\w*\s+метр|квадратур\w*|\bм2\b", value)
+    if (re.search(r"\bлист\w*", value) and re.search(r"квадратн\w*\s+метр|квадратур\w*|\bпо площади\b|\bм2\b", value)
             and (choosing_between or re.search(r"\b(?:или|либо|как\b.+\bтак и)\b", value))
             and not re.search(r"обе\s+цен|оба\s+варианта|и ту и другую", value)
-            and (choosing_between or re.search(r"(?:одн[уауы]|единственн\w+)\s+цен|не (?:реш|выбр|определ)|может быть|позже|потом|еще согласу", value))):
+            and (choosing_between or re.search(r"(?:одн[уауы]|единственн\w+)\s+цен|не (?:реш|выбр|определ)|неизвестно|неясно|может быть|позже|потом|еще согласу", value))):
         result.basis_undecided = True
         result.price_basis = "auto"
     if re.search(r"в розниц|розничн", value) or result.tier_inquiry:

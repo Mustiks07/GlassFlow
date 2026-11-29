@@ -16,6 +16,11 @@ from glassflow.modules.intelligence.nlu.quantities import count_in_text
     ("Для полок в двух комнатах одинаковая заготовка. В первую 3 шт. и во вторую ещё 6 шт.", 9),
     ("В первый кабинет две штуки, и во второй кабинет еще три штуки", 5),
     ("Обе группы 510×320 мм: сначала 3 шт., добавьте ещё 7 таких же.", 10),
+    ("один кусок 0,391 × 0,267 м", 1),
+    ("четыре кусочка из стекла", 4), ("шесть кусочков из стекла", 6),
+    ("пять обрезков 452×275 мм", 5), ("три остатка стекла", 3),
+    ("четыре одинаковых элемента 410×320 мм", 4),
+    ("две детали 310×180 мм из одного остатка стекла", 2),
 ])
 def test_shape_counts_and_explicit_additions(words, quantity):
     actual, _, unresolved = count_in_text(words)
@@ -28,6 +33,7 @@ def test_shape_counts_and_explicit_additions(words, quantity):
     "за 4 одинаковых трафарета 452 на 275 мм", "за 4 трафарета из прозрачного стекла",
     "за 4 комплекта по чертежу 452x275 мм", "3 шт. и 4 одинаковых трафарета 452 на 275 мм",
     "обе группы", "обе группы 510×320 мм", "обе группы 510×320 мм: 3 шт. или 7 шт.",
+    "2±1 кусочка", "половина обрезка", "три коробки кусков стекла",
     "три штуки или во вторую еще шесть штук", "не меньше пяти прямоугольников",
 ])
 def test_unresolved_count_cannot_be_used_as_one_piece(words):
@@ -131,3 +137,54 @@ def test_group_reference_cannot_confirm_prior_quantity_without_members(client, i
     assert client.post(path + "/confirm", json={
         "dataset_id": imported["dataset_id"], "expected_revision": 1, "confirmed_by": "local-test",
     }).status_code == 409
+
+
+def test_single_cut_piece_with_metric_dimensions_agrees_with_quality_and_confirmation(client, imported):
+    scope = {key: imported[key] for key in ("dataset_id", "kb_version")}
+    text = "Стекло 4 мм прозрачное, один кусок 0,391 × 0,267 м, без обработки. Что получится по сумме?"
+    reply = client.post("/api/v1/assistant/turns", json=scope | {
+        "text": text, "allow_ai": False, "inventory_mode": "none",
+    }).json()
+    expected = (Decimal("0.391") * Decimal("0.267") * 4500).quantize(Decimal(".01"))
+    quote = reply["quote"]
+    assert quote["quantity"] == 1 and Decimal(quote["total_tg"]) == expected
+    assert quote["dimensions"] == {"length_mm": 391, "width_mm": 267}
+    check = client.post("/api/v1/quality/check", json=scope | {
+        "id": "piece-one", "client": text, "manager": "Цена за деталь 4500 тг.",
+    }).json()
+    assert check["verdict"] == "ERROR" and Decimal(check["correct"]) == expected
+    path = "/api/v1/quotes/" + quote["quote_id"]
+    assert client.post(path + "/confirm", json={
+        "dataset_id": scope["dataset_id"], "expected_revision": 1, "confirmed_by": "local-test",
+    }).status_code == 200
+
+
+def test_anaphoric_piece_count_revises_original_sku_dimensions_and_edge(client, imported):
+    scope = {key: imported[key] for key in ("dataset_id", "kb_version")}
+    args = scope | {"allow_ai": False, "inventory_mode": "none"}
+    first = client.post("/api/v1/assistant/turns", json=args | {
+        "text": "Стекло 6 мм прозрачное 450×370 мм, один кусок с еврокромкой по всему периметру.",
+    }).json()
+    def correct(text):
+        return client.post("/api/v1/assistant/turns", json=args | {
+            "text": text, "conversation_id": first["conversation_id"],
+        }).json()
+    updated = correct("Исправление к этому расчёту: таких одинаковых нужно три, обработка прежняя.")
+    original, revised = first["quote"], updated["quote"]
+    for key in ("quote_id", "catalog_product_id", "dimensions", "processing"):
+        assert revised[key] == original[key]
+    assert revised["quantity"] == 3 and Decimal(revised["total_tg"]) == Decimal(3) * Decimal(original["total_tg"])
+    path = "/api/v1/quotes/" + original["quote_id"]
+    confirm = {"dataset_id": scope["dataset_id"], "confirmed_by": "local-test"}
+    assert client.post(path + "/confirm", json=confirm | {"expected_revision": original["revision"]}).status_code == 409
+    invalid = correct("Таких же нужно 2±1, обработка прежняя.")
+    assert invalid["quote"] is None and "quantity" in invalid["card"]["missing_parameters"]
+    assert client.post(path + "/confirm", json=confirm | {"expected_revision": revised["revision"]}).status_code == 409
+
+
+def test_indeterminate_sheet_or_area_routing(engine):
+    first = engine.respond("Рифлёное стекло прозрачное 5 мм. Если пока неизвестно, листами или по площади, "
+                           "можно сообщить единственную цену?")
+    assert first.status == "clarification" and "price_basis" in first.missing_parameters
+    answer = engine.respond("По площади.", first.context)
+    assert answer.status == "answered" and "40 000 ₸" in answer.answer

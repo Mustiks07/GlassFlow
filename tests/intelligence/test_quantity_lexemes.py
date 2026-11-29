@@ -229,6 +229,7 @@ def test_hardware_name_bound_amount_is_checked_before_model_tools(client, import
     [
         (8000, 1, "одна заготовка"),
         (7103, 3, "три прямоугольные заготовки"),
+        (8251, 3, "три одинаковых куска"),
     ],
 )
 def test_counted_workpiece_before_material_prices_and_confirms_on_imported_terms(

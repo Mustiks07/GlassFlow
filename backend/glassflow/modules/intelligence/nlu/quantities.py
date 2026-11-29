@@ -39,7 +39,10 @@ _ATOM = rf"(?:{_WORDS}|{_DIGITS}\s+(?:{_GROUP_WORD})\b|{_DIGITS})"
 _EXPR = rf"(?:(?:от|до|по|(?:не )?(?:меньше|больше|менее|более)(?: чем)?|не|минус|около|примерно|ориентировочно|возможно|то ли|либо|или)\s+)?{_ATOM}(?:\s*,?\s*(?:до|или|либо|то ли|с (?:половиной|четвертью|третью)|[-–])\s*(?:{_ATOM})?)?"
 # These nouns describe individual cut pieces. Containers stay outside this grammar:
 # a count of boxes does not reveal the count of pieces inside them.
-_CUT_PIECE = (r"(?:заготов(?:к(?:а|и|у|е|ой|ами|ам|ах)|ок)|панел(?:ь|и|ей|ям|ями|ях|ью)|"
+_REMNANT_NOUN = (r"(?:(?:кус|обрез|остат)(?:ок|к(?:а|и|ов|у|ом|е|ами|ам|ах))|"
+                 r"кусоч(?:ек|к(?:а|и|ов|у|ом|е|ами|ам|ах)))")
+_CUT_PIECE = (rf"(?:{_REMNANT_NOUN}|элемент(?:а|ы|ов|у|ом|е|ами|ам|ах)?|"
+              r"заготов(?:к(?:а|и|у|е|ой|ами|ам|ах)|ок)|панел(?:ь|и|ей|ям|ями|ях|ью)|"
               r"пластин(?:а|ы|у|е|ой|ами|ам|ах)?|полот(?:но|на|ен|ном|ну|нами|нам|нах)|"
               r"прямоугольник(?:а|ов|и|у|ом|е|ами|ам|ах)?|пол(?:к|очк)(?:а|и|у|е|ой|ами|ам|ах)|полочек)\b")
 _NOUN = rf"(?:(?:(?:точно|совершенно|абсолютно)\s+)?таки[ех] же|шт\b\.?|штук\w*|штуч\w*|единиц\w*|ед\b\.?|экземпляр\w*|детал\w*|лист(?:а|ов)?\b|издели[йяе]|зеркал(?:а|о)?\b|стек(?:ол|ла|ло)\b|полок|{_CUT_PIECE})"
@@ -69,6 +72,11 @@ _OTHER_ROLE = re.compile(r"^(?:мм|см|м|шт|тг|тенге|(?:милли|�
                          r"длин\w*|ширин\w*|при|плюс|еще|размер\w*)$")
 _AMEND_PREFIX = re.compile(r"^(?:(?:нет|поправка|точнее|исправление|вернее|на самом деле|"
                            r"(?:я )?имел[аи]? в виду|все-таки|нужно|нужны|беру|возьмем|пусть будет|точно)\b[\s,:;-]*)+")
+_SAME_PIECES = re.compile(
+    r"(?:(?:исправление|поправка)(?:\s+к\s+(?:этому|предыдущему)\s+(?:расчету|заказу))?\s*[:,.]\s*)?"
+    r"(?:таких(?: же)?(?: одинаковых)?|одинаковых)\s+(?:нужно|надо|беру|возьму|потребуется)\s+"
+    r"(?P<amount>.+?)(?:[,;.]?\s+(?:обработка|материал|размеры|кромка)\s+(?:прежн\w*|без изменений))?"
+)
 
 
 def _unparsed_bound_span(source: str, product_name: str) -> str | None:
@@ -169,6 +177,11 @@ def quantity_value(raw: str) -> Decimal:
 
 def contextual_count(text: str, *, pending: bool) -> tuple[int | None, str | None, str | None]:
     """Interpret an elliptical order amendment only when the complete utterance has a quantity scope."""
+    # Preserve original digits before normalization; the subordinate utterance
+    # is a count only because the caller already bound the preceding product.
+    same = _SAME_PIECES.fullmatch(text.casefold().replace("ё", "е").strip(" .!?"))
+    if same:
+        text, pending = same["amount"], True
     value = normalize(text).strip(" .!?")
     prefix = _AMEND_PREFIX.match(value)
     for start, end in unsafe_numeric_spans(text):
@@ -182,7 +195,7 @@ def contextual_count(text: str, *, pending: bool) -> tuple[int | None, str | Non
                            r"(?:пока |еще )?не (?:свер\w*|реш\w*|зна\w*|увер\w*|определ\w*|выбр\w*)|"
                            r"(?:уточню|скажу|сверю|решу)(?: позже| потом)?))?", body)
     if not matched:
-        return None, None, None
+        return (None, text, text) if same else (None, None, None)
     amount = matched["amount"].strip()
     uncertain = bool(matched["uncertain"] or re.search(r"\b(?:или|либо|то ли|от|до|примерно|около)\b|\w\s*-\s*\w", amount))
     if not (prefix or pending or uncertain):
@@ -213,6 +226,9 @@ def count_in_text(value: str, product_name: str = "", *, previous_quantity: int 
     spans = {}
     for m in matches:
         raw = m["amount"].strip()
+        if (re.search(r"\b(?:из|среди|между)\s+$", value[:m.start()])
+                and re.search(rf"\b{_REMNANT_NOUN}\b", m.group())):
+            continue  # Stock pieces supplying a cut are independent of the ordered piece count.
         if raw.startswith("(") and not raw.endswith(")") and value[m.end():].lstrip().startswith(")"):
             raw = raw[1:].strip()
         if _THRESHOLD.fullmatch(raw) and not re.search(r"\bдо\b", m.group()):

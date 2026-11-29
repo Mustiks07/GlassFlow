@@ -284,7 +284,7 @@ class LocalEngine:
             # Searching "один лист" as a product can match unrelated "одинарный" devices.
             basis_reply = context.pending_price_basis and ex.price_basis != "auto" and re.fullmatch(
                 r"(?:(?:тогда|нужно|нужна|выбираю|цену|цена|только|за|на|по|один|одного|1|целый)\s+)*"
-                r"(?:лист(?:а|ом|ам|ами)?|квадратур\w*|квадратн\w*\s+метр\w*|м2|кв\.?\s*м)\s*[.!?]?", ex.text)
+                r"(?:лист(?:а|ом|ам|ами)?|площади|квадратур\w*|квадратн\w*\s+метр\w*|м2|кв\.?\s*м)\s*[.!?]?", ex.text)
             search_text = without_quantity_field(text) if context.product_id else text
             match = MatchResult("not_found", []) if basis_reply or quantity_reply else match_products(self.kb, search_text)
             text_for_pending = text
