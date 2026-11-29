@@ -89,7 +89,14 @@ def _unparsed_bound_span(source: str, product_name: str) -> str | None:
         if not _COUNT.match(value, expr.start()) and not _FIELD_END.search(value[:expr.start()]):
             return expr[0]
     for field in _EXPLICIT.finditer(value):
-        tail = value[field.end():]
+        end = field.end()
+        while end > field.start("amount") and value[end - 1].isspace():
+            end -= 1
+        tail = value[end:]
+        if end and value[end - 1] in ".," and re.match(r"\s*[а-яa-z]", tail):
+            if re.match(rf"\s*{_WORD}", tail):
+                return value[field.start():end] + re.match(r"\s*\S+", tail)[0]
+            continue
         # Glued letters, percentages and unfinished operators extend the field value.
         # Punctuation that opens the next sentence and an actual piece unit are legal boundaries.
         remainder = tail.lstrip()
@@ -99,7 +106,7 @@ def _unparsed_bound_span(source: str, product_name: str) -> str | None:
                 or _PACKAGING.match(remainder) or
                 (re.match(r"^\s+[а-я]+", tail) and not _NOUN_START.match(tail)
                  and not re.match(r"\s*(?:для|без|в|и|по|из|с|на|при|размер\w*|материал\w*|стоимост\w*|пересчита\w*|пожалуйста|итого)\b", tail))):
-            return field[0] + re.match(r"\s*\S+", tail)[0]
+            return value[field.start():end] + re.match(r"\s*\S+", tail)[0]
     return None
 
 

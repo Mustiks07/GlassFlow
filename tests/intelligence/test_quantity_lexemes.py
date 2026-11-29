@@ -38,6 +38,8 @@ def test_quantifier_anchors_reject_whole_unsupported_operands():
         ("Количество: три флакона.", None, True),
         ("Количество: 2abc.", None, True),
         ("Количество: 6%.", None, True),
+        ("Количество: 11. Пожалуйста, укажите стоимость.", 11, False),
+        ("Количество: 2, три.", None, True),
         ("4 @ шт.", None, True),
         ("2abc штуки", None, True),
         ("%3 штуки", None, True),
