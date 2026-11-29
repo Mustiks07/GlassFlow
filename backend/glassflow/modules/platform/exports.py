@@ -35,7 +35,11 @@ def csv_bytes(name, rows):
     stream = io.StringIO(newline="")
     writer = csv.DictWriter(stream, fieldnames=SCHEMAS[name], extrasaction="raise", lineterminator="\r\n")
     writer.writeheader()
-    writer.writerows(rows)
+    # The closed-run instruction requires a number for OK; keep the domain's
+    # absent correction unchanged and supply zero only in newly serialized CSV.
+    writer.writerows(
+        [{**row, "correct": "0"} if name == "verdicts.csv" and row.get("verdict") == "OK" else row for row in rows]
+    )
     data = stream.getvalue().encode("utf-8")
     reread = list(csv.DictReader(io.StringIO(data.decode("utf8"), newline=""), strict=True))
     if len(reread) != len(rows) or data.startswith(b"\xef\xbb\xbf"):
@@ -88,9 +92,9 @@ def validate_rows(session, dataset_id, name, rows, plan_used=None):
             if name == "verdicts.csv" and (
                 row["verdict"] not in {"OK", "ERROR"}
                 or (row["verdict"] == "ERROR" and not re.fullmatch(r"\d+(?:\.\d+)?", row["correct"]))
-                or (row["verdict"] == "OK" and row["correct"] != "")
+                or (row["verdict"] == "OK" and row["correct"] not in {"", "0"})
             ):
-                raise AppError(409, "UNRESOLVED_VERDICT", "Нужен OK с пустым correct или ERROR с числом.")
+                raise AppError(409, "UNRESOLVED_VERDICT", "Нужен проверенный результат: OK или ERROR с верной ценой.")
     elif name == "sale_cards.csv":
         original = {r.public_id for r in records(session, dataset_id, "stock")}
         chosen = [r["remnant_id"] for r in rows]

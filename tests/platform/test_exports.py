@@ -192,6 +192,8 @@ def test_all_five_exact_downloads_on_new_ids_with_explicit_domain_fixtures(clien
         reader = csv.DictReader(io.StringIO(content.decode("utf8"), newline=""))
         assert reader.fieldnames == fields and not content.startswith(b"\xef\xbb\xbf")
         rows = list(reader)
+        if name == "verdicts.csv":
+            assert rows and all(row["verdict"] == "OK" and row["correct"] == "0" for row in rows)
         if name in {"solution.csv", "answers.csv", "picks.csv", "verdicts.csv"}:
             assert all(next(iter(r.values())).startswith("SYNTHETIC-") for r in rows)
     manifest = client.get(result["files"]["manifest.json"]).json()

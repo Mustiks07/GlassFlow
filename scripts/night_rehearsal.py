@@ -199,7 +199,7 @@ def verify_gold(directory, gold):
         if expected['verdict'] == 'ERROR':
             assert abs(Decimal(row['correct']) - Decimal(expected['correct'])) <= Decimal('0.5'), (did, row, expected)
         else:
-            assert row['correct'] == '', (did, row)
+            assert row['correct'] in ('', '0'), (did, row)
     return dict(assistant_numeric=24, assistant_clarifications=6, qa_ok=5, qa_error=5,
         scope='Developer Decimal expectations only; not official hidden accuracy')
 
