@@ -161,3 +161,27 @@ New ignored QA output .qa/buyers-v4-url-availability-v1/. Public-safe separately
 - public-report-manifest.json records actual safe copy and internal raw report hashes. Original internal availability.json preserved; public copy omits page titles/person/contact text and contains no cookies, response headers, HTML, tokens, contacts or local paths. Strict artifact safety guard PASS on both public files. All captured bodies were below2MB; body hashes describe actual received content.
 
 Helper .qa/helpers/check_v4_url_availability.py RuffPASS. No native/HTTP-localhost/model/training/solver operation was run; only public internetGETs. T31/T41 prepared questions/protocols were not changed or adapted to new runtime behavior. Current T31 question/freeze hashes remain the frozen331449c.../014bf129... values. Next: retain two availability restrictions distinctly; await exact EXE/GO for prepared T31/T41 and final candidate evidence.
+
+## T41 actual GO execution — source/offline CRM only
+
+Root explicitly authorized T41 only. Executed prepared helper run-t41 --go against the real original700 CSV with existing scripts/compete_crm.py, OMP/BLAS/MKL/threadpoolctl limits1. NEW root output: output/night-t41-holdout-reproduction-v1. CLIexit0; independent raw-data audit passed18splits,8primary. No T31/native/HTTP/provider run. No production policy/model changed.
+
+Source Git recorded at execution c3ea8439235a384e712e8b01087e369a8f1a925f. Original700input SHA2567df1c35f78f2d83dabb0ff6fa6d564f4ba0553b13e4348da2179c8f037bf4363. CRM/protocol source hashes matched preparation before and after execution:
+
+- evaluation.py340e9801c8dc8b851bdcdcaf51f2aba17cc11b4a95102a38fbbb3e099d7a4b89.
+- competition.py6e408996219033111cedf8dab84ad8cf48dd1c48e76fb531b4aabd613aa83f42.
+- service.py71ce315d518e8a5e43015d83a9cabf0c925ef406d97b33d65b00556f20605ff5.
+- scripts/compete_crm.py3b5a2099951484150a543d3cbfc61a7ee1345d2c86f70125c480edd105503c91.
+- A02_PROTOCOL.json273db06f355d8a7612004ee1b3cd394fdf8eba6dd8961acc80de2b7cf7f83003.
+
+Client-group train/test counts:478/222,466/234,493/207,501/199,476/224; clientoverlap0 for all five. Chronological day90/110/130 train136/227/318,test291/201/110,purged273/272/272; maxtrain29/49/69 plus60 is strictly before firsttest90/110/130. Temporal clientoverlap75/83/69 is explicitly NOT0, so those folds are not described as client-disjoint. Every test-only candidate selected25 distinctappIDs, all precision values independently recomputed from raw labels; baseline stable sorting and fit-train-ID hashes/feature whitelist verified.
+
+Primary8 meanPrecision@25: reference0.750; reference-no-manager0.765; logistic-manager0.730; logistic-no-manager0.745. Day90 reference19/25=.76 vs8/25=.32 for bothlogistic. All candidates fail preregistered reused-data promotion gates; no independent unseen control exists. reference-v1/promotedfalse retained. This is a reproduced internal holdout on historically reused open700, NOT new blind evidence, native acceptance or official points.
+
+Additionally executed ONE existing real source regression with threads1:
+`uv run pytest tests/crm/test_competition.py::test_a02_test_labels_and_manager_ids_do_not_leak_into_no_manager_candidate -q --junitxml output/night-t41-holdout-reproduction-v1/train-only-leakage-regression.xml`
+1PASS/exit0: first group fold, testlabel flips preserve selections/C; numeric scaler fitted to outer train; no-manager variants invariant to manager rename. Scope is that regression, not all conceivable datasets. Remaining real folds have code-flow/fit-ID/partition verification, no universal leakage theorem claimed.
+
+Artifacts: a02-comparison.json(actualCLI), independent-checks.json(raw-label audit), train-only-leakage-regression.xml, reproduction-manifest.json(source/module/version/thread/hash pins), T41_REPRODUCTION_PUBLIC.md(8fold table/limits). ManifestSHA321c9b8c17a6d28e9a7706b476003c1102e997231f57d01fc42ea55bfe2db939; publicMD SHA3cf3e382acb62db0233dae8e352d4610526150c80c51bcd693746358689d8377. Both manifest/publicMD strict artifact safety PASS. Later compare final delivered CRM module hashes before claiming the shipped EXE contains the reproduced implementation; native_runtime_sha remains null here.
+
+T31questions331449c.../freeze014bf129... still byte-identical, remappedKEY untouched and no T31 execution. Next: root attaches source-scoped T41 evidence; await separately authorized exact native T31 GO and final EXE fingerprints.
