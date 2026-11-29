@@ -175,7 +175,7 @@ function Sales({ dataset }: { dataset: Dataset }) {
 
       <Panel
         title="Карточки"
-        subtitle={staleCount ? `${staleCount} карточек устарели после изменения плана или резерва — перепроверьте или создайте заново` : undefined}
+        subtitle={staleCount ? `Устаревшие карточки: ${staleCount}. После изменения плана или резерва перепроверьте подбор или создайте карточки заново.` : undefined}
         actions={
           <div className="row wrap"><StatusBadge tone={exportReady ? 'ok' : list.length ? 'warn' : 'neutral'}>
             {exportReady ? 'Экспорт разрешен' : list.length ? `Экспорт заблокирован: готовы ${readyCount} из 5` : 'Нет карточек'}
