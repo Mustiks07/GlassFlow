@@ -249,6 +249,13 @@ def count_in_text(value: str, product_name: str = "", *, previous_quantity: int 
         noun, after = unit["noun"], value[unit.end():]
         if _OTHER_ROLE.fullmatch(noun) or _NOUN_START.fullmatch(noun):
             continue
+        # «Обе группы» can identify two following, separately counted groups.
+        # Their own connector must still express addition before an order is priced.
+        if candidate["amount"].strip() in _BOTH and re.fullmatch(r"групп(?:ы|ам|ами|ах)?", noun):
+            if len(spans) == 2:
+                continue
+            unresolved = value[start:unit.end()]
+            return None, unresolved, unresolved
         ordered = _ORDER_PREFIX.search(value[:start])
         if _CUT_SIZE_NEXT.match(after) or (ordered and (_MATERIAL_NEXT.match(after) or _PACKAGING.fullmatch(noun))):
             unresolved = value[start:unit.end()]

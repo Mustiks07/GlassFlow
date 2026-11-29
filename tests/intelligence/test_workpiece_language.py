@@ -15,6 +15,7 @@ from glassflow.modules.intelligence.nlu.quantities import count_in_text
     ("три полочки из стекла", 3),
     ("Для полок в двух комнатах одинаковая заготовка. В первую 3 шт. и во вторую ещё 6 шт.", 9),
     ("В первый кабинет две штуки, и во второй кабинет еще три штуки", 5),
+    ("Обе группы 510×320 мм: сначала 3 шт., добавьте ещё 7 таких же.", 10),
 ])
 def test_shape_counts_and_explicit_additions(words, quantity):
     actual, _, unresolved = count_in_text(words)
@@ -26,6 +27,7 @@ def test_shape_counts_and_explicit_additions(words, quantity):
     "за 4 трафарета 452 на 275 мм", "за 4 трафарета из стекла 6 мм",
     "за 4 одинаковых трафарета 452 на 275 мм", "за 4 трафарета из прозрачного стекла",
     "за 4 комплекта по чертежу 452x275 мм", "3 шт. и 4 одинаковых трафарета 452 на 275 мм",
+    "обе группы", "обе группы 510×320 мм", "обе группы 510×320 мм: 3 шт. или 7 шт.",
     "три штуки или во вторую еще шесть штук", "не меньше пяти прямоугольников",
 ])
 def test_unresolved_count_cannot_be_used_as_one_piece(words):
@@ -113,3 +115,19 @@ def test_shape_quantity_persisted_and_verified_at_imported_rate(client, uploads)
         "text": text.replace("прямоугольников", "трафарета"),
     }).json()
     assert unresolved["quote"] is None and "quantity" in unresolved["card"]["missing_parameters"]
+
+
+def test_group_reference_cannot_confirm_prior_quantity_without_members(client, imported):
+    scope = {"dataset_id": imported["dataset_id"], "kb_version": imported["kb_version"],
+             "allow_ai": False, "inventory_mode": "none"}
+    initial = client.post("/api/v1/assistant/turns", json=scope | {
+        "text": "Стекло 6 мм прозрачное, 342х212 мм, 3 штуки, без обработки.",
+    }).json()
+    pending = client.post("/api/v1/assistant/turns", json=scope | {
+        "text": "Обе группы.", "conversation_id": initial["conversation_id"],
+    }).json()
+    assert pending["quote"] is None and "quantity" in pending["card"]["missing_parameters"]
+    path = "/api/v1/quotes/" + initial["quote"]["quote_id"]
+    assert client.post(path + "/confirm", json={
+        "dataset_id": imported["dataset_id"], "expected_revision": 1, "confirmed_by": "local-test",
+    }).status_code == 409
