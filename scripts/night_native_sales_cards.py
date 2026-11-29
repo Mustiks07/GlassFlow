@@ -220,8 +220,10 @@ def execute(args, result):
             job = http.get("/jobs/" + job["job_id"])
         assert job["state"] == "completed", job
         plan = job["result"]
-        current = http.get("/remnants", params={"dataset_id": d})
+        current = http.get("/remnants", params={"dataset_id": d, "limit": 200})
+        assert len(current) == 200
         used = {row["remnant_id"] for row in plan["placements"] if row["remnant_id"] != "NEW"}
+        assert used <= {row["remnant_id"] for row in current}
         committed = http.post(
             f"/plans/{plan['plan_id']}/commit",
             {

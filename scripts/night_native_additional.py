@@ -8,6 +8,7 @@ import json
 import socket
 import threading
 import time
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -36,19 +37,21 @@ class HTTP:
         self.trace = []
 
     def call(self, method, path, body=None, *, expected=(200, 202), key=None, **kwargs):
-        response = self.client.request(
+        request = self.client.build_request(
             method,
             "/api/v1" + path,
             json=body,
             headers={"Idempotency-Key": key or f"native-extra:{time.time_ns()}"},
             **kwargs,
         )
+        request_bytes = request.read()
+        response = self.client.send(request)
         self.trace.append(
             {
                 "method": method,
                 "path": path,
                 "status": response.status_code,
-                "request_sha256": sha(response.request.content),
+                "request_sha256": sha(request_bytes),
                 "response_sha256": sha(response.content),
             }
         )
@@ -119,6 +122,8 @@ def snapshot(http, dataset_id):
     dataset = http.get(f"/datasets/{dataset_id}")
     metrics = http.get("/analytics/managers", params={"dataset_id": dataset_id})
     assert {"M1", "M2", "M3", "M4", "M5"} <= {row["manager"] for row in metrics}
+    remnants = http.get("/remnants", params={"dataset_id": dataset_id, "limit": 200})
+    assert len(remnants) == len({row["remnant_id"] for row in remnants}) == 200
     return {
         "dataset": dataset,
         "source_manifests": {
@@ -127,7 +132,9 @@ def snapshot(http, dataset_id):
         "catalog": http.get("/catalog", params={"dataset_id": dataset_id}),
         "kb_head": http.get(f"/datasets/{dataset_id}/kb"),
         "M1_M5": metrics,
-        "remnants": http.get("/remnants", params={"dataset_id": dataset_id}),
+        "remnants": remnants,
+        "labor_studies": http.get("/labor-studies", params={"dataset_id": dataset_id}),
+        "projections": http.get("/economics/projections", params={"dataset_id": dataset_id}),
     }
 
 
@@ -214,6 +221,97 @@ def run(http, dataset_id, buyer_version, args, directory):
     }
 
 
+def exercise_workspace_labor(http, workspace_id, file_sha, quote_facts):
+    operator = "native-developer-automation"
+    study = http.post(
+        "/labor-studies",
+        {
+            "dataset_id": workspace_id,
+            "name": "Automated timer isolation check",
+            "protocol": "Start and finish the actual application timer through the local API.",
+            "observer": operator,
+            "start_definition": "Request timer start before a repeat quote.",
+            "end_definition": "Stop timer after receipt of the repeat quote.",
+        },
+    )
+    path = f"/labor-studies/{study['study_id']}/measurements"
+    started = http.post(
+        path,
+        {
+            "dataset_id": workspace_id,
+            "expected_version": study["version"],
+            "pair_id": "native-quote",
+            "task_id": "native-repeat-quote",
+            "task_input_ref": "working-copy-kb",
+            "input_hash": file_sha,
+            "operator": operator,
+            "method": "app",
+            "planned_order": "app_first",
+        },
+    )
+    assert started["measurements"][0]["state"] == "running"
+    assert quote(http, workspace_id) == quote_facts
+    measurement_id = started["measurements"][0]["measurement_id"]
+    finished = http.post(
+        f"{path}/{measurement_id}/finish",
+        {
+            "dataset_id": workspace_id,
+            "expected_version": started["version"],
+            "operator": operator,
+            "result_ref": f"quote-facts-sha256:{sha(json.dumps(quote_facts, sort_keys=True).encode())}",
+        },
+    )
+    observed = finished["measurements"][0]
+    assert finished["version"] == started["version"] + 1
+    assert observed["state"] == "finished" and float(observed["recorded_running_seconds"]) > 0
+    assert observed["human_confirmed"] is False and observed["attested_active_seconds"] is None
+    assert finished["ready_pair_count"] == 0 and finished["export_ready"] is False
+    return finished
+
+
+def exercise_workspace_projections(http, workspace_id, original_runs, directory):
+    choices = http.get("/economics/scenarios/sources", params={"dataset_id": workspace_id})["results"]
+    selected = {item["run_id"]: item for item in choices if item["run_id"] in original_runs}
+    selected = [selected[run_id] for run_id in original_runs]
+    assert selected[0]["comparison_key"] == selected[1]["comparison_key"], selected
+    assert selected[0]["reference"] != selected[1]["reference"]
+    assumptions = {
+        "monthly_dataset_multiplier": "1",
+        "monthly_operations": "100",
+        "hourly_rate_tg": "3600",
+        "hourly_rate_basis": "Developer scenario assumption",
+        "monthly_volume_basis": "Developer scenario assumption for 100 operations",
+        "ai_monthly_tg": "0",
+        "ai_cost_basis": "Local execution",
+        "hosting_monthly_tg": "0",
+        "support_monthly_tg": "100",
+        "implementation_tg": "1000",
+        "implementation_basis": "Developer scenario assumption",
+        "material_use_fraction": "1",
+        "material_use_basis": "Developer scenario assumption for the material delta",
+    }
+    body = {
+        "dataset_id": workspace_id,
+        "name": "Developer forecast isolation check",
+        "baseline_ref": selected[0]["reference"],
+        "final_ref": selected[1]["reference"],
+        "assumptions": assumptions,
+    }
+    before = http.post("/economics/projections", body)
+    after = http.post(
+        "/economics/projections",
+        body | {"assumptions": assumptions | {"support_monthly_tg": "200"}},
+    )
+    assert before["projection_id"] != after["projection_id"]
+    assert before["result_hash"] != after["result_hash"]
+    for projection in (before, after):
+        assert projection["evidence_mode"] == "explicit_assumptions"
+        assert projection["results"]["labor_status"] == "not_included"
+        assert projection["results"]["confirmed_cash_savings_tg"] is None
+    save(directory / "workspace-forecasts.json", {"before": before, "after": after, "sources": selected})
+    return [before["projection_id"], after["projection_id"]]
+
+
 def isolation(args, result):
     with native(args, "isolation", args.port, result) as (http, directory):
         files = original_files()
@@ -261,7 +359,10 @@ def isolation(args, result):
             files={"file": ("workspace-price.json", changed_kb, "application/json")},
         )
         assert changed["sha256"] == sha(changed_kb) and str(old_price) != "9100"
-        assert quote(http, w)["total_tg"] != price_before["total_tg"]
+        workspace_quote = quote(http, w)
+        assert workspace_quote["total_tg"] != price_before["total_tg"]
+        study = exercise_workspace_labor(http, w, changed["sha256"], workspace_quote)
+        save(directory / "workspace-labor-timer.json", study)
         piece = http.get("/remnants/R006", params={"dataset_id": w})
         reserved = http.post(
             "/remnants/R006/reserve",
@@ -321,7 +422,19 @@ def isolation(args, result):
         for name, raw in files.items():
             assert (directory / "inputs" / name).read_bytes() == raw
         result.update(
+            source_snapshot_and_history_verified=True,
+            original_inventory_count=200,
+            workspace_labor_timer_finished_and_unattested=True,
+        )
+        projections = exercise_workspace_projections(http, w, [first["run_id"], second["run_id"]], directory)
+        after_forecasts = snapshot(http, d)
+        assert after_forecasts == before
+        assert http.get("/analytics/managers", params={"dataset_id": w}) == before["M1_M5"]
+        assert http.get(f"/runs/{first['run_id']}/accepted-result") == first["delivery"]
+        save(directory / "source-snapshot-after-forecasts.json", after_forecasts)
+        result.update(
             status="PASS",
+            workspace_forecast_versions_with_different_results=projections,
             source_dataset_id=d,
             workspace_dataset_id=w,
             first_run_id=first["run_id"],
@@ -547,6 +660,7 @@ def main():
         try:
             phase(args, report[name])
         except Exception as exc:
+            traceback.print_exc()
             report[name].update(status="FAIL", error_type=type(exc).__name__, error=str(exc))
         finally:
             save(args.output / "report.json", report)

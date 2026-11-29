@@ -55,6 +55,11 @@ def main():
             state_file = args.output / "owned-host.json"
             save(state_file, state)
             env = dict(os.environ)
+            # Specs live under the workspace root while Playwright is installed by the web package.
+            module_paths = [str(ROOT / "apps/web/node_modules")]
+            if env.get("NODE_PATH"):
+                module_paths.append(env["NODE_PATH"])
+            env["NODE_PATH"] = os.pathsep.join(module_paths)
             env.update(
                 GLASSFLOW_E2E_URL=f"http://127.0.0.1:{args.port}",
                 GLASSFLOW_E2E_OWNED_HOST_STATE=str(state_file),
